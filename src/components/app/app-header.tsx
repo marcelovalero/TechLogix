@@ -27,13 +27,13 @@ import {
 } from '@/components/ui/dropdown-menu';
 
 const navItems = [
-  { href: '/dashboard', icon: LayoutDashboard, label: 'Painel' },
-  { href: '/logbook', icon: BookCopy, label: 'Diário de Bordo' },
-  { href: '/tasks', icon: KanbanSquare, label: 'Tarefas' },
-  { href: '/team', icon: Users, label: 'Equipe' },
-  { href: '/minutes', icon: FileText, label: 'Atas' },
-  { href: '/checklists', icon: ListChecks, label: 'Checklists' },
-  { href: '/history', icon: History, label: 'Histórico' },
+  { href: '/dashboard', icon: LayoutDashboard, label: 'Painel', className: 'nav-item-1' },
+  { href: '/logbook', icon: BookCopy, label: 'Diário de Bordo', className: 'nav-item-2' },
+  { href: '/tasks', icon: KanbanSquare, label: 'Tarefas', className: 'nav-item-3' },
+  { href: '/team', icon: Users, label: 'Equipe', className: 'nav-item-4' },
+  { href: '/minutes', icon: FileText, label: 'Atas', className: 'nav-item-5' },
+  { href: '/checklists', icon: ListChecks, label: 'Checklists', className: 'nav-item-6' },
+  { href: '/history', icon: History, label: 'Histórico', className: 'nav-item-7' },
 ];
 
 function Logo() {
@@ -67,9 +67,10 @@ function NavMenu({ isMobile = false }: { isMobile?: boolean }) {
           key={item.href}
           href={item.href}
           className={cn(
-            'transition-colors rounded-md px-3 py-2 text-foreground/70 hover:text-foreground',
+            'nav-link rounded-md px-3 py-2',
+            item.className,
             isMobile && 'flex items-center px-4 py-3',
-            pathname === item.href && 'bg-muted text-foreground'
+            pathname === item.href && 'active'
           )}
         >
           {isMobile && <item.icon className="h-5 w-5 mr-4" />}

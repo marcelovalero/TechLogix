@@ -43,6 +43,15 @@ body {
     --chart-3: 177 52% 60%;
     --chart-4: 43 74% 66%;
     --chart-5: 27 87% 67%;
+
+    /* Neon Colors */
+    --neon-1: 187 100% 50%; /* Cyan */
+    --neon-2: 122 100% 55%; /* Green */
+    --neon-3: 53 100% 55%; /* Yellow */
+    --neon-4: 280 100% 65%; /* Purple */
+    --neon-5: 328 100% 60%; /* Pink */
+    --neon-6: 217 100% 65%; /* Indigo */
+    --neon-7: 358 90% 63%;  /* Red */
   }
 
   .dark {
@@ -82,5 +91,28 @@ body {
   }
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+@layer components {
+  .nav-item-1 { --item-color: hsl(var(--neon-1)); }
+  .nav-item-2 { --item-color: hsl(var(--neon-2)); }
+  .nav-item-3 { --item-color: hsl(var(--neon-3)); }
+  .nav-item-4 { --item-color: hsl(var(--neon-4)); }
+  .nav-item-5 { --item-color: hsl(var(--neon-5)); }
+  .nav-item-6 { --item-color: hsl(var(--neon-6)); }
+  .nav-item-7 { --item-color: hsl(var(--neon-7)); }
+
+  .nav-link {
+    @apply text-foreground/70 transition-all duration-300;
+  }
+  .nav-link:hover {
+    color: var(--item-color);
+    text-shadow: 0 0 10px var(--item-color), 0 0 20px var(--item-color);
+  }
+  .nav-link.active {
+    @apply bg-muted;
+    color: var(--item-color);
+    text-shadow: 0 0 5px var(--item-color);
   }
 }
