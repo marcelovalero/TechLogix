@@ -1,13 +1,50 @@
+'use client';
+
+import * as React from 'react';
 import { PageHeader } from '@/components/page-header';
 import { KanbanBoard } from './_components/kanban-board';
-import { tasks } from '@/lib/data';
+import { tasks as initialTasks } from '@/lib/data';
+import type { Task, TaskStatus } from '@/lib/types';
+import { Button } from '@/components/ui/button';
+import { List, KanbanSquare, PlusCircle } from 'lucide-react';
+import { TasksTable } from './_components/tasks-table';
 
 export default function TasksPage() {
+  const [view, setView] = React.useState<'kanban' | 'list'>('kanban');
+  const [tasks, setTasks] = React.useState<Task[]>(initialTasks);
+
+  const handleUpdateTaskStatus = (taskId: string, status: TaskStatus) => {
+    setTasks(prev => prev.map(t => t.id === taskId ? { ...t, status } : t));
+  };
+
+  const handleDeleteTask = (taskId: string) => {
+    setTasks(prev => prev.filter(t => t.id !== taskId));
+  };
+
   return (
     <div className="flex flex-col h-[calc(100vh-80px)]">
-      <PageHeader title="Controle de Tarefas" />
-      <div className="flex-1 overflow-x-auto">
-        <KanbanBoard initialTasks={tasks} />
+      <PageHeader title="Tarefas">
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" onClick={() => setView(v => v === 'kanban' ? 'list' : 'kanban')}>
+            {view === 'kanban' ? <List className="mr-2" /> : <KanbanSquare className="mr-2" />}
+            <span>{view === 'kanban' ? 'Lista' : 'Kanban'}</span>
+          </Button>
+          <Button size="sm">
+            <PlusCircle className="mr-2" />
+            Adicionar Tarefa
+          </Button>
+        </div>
+      </PageHeader>
+      <div className="flex-1 overflow-auto p-2">
+        {view === 'kanban' ? (
+          <KanbanBoard tasks={tasks} onTaskMove={handleUpdateTaskStatus} />
+        ) : (
+          <TasksTable 
+            data={tasks} 
+            onUpdateTaskStatus={handleUpdateTaskStatus} 
+            onDeleteTask={handleDeleteTask} 
+          />
+        )}
       </div>
     </div>
   );

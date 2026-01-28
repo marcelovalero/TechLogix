@@ -22,7 +22,12 @@ type TaskContainer = {
   tasks: Task[];
 };
 
-export function KanbanBoard({ initialTasks }: { initialTasks: Task[] }) {
+interface KanbanBoardProps {
+  tasks: Task[];
+  onTaskMove: (taskId: string, newStatus: TaskStatus) => void;
+}
+
+export function KanbanBoard({ tasks, onTaskMove }: KanbanBoardProps) {
   const [taskContainers, setTaskContainers] = React.useState<Map<string, TaskContainer>>(new Map());
   const [activeTask, setActiveTask] = React.useState<Task | null>(null);
 
@@ -34,12 +39,12 @@ export function KanbanBoard({ initialTasks }: { initialTasks: Task[] }) {
       newContainers.set(status, {
         id: status,
         title: status,
-        tasks: initialTasks.filter(task => task.status === status),
+        tasks: tasks.filter(task => task.status === status),
       });
     });
 
     setTaskContainers(newContainers);
-  }, [initialTasks]);
+  }, [tasks]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -60,7 +65,7 @@ export function KanbanBoard({ initialTasks }: { initialTasks: Task[] }) {
 
   const handleDragStart = (event: any) => {
     const { active } = event;
-    const task = initialTasks.find(t => t.id === active.id);
+    const task = tasks.find(t => t.id === active.id);
     setActiveTask(task || null);
   };
 
@@ -85,23 +90,8 @@ export function KanbanBoard({ initialTasks }: { initialTasks: Task[] }) {
       return;
     }
 
-    setTaskContainers(prev => {
-      const newContainers = new Map(prev);
-      const activeContainer = newContainers.get(activeContainerId);
-      const overContainer = newContainers.get(overContainerId!);
-
-      if (!activeContainer || !overContainer) return prev;
-
-      const activeIndex = activeContainer.tasks.findIndex(t => t.id === activeId);
-      const [movedTask] = activeContainer.tasks.splice(activeIndex, 1);
-      
-      if(movedTask) {
-          movedTask.status = overContainer.title;
-          overContainer.tasks.push(movedTask);
-      }
-      
-      return newContainers;
-    });
+    // Call callback to update parent state
+    onTaskMove(activeId, overContainerId as TaskStatus);
   };
 
   const handleDragEnd = (event: DragEndEvent) => {
@@ -128,7 +118,7 @@ export function KanbanBoard({ initialTasks }: { initialTasks: Task[] }) {
             const oldIndex = container.tasks.findIndex(t => t.id === activeId);
             const newIndex = container.tasks.findIndex(t => t.id === overId);
             
-            if (oldIndex !== -1 && newIndex !== -1) {
+            if (oldIndex !== -1 && newIndex !== -1 && oldIndex !== newIndex) {
                 container.tasks = arrayMove(container.tasks, oldIndex, newIndex);
             }
             return newContainers;
