@@ -8,6 +8,7 @@ import type { Task, TaskStatus } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { List, KanbanSquare, PlusCircle } from 'lucide-react';
 import { TasksTable } from './_components/tasks-table';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 export default function TasksPage() {
   const [view, setView] = React.useState<'kanban' | 'list'>('list');
@@ -31,21 +32,23 @@ export default function TasksPage() {
           </Button>
           <Button size="sm">
             <PlusCircle className="mr-2" />
-            Adicionar Tarefa
+            Nova Tarefa
           </Button>
         </div>
       </PageHeader>
-      <div className="flex-1 overflow-auto p-2">
-        {view === 'kanban' ? (
-          <KanbanBoard tasks={tasks} onTaskMove={handleUpdateTaskStatus} />
-        ) : (
-          <TasksTable 
-            data={tasks} 
-            onUpdateTaskStatus={handleUpdateTaskStatus} 
-            onDeleteTask={handleDeleteTask} 
-          />
-        )}
-      </div>
+      <ScrollArea className="flex-1">
+        <div className="p-2">
+          {view === 'kanban' ? (
+            <KanbanBoard tasks={tasks} onTaskMove={handleUpdateTaskStatus} />
+          ) : (
+            <TasksTable 
+              data={tasks} 
+              onUpdateTaskStatus={handleUpdateTaskStatus} 
+              onDeleteTask={handleDeleteTask} 
+            />
+          )}
+        </div>
+      </ScrollArea>
     </div>
   );
 }
