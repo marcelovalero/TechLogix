@@ -36,7 +36,7 @@ export function InsightsCard() {
     <Card className="col-span-1 lg:col-span-2">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Sparkles className="text-accent" />
+          <Sparkles className="text-primary" />
           AI-Powered Insights
         </CardTitle>
         <CardDescription>
@@ -73,7 +73,7 @@ export function InsightsCard() {
         )}
       </CardContent>
       <CardFooter>
-        <Button onClick={handleGenerateInsights} disabled={loading} variant="outline">
+        <Button onClick={handleGenerateInsights} disabled={loading}>
           {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
           {loading ? 'Analyzing...' : 'Generate Insights'}
         </Button>

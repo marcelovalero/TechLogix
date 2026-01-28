@@ -16,7 +16,7 @@ export default function DashboardPage() {
   return (
     <>
       <PageHeader title="Painel" />
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 mb-8">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-6">
         <StatCard 
           title="Total Log Entries" 
           value={logEntries.length.toString()} 
@@ -43,7 +43,7 @@ export default function DashboardPage() {
         />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <OverviewChart />
         
         <Card className="col-span-1">

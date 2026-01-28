@@ -23,7 +23,7 @@ export default function TasksPage() {
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-80px)]">
+    <div className="flex flex-col h-full">
       <PageHeader title="Tarefas">
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={() => setView(v => v === 'kanban' ? 'list' : 'kanban')}>
@@ -32,23 +32,24 @@ export default function TasksPage() {
           </Button>
           <Button size="sm">
             <PlusCircle className="mr-2" />
-            + Tarefas
+            Nova Tarefa
           </Button>
         </div>
       </PageHeader>
-      <ScrollArea className="flex-1">
-        <div className="p-2">
-          {view === 'kanban' ? (
-            <KanbanBoard tasks={tasks} onTaskMove={handleUpdateTaskStatus} />
-          ) : (
-            <TasksTable 
-              data={tasks} 
-              onUpdateTaskStatus={handleUpdateTaskStatus} 
-              onDeleteTask={handleDeleteTask} 
-            />
-          )}
-        </div>
-      </ScrollArea>
+      
+      {view === 'kanban' ? (
+        <ScrollArea className="flex-1 -m-4">
+            <div className="p-4">
+                <KanbanBoard tasks={tasks} onTaskMove={handleUpdateTaskStatus} />
+            </div>
+        </ScrollArea>
+      ) : (
+        <TasksTable 
+          data={tasks} 
+          onUpdateTaskStatus={handleUpdateTaskStatus} 
+          onDeleteTask={handleDeleteTask} 
+        />
+      )}
     </div>
   );
 }

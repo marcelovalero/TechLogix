@@ -20,7 +20,7 @@ const data = [
 
 export function OverviewChart() {
   return (
-    <Card className="col-span-1 lg:col-span-2 bg-card/50">
+    <Card className="col-span-1 lg:col-span-2">
       <CardHeader>
         <CardTitle>System Analytics</CardTitle>
         <CardDescription>Logbook entries over the past year.</CardDescription>
@@ -30,8 +30,8 @@ export function OverviewChart() {
           <AreaChart data={data}>
             <defs>
               <linearGradient id="colorTotal" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.8}/>
-                <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0}/>
+                <stop offset="5%" stopColor="hsl(var(--accent))" stopOpacity={0.4}/>
+                <stop offset="95%" stopColor="hsl(var(--accent))" stopOpacity={0}/>
               </linearGradient>
             </defs>
             <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border) / 0.5)" />
@@ -53,12 +53,13 @@ export function OverviewChart() {
                 contentStyle={{
                     backgroundColor: 'hsl(var(--background))',
                     borderColor: 'hsl(var(--border))',
+                    borderRadius: 'var(--radius)',
                 }}
             />
             <Area
               type="monotone"
               dataKey="total"
-              stroke="hsl(var(--primary))"
+              stroke="hsl(var(--accent))"
               strokeWidth={2}
               fillOpacity={1}
               fill="url(#colorTotal)"
