@@ -27,13 +27,13 @@ import {
 } from '@/components/ui/dropdown-menu';
 
 const navItems = [
-  { href: '/dashboard', icon: LayoutDashboard, label: 'Painel', className: 'nav-item-1' },
-  { href: '/logbook', icon: BookCopy, label: 'Diário de Bordo', className: 'nav-item-2' },
-  { href: '/tasks', icon: KanbanSquare, label: 'Tarefas', className: 'nav-item-3' },
-  { href: '/team', icon: Users, label: 'Equipe', className: 'nav-item-4' },
-  { href: '/minutes', icon: FileText, label: 'Atas', className: 'nav-item-5' },
-  { href: '/checklists', icon: ListChecks, label: 'Checklists', className: 'nav-item-6' },
-  { href: '/history', icon: History, label: 'Histórico', className: 'nav-item-7' },
+  { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+  { href: '/logbook', icon: BookCopy, label: 'Diário de Bordo' },
+  { href: '/tasks', icon: KanbanSquare, label: 'Tarefas' },
+  { href: '/team', icon: Users, label: 'Equipe' },
+  { href: '/minutes', icon: FileText, label: 'Atas' },
+  { href: '/checklists', icon: ListChecks, label: 'Checklists' },
+  { href: '/history', icon: History, label: 'Histórico' },
 ];
 
 function Logo() {
@@ -68,7 +68,6 @@ function NavMenu({ isMobile = false }: { isMobile?: boolean }) {
           href={item.href}
           className={cn(
             'nav-link rounded-md px-3 py-2',
-            item.className,
             isMobile && 'flex items-center px-4 py-3',
             pathname === item.href && 'active'
           )}
