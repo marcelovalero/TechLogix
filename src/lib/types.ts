@@ -1,3 +1,5 @@
+export type UserRole = 'Admin' | 'Gestor' | 'Usuário';
+
 export type LogEntry = {
   id: string;
   date: string;
@@ -18,6 +20,7 @@ export type TeamMember = {
   discipline: string;
   company: string;
   status: 'Active' | 'Inactive';
+  role: UserRole;
 };
 
 export type MeetingMinute = {

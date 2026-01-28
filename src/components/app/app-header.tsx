@@ -25,6 +25,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { teamMembers } from '@/lib/data';
+import type { TeamMember, UserRole } from '@/lib/types';
 
 const navItems = [
   { id: 'dashboard', href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
@@ -35,6 +37,19 @@ const navItems = [
   { id: 'checklists', href: '/checklists', icon: ListChecks, label: 'Checklists' },
   { id: 'history', href: '/history', icon: History, label: 'Histórico' },
 ];
+
+// Mock current user. In a real app, this would come from an auth context.
+// TM01: Admin, TM02: Gestor, TM03: Usuário
+const currentUser: TeamMember = teamMembers[0]; 
+
+const permissions: Record<UserRole, string[]> = {
+    Admin: ['dashboard', 'logbook', 'tasks', 'team', 'minutes', 'checklists', 'history'],
+    Gestor: ['dashboard', 'logbook', 'tasks', 'team', 'minutes', 'checklists'],
+    Usuário: ['dashboard', 'logbook', 'tasks', 'checklists'],
+};
+
+const visibleNavItems = navItems.filter(item => permissions[currentUser.role].includes(item.id));
+
 
 function Logo() {
   return (
@@ -58,7 +73,7 @@ function Logo() {
         </svg>
       </div>
       <h2 className="font-headline text-xl font-bold text-foreground tracking-tighter" translate="no">
-        Berton Hub
+        Berton System
       </h2>
     </Link>
   );
@@ -77,7 +92,7 @@ function NavMenu({ isMobile = false }: { isMobile?: boolean }) {
       )}
     >
       {isMobile && <Logo />}
-      {navItems.map((item) => (
+      {visibleNavItems.map((item) => (
         <Link
           key={item.href}
           href={item.href}
@@ -135,16 +150,16 @@ export function AppHeader() {
             >
               <Avatar className="h-9 w-9">
                 <AvatarImage
-                  src="https://images.unsplash.com/photo-1581092913931-158223c6a836?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxlbmdpbmVlcnxlbnwwfHx8fDE3MTI5ODcyNjV8MA&lib=rb-4.0.3&q=80&w=1080"
-                  alt="Avatar do usuário"
-                  data-ai-hint="engineer"
+                  src={currentUser.avatarUrl}
+                  alt={currentUser.name}
+                  data-ai-hint={currentUser.avatarHint}
                 />
-                <AvatarFallback>U</AvatarFallback>
+                <AvatarFallback>{currentUser.name.charAt(0)}</AvatarFallback>
               </Avatar>
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuLabel>Minha Conta</DropdownMenuLabel>
+            <DropdownMenuLabel>Minha Conta ({currentUser.role})</DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem>Perfil</DropdownMenuItem>
             <DropdownMenuItem>Configurações</DropdownMenuItem>

@@ -3,7 +3,7 @@ import { Toaster } from "@/components/ui/toaster"
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Berton Hub',
+  title: 'Berton System',
   description: 'Plataforma de Gestão de Projetos',
 };
 

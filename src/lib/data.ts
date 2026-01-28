@@ -1,4 +1,4 @@
-import type { LogEntry, TeamMember, MeetingMinute, ChecklistItem, HistoryLog, Task, Comment } from './types';
+import type { LogEntry, TeamMember, MeetingMinute, ChecklistItem, HistoryLog, Task, Comment, UserRole } from './types';
 import { PlaceHolderImages } from './placeholder-images';
 
 const getAvatar = (id: string) => {
@@ -10,14 +10,14 @@ const getAvatar = (id: string) => {
 }
 
 export const teamMembers: TeamMember[] = [
-  { id: 'TM01', name: 'Alice Johnson', avatarUrl: getAvatar('avatar-1').url, avatarHint: getAvatar('avatar-1').hint, function: 'Lead Engineer', discipline: 'Engineering', company: 'TechLogix', status: 'Active' },
-  { id: 'TM02', name: 'Bob Williams', avatarUrl: getAvatar('avatar-2').url, avatarHint: getAvatar('avatar-2').hint, function: 'Project Manager', discipline: 'Management', company: 'TechLogix', status: 'Active' },
-  { id: 'TM03', name: 'Charlie Brown', avatarUrl: getAvatar('avatar-3').url, avatarHint: getAvatar('avatar-3').hint, function: 'UI/UX Designer', discipline: 'Design', company: 'Client Inc.', status: 'Active' },
-  { id: 'TM04', name: 'Diana Prince', avatarUrl: getAvatar('avatar-4').url, avatarHint: getAvatar('avatar-4').hint, function: 'QA Specialist', discipline: 'QA', company: 'TechLogix', status: 'Active' },
-  { id: 'TM05', name: 'Ethan Hunt', avatarUrl: getAvatar('avatar-5').url, avatarHint: getAvatar('avatar-5').hint, function: 'Backend Developer', discipline: 'Engineering', company: 'TechLogix', status: 'Inactive' },
-  { id: 'TM06', name: 'Berton Engenharia', avatarUrl: getAvatar('avatar-6').url, avatarHint: getAvatar('avatar-6').hint, function: 'Contractor', discipline: 'Coordenação', company: 'Berton', status: 'Active' },
-  { id: 'TM07', name: 'Cyrela Produto', avatarUrl: getAvatar('avatar-2').url, avatarHint: getAvatar('avatar-2').hint, function: 'Client', discipline: 'Cliente', company: 'Cyrela', status: 'Active' },
-  { id: 'TM08', name: 'MCAA', avatarUrl: getAvatar('avatar-1').url, avatarHint: getAvatar('avatar-1').hint, function: 'Architect', discipline: 'Arquitetura', company: 'MCAA', status: 'Active' },
+  { id: 'TM01', name: 'Alice Johnson', avatarUrl: getAvatar('avatar-1').url, avatarHint: getAvatar('avatar-1').hint, function: 'Lead Engineer', discipline: 'Engineering', company: 'TechLogix', status: 'Active', role: 'Admin' },
+  { id: 'TM02', name: 'Bob Williams', avatarUrl: getAvatar('avatar-2').url, avatarHint: getAvatar('avatar-2').hint, function: 'Project Manager', discipline: 'Management', company: 'TechLogix', status: 'Active', role: 'Gestor' },
+  { id: 'TM03', name: 'Charlie Brown', avatarUrl: getAvatar('avatar-3').url, avatarHint: getAvatar('avatar-3').hint, function: 'UI/UX Designer', discipline: 'Design', company: 'Client Inc.', status: 'Active', role: 'Usuário' },
+  { id: 'TM04', name: 'Diana Prince', avatarUrl: getAvatar('avatar-4').url, avatarHint: getAvatar('avatar-4').hint, function: 'QA Specialist', discipline: 'QA', company: 'TechLogix', status: 'Active', role: 'Usuário' },
+  { id: 'TM05', name: 'Ethan Hunt', avatarUrl: getAvatar('avatar-5').url, avatarHint: getAvatar('avatar-5').hint, function: 'Backend Developer', discipline: 'Engineering', company: 'TechLogix', status: 'Inactive', role: 'Usuário' },
+  { id: 'TM06', name: 'Berton Engenharia', avatarUrl: getAvatar('avatar-6').url, avatarHint: getAvatar('avatar-6').hint, function: 'Contractor', discipline: 'Coordenação', company: 'Berton', status: 'Active', role: 'Gestor' },
+  { id: 'TM07', name: 'Cyrela Produto', avatarUrl: getAvatar('avatar-2').url, avatarHint: getAvatar('avatar-2').hint, function: 'Client', discipline: 'Cliente', company: 'Cyrela', status: 'Active', role: 'Usuário' },
+  { id: 'TM08', name: 'MCAA', avatarUrl: getAvatar('avatar-1').url, avatarHint: getAvatar('avatar-1').hint, function: 'Architect', discipline: 'Arquitetura', company: 'MCAA', status: 'Active', role: 'Usuário' },
 ];
 
 export const logEntries: LogEntry[] = [
