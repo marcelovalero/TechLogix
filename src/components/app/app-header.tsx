@@ -39,11 +39,25 @@ const navItems = [
 function Logo() {
   return (
     <Link href="/dashboard" className="flex items-center gap-3 mr-4">
-      <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-accent to-primary flex items-center justify-center">
-        <span className="font-bold text-lg text-black">T</span>
+      <div className="w-7 h-8 flex items-center justify-center">
+        <svg
+          viewBox="0 0 20 23"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          className="h-full w-auto"
+        >
+          <path
+            d="M11.434 0.5L0 7.21739V15.6522L11.434 22.5L11.434 11.5652L11.434 0.5Z"
+            fill="#6B7280"
+          />
+          <path
+            d="M11.434 11.5652L0 15.6522L11.434 22.5L20 17.087L11.434 11.5652Z"
+            fill="hsl(var(--primary))"
+          />
+        </svg>
       </div>
-      <h2 className="text-lg font-bold text-foreground tracking-tighter">
-        TechLogix
+      <h2 className="font-headline text-xl font-bold text-foreground tracking-tighter" translate="no">
+        Berton
       </h2>
     </Link>
   );
@@ -119,9 +133,9 @@ export function AppHeader() {
             >
               <Avatar className="h-9 w-9">
                 <AvatarImage
-                  src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxwcm9mZXNzaW9uYWwlMjBwZXJzb258ZW58MHx8fHwxNzY5NjM2NTQxfDA&ixlib=rb-4.1.0&q=80&w=1080"
+                  src="https://images.unsplash.com/photo-1581092913931-158223c6a836?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxlbmdpbmVlcnxlbnwwfHx8fDE3MTI5ODcyNjV8MA&lib=rb-4.0.3&q=80&w=1080"
                   alt="Avatar do usuário"
-                  data-ai-hint="professional person"
+                  data-ai-hint="engineer"
                 />
                 <AvatarFallback>U</AvatarFallback>
               </Avatar>
