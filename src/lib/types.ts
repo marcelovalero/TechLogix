@@ -15,7 +15,7 @@ export type TeamMember = {
   avatarUrl: string;
   avatarHint: string;
   function: string;
-  discipline: 'Engineering' | 'Design' | 'Management' | 'QA';
+  discipline: string;
   company: string;
   status: 'Active' | 'Inactive';
 };
@@ -44,4 +44,27 @@ export type HistoryLog = {
   action: string;
   origin: string;
   impact: string;
+};
+
+export type Comment = {
+  id: string;
+  author: TeamMember;
+  date: string;
+  text: string;
+};
+
+export type TaskStatus = 'Open' | 'In Progress' | 'Done';
+
+export type Task = {
+  id: string;
+  title: string;
+  status: TaskStatus;
+  priority: 'High' | 'Medium' | 'Low' | 'None';
+  discipline: string;
+  responsible: string;
+  dueDate: string;
+  project: string;
+  assignees: TeamMember[];
+  comments: Comment[];
+  description: string;
 };

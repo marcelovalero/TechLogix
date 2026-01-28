@@ -10,6 +10,7 @@ import {
   FileText,
   Users,
   Orbit,
+  KanbanSquare,
 } from 'lucide-react';
 
 import {
@@ -26,7 +27,8 @@ import { Button } from '@/components/ui/button';
 
 const navItems = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-  { href: '/logbook', icon: BookCopy, label: 'Logbook' },
+  { href: '/logbook', icon: BookCopy, label: 'Diário de Bordo' },
+  { href: '/tasks', icon: KanbanSquare, label: 'Controle de Tarefas' },
   { href: '/team', icon: Users, label: 'Team' },
   { href: '/minutes', icon: FileText, label: 'Minutes' },
   { href: '/checklists', icon: ListChecks, label: 'Checklists' },
