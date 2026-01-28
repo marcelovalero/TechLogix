@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { getDashboardInsights, type DashboardInsightsOutput } from '@/ai/flows/dashboard-insights';
 import { logEntries } from '@/lib/data';
-import { Loader2, Zap } from 'lucide-react';
+import { Loader2, Sparkles } from 'lucide-react';
 
 export function InsightsCard() {
   const { toast } = useToast();
@@ -36,7 +36,7 @@ export function InsightsCard() {
     <Card className="col-span-1 lg:col-span-2">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Zap className="text-accent" />
+          <Sparkles className="text-accent" />
           AI-Powered Insights
         </CardTitle>
         <CardDescription>
@@ -52,29 +52,29 @@ export function InsightsCard() {
         {insights ? (
           <div className="space-y-4 text-sm">
             <div>
-              <h4 className="font-semibold mb-1">Key Insights</h4>
+              <h4 className="font-semibold mb-1 text-primary">Key Insights</h4>
               <p className="text-muted-foreground">{insights.keyInsights}</p>
             </div>
             <div>
-              <h4 className="font-semibold mb-1">Potential Risks</h4>
+              <h4 className="font-semibold mb-1 text-primary">Potential Risks</h4>
               <p className="text-muted-foreground">{insights.potentialRisks}</p>
             </div>
             <div>
-              <h4 className="font-semibold mb-1">Efficiency Recommendations</h4>
+              <h4 className="font-semibold mb-1 text-primary">Efficiency Recommendations</h4>
               <p className="text-muted-foreground">{insights.efficiencyRecommendations}</p>
             </div>
           </div>
         ) : (
           !loading && (
             <div className="text-center text-muted-foreground py-10">
-              <p>Click the button to generate insights.</p>
+              <p>Click the button to generate insights from your data.</p>
             </div>
           )
         )}
       </CardContent>
       <CardFooter>
-        <Button onClick={handleGenerateInsights} disabled={loading}>
-          {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Zap className="mr-2 h-4 w-4" />}
+        <Button onClick={handleGenerateInsights} disabled={loading} variant="outline">
+          {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
           {loading ? 'Analyzing...' : 'Generate Insights'}
         </Button>
       </CardFooter>

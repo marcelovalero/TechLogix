@@ -9,7 +9,7 @@ import {
   ListChecks,
   FileText,
   Users,
-  GitBranch,
+  Orbit,
 } from 'lucide-react';
 
 import {
@@ -40,11 +40,11 @@ export function AppSidebar() {
     <Sidebar>
       <SidebarHeader className="p-4">
         <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" className="shrink-0 text-sidebar-foreground">
-                <GitBranch className="size-6" />
+            <Button variant="ghost" size="icon" className="shrink-0 text-sidebar-foreground hover:text-primary">
+                <Orbit className="size-7" />
             </Button>
             <div className="flex flex-col group-data-[collapsible=icon]:hidden">
-                <h2 className="text-lg font-semibold font-headline text-sidebar-foreground">TechLogix</h2>
+                <h2 className="text-xl font-bold font-headline text-sidebar-foreground">TechLogix</h2>
             </div>
         </div>
       </SidebarHeader>
@@ -77,7 +77,7 @@ export function AppSidebar() {
 
 export function AppHeader({ children }: { children: React.ReactNode }) {
   return (
-    <header className="flex h-14 items-center gap-4 border-b bg-card px-4 lg:h-[60px] lg:px-6 sticky top-0 z-30">
+    <header className="flex h-14 items-center gap-4 border-b bg-card/40 backdrop-blur-sm px-4 lg:h-[60px] lg:px-6 sticky top-0 z-30">
         <SidebarTrigger className="md:hidden"/>
         <div className="flex-1">
             {/* Can add search or other header elements */}

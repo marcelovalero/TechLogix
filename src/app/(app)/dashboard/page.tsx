@@ -16,7 +16,7 @@ export default function DashboardPage() {
   return (
     <>
       <PageHeader title="Dashboard" />
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-6">
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 mb-8">
         <StatCard 
           title="Total Log Entries" 
           value={logEntries.length.toString()} 
@@ -43,7 +43,7 @@ export default function DashboardPage() {
         />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <OverviewChart />
         
         <Card className="col-span-1">
@@ -54,7 +54,7 @@ export default function DashboardPage() {
           <CardContent>
             <Table>
               <TableHeader>
-                <TableRow>
+                <TableRow className="border-border/50">
                   <TableHead>Project</TableHead>
                   <TableHead>Type</TableHead>
                   <TableHead>Status</TableHead>
@@ -62,11 +62,16 @@ export default function DashboardPage() {
               </TableHeader>
               <TableBody>
                 {recentLogs.map((log) => (
-                  <TableRow key={log.id}>
-                    <TableCell className="font-medium">{log.project}</TableCell>
-                    <TableCell>{log.type}</TableCell>
+                  <TableRow key={log.id} className="border-border/20">
+                    <TableCell className="font-medium text-foreground/90">{log.project}</TableCell>
+                    <TableCell className="text-muted-foreground">{log.type}</TableCell>
                     <TableCell>
-                      <Badge variant={log.status === 'Done' ? 'secondary' : 'default'}>{log.status}</Badge>
+                      <Badge 
+                        variant={log.status === 'Done' ? 'secondary' : log.status === 'In Progress' ? 'default' : 'outline'}
+                        className={log.status === 'Open' ? 'bg-accent/20 text-accent' : ''}
+                      >
+                        {log.status}
+                      </Badge>
                     </TableCell>
                   </TableRow>
                 ))}
