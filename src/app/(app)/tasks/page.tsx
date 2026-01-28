@@ -32,7 +32,7 @@ export default function TasksPage() {
           </Button>
           <Button size="sm">
             <PlusCircle className="mr-2" />
-            Nova Tarefa
+            Tarefas
           </Button>
         </div>
       </PageHeader>
