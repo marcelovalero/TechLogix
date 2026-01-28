@@ -27,13 +27,13 @@ import {
 } from '@/components/ui/dropdown-menu';
 
 const navItems = [
-  { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-  { href: '/logbook', icon: BookCopy, label: 'Diário de Bordo' },
-  { href: '/tasks', icon: KanbanSquare, label: 'Tarefas' },
-  { href: '/team', icon: Users, label: 'Equipe' },
-  { href: '/minutes', icon: FileText, label: 'Atas' },
-  { href: '/checklists', icon: ListChecks, label: 'Checklists' },
-  { href: '/history', icon: History, label: 'Histórico' },
+  { id: 'dashboard', href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+  { id: 'logbook', href: '/logbook', icon: BookCopy, label: 'Diário de Bordo' },
+  { id: 'tasks', href: '/tasks', icon: KanbanSquare, label: 'Tarefas' },
+  { id: 'team', href: '/team', icon: Users, label: 'Equipe' },
+  { id: 'minutes', href: '/minutes', icon: FileText, label: 'Atas' },
+  { id: 'checklists', href: '/checklists', icon: ListChecks, label: 'Checklists' },
+  { id: 'history', href: '/history', icon: History, label: 'Histórico' },
 ];
 
 function Logo() {
@@ -57,7 +57,7 @@ function Logo() {
         </svg>
       </div>
       <h2 className="font-headline text-xl font-bold text-foreground tracking-tighter" translate="no">
-        Berton
+        Berton Hub
       </h2>
     </Link>
   );
@@ -80,6 +80,7 @@ function NavMenu({ isMobile = false }: { isMobile?: boolean }) {
         <Link
           key={item.href}
           href={item.href}
+          data-nav-id={item.id}
           className={cn(
             'nav-link rounded-md px-3 py-2',
             isMobile && 'flex items-center px-4 py-3',

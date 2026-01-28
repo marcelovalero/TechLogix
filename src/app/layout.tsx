@@ -3,8 +3,8 @@ import { Toaster } from "@/components/ui/toaster"
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Berton Engenharia',
-  description: 'Sistema de Gestão de Obras e Projetos',
+  title: 'Berton Hub',
+  description: 'Plataforma de Gestão de Projetos',
 };
 
 export default function RootLayout({
