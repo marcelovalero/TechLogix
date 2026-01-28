@@ -8,7 +8,7 @@ import { teamMembers } from '@/lib/data';
 export default function TeamPage() {
   return (
     <>
-      <PageHeader title="Team">
+      <PageHeader title="Equipe">
         <Button>
           <PlusCircle className="mr-2" />
           Add Member
@@ -16,7 +16,7 @@ export default function TeamPage() {
       </PageHeader>
       <Card>
         <CardHeader>
-          <CardTitle>Team Roster</CardTitle>
+          <CardTitle>Membros da Equipe</CardTitle>
         </CardHeader>
         <CardContent>
           <TeamTable data={teamMembers} />

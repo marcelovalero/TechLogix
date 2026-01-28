@@ -26,13 +26,13 @@ import {
 import { Button } from '@/components/ui/button';
 
 const navItems = [
-  { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+  { href: '/dashboard', icon: LayoutDashboard, label: 'Painel' },
   { href: '/logbook', icon: BookCopy, label: 'Diário de Bordo' },
   { href: '/tasks', icon: KanbanSquare, label: 'Tarefas' },
-  { href: '/team', icon: Users, label: 'Team' },
-  { href: '/minutes', icon: FileText, label: 'Minutes' },
+  { href: '/team', icon: Users, label: 'Equipe' },
+  { href: '/minutes', icon: FileText, label: 'Atas' },
   { href: '/checklists', icon: ListChecks, label: 'Checklists' },
-  { href: '/history', icon: History, label: 'History' },
+  { href: '/history', icon: History, label: 'Histórico' },
 ];
 
 export function AppSidebar() {
@@ -61,7 +61,7 @@ export function AppSidebar() {
               >
                 <Link href={item.href}>
                   <item.icon />
-                  <span>{item.label}</span>
+                  <span translate="no">{item.label}</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>

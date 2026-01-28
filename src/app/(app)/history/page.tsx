@@ -5,7 +5,7 @@ import { History } from 'lucide-react';
 export default function HistoryPage() {
   return (
     <>
-      <PageHeader title="System History" />
+      <PageHeader title="Histórico do Sistema" />
       <Card>
         <CardHeader>
           <CardTitle>Under Development</CardTitle>

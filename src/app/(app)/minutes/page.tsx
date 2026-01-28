@@ -5,7 +5,7 @@ import { FileText } from 'lucide-react';
 export default function MinutesPage() {
   return (
     <>
-      <PageHeader title="Meeting Minutes" />
+      <PageHeader title="Atas de Reunião" />
       <Card>
         <CardHeader>
           <CardTitle>Under Development</CardTitle>
