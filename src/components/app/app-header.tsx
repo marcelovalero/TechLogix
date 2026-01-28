@@ -41,17 +41,18 @@ function Logo() {
     <Link href="/dashboard" className="flex items-center gap-3 mr-4">
       <div className="w-7 h-8 flex items-center justify-center">
         <svg
-          viewBox="0 0 20 23"
+          viewBox="0 0 21 24"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
           className="h-full w-auto"
         >
-          <path
-            d="M11.434 0.5L0 7.21739V15.6522L11.434 22.5L11.434 11.5652L11.434 0.5Z"
-            fill="#6B7280"
+          <path 
+            d="M0 0H7L21 7V17L7 24H0V0Z" 
+            fill="hsl(var(--muted-foreground))" 
+            opacity="0.7" 
           />
-          <path
-            d="M11.434 11.5652L0 15.6522L11.434 22.5L20 17.087L11.434 11.5652Z"
+          <path 
+            d="M7 4H21L14 12L21 20H7L7 4Z" 
             fill="hsl(var(--primary))"
           />
         </svg>
