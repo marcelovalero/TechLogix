@@ -85,11 +85,14 @@ export function BertaAssistant() {
   return (
     <>
       <Button
-        className="fixed bottom-6 right-6 h-16 w-16 rounded-full shadow-2xl z-50 flex items-center justify-center bg-primary hover:bg-primary/90 text-primary-foreground"
+        className="fixed bottom-6 right-6 h-20 w-20 rounded-full shadow-2xl z-50 flex items-center justify-center p-0 bg-gradient-to-br from-[hsl(var(--neon-team))] via-[hsl(var(--neon-proposals))] to-[hsl(var(--neon-client))] text-foreground hover:opacity-95 transition-opacity"
         onClick={() => setIsOpen(true)}
         size="icon"
       >
-        <Bot className="h-8 w-8" />
+        <div aria-hidden="true" className="flex flex-col items-center justify-center">
+            <Bot className="h-8 w-8" />
+            <span className="mt-1 text-xs font-bold tracking-widest uppercase">Berta</span>
+        </div>
         <span className="sr-only">Open Berta Assistant</span>
       </Button>
 
