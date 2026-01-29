@@ -74,7 +74,7 @@ function Logo() {
           />
         </svg>
       </div>
-      <h2 className="font-headline text-xl font-bold text-foreground tracking-tighter" translate="no">
+      <h2 className="font-headline text-xl font-bold tracking-tighter bg-gradient-to-r from-purple-400 to-pink-500 bg-clip-text text-transparent" translate="no">
         Berton System
       </h2>
     </Link>
@@ -126,7 +126,7 @@ export function AppHeader() {
                 className="shrink-0"
                 >
                 <PanelLeft className="h-5 w-5" />
-                <span className="sr-only">Toggle navigation menu</span>
+                <span className="sr-only">Alternar menu de navegação</span>
                 </Button>
             </SheetTrigger>
             <SheetContent side="left" className="flex flex-col">
@@ -141,7 +141,7 @@ export function AppHeader() {
       <div className="flex w-full items-center gap-4 md:ml-auto md:w-auto justify-end">
         <Button variant="ghost" size="icon" className="rounded-full">
             <Bell className="h-5 w-5" />
-            <span className="sr-only">Toggle notifications</span>
+            <span className="sr-only">Alternar notificações</span>
         </Button>
 
         <DropdownMenu>
