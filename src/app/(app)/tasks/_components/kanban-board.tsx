@@ -8,10 +8,8 @@ import {
   useSensors,
   PointerSensor,
   DragEndEvent,
-  DragOverEvent,
   DragOverlay,
 } from '@dnd-kit/core';
-import { arrayMove, sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import { KanbanColumn } from './kanban-column';
 import type { Task, TaskStatus } from '@/lib/types';
 import { KanbanCard } from './kanban-card';
@@ -69,61 +67,31 @@ export function KanbanBoard({ tasks, onTaskMove }: KanbanBoardProps) {
     setActiveTask(task || null);
   };
 
-  const handleDragOver = (event: DragOverEvent) => {
+  const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
-    if (!over) return;
+    setActiveTask(null);
+
+    if (!over) {
+      return;
+    }
 
     const activeId = active.id.toString();
     const overId = over.id.toString();
     
     const activeContainerId = findContainer(activeId);
-    let overContainerId = findContainer(overId);
-    if(!overContainerId) {
-        overContainerId = overId;
+    
+    let overContainerId: string | null = null;
+    if (taskContainers.has(overId)) {
+      overContainerId = overId;
+    } else {
+      overContainerId = findContainer(overId);
     }
-
-    if (
-      !activeContainerId ||
-      !overContainerId ||
-      activeContainerId === overContainerId
-    ) {
+    
+    if (!activeContainerId || !overContainerId || activeContainerId === overContainerId) {
       return;
     }
-
-    // Call callback to update parent state
+    
     onTaskMove(activeId, overContainerId as TaskStatus);
-  };
-
-  const handleDragEnd = (event: DragEndEvent) => {
-    const { active, over } = event;
-    setActiveTask(null);
-
-    if (!over) return;
-
-    const activeId = active.id.toString();
-    const overId = over.id.toString();
-
-    const activeContainerId = findContainer(activeId);
-    let overContainerId = taskContainers.has(overId) ? overId : findContainer(overId);
-
-    if (!activeContainerId || !overContainerId) return;
-
-    if (activeContainerId === overContainerId) {
-        // Reorder within the same column
-        setTaskContainers(prev => {
-            const newContainers = new Map(prev);
-            const container = newContainers.get(activeContainerId);
-            if(!container) return prev;
-
-            const oldIndex = container.tasks.findIndex(t => t.id === activeId);
-            const newIndex = container.tasks.findIndex(t => t.id === overId);
-            
-            if (oldIndex !== -1 && newIndex !== -1 && oldIndex !== newIndex) {
-                container.tasks = arrayMove(container.tasks, oldIndex, newIndex);
-            }
-            return newContainers;
-        });
-    }
   };
 
   return (
@@ -131,7 +99,6 @@ export function KanbanBoard({ tasks, onTaskMove }: KanbanBoardProps) {
       sensors={sensors}
       collisionDetection={closestCorners}
       onDragStart={handleDragStart}
-      onDragOver={handleDragOver}
       onDragEnd={handleDragEnd}
     >
       <div className="flex gap-6 pb-4">
