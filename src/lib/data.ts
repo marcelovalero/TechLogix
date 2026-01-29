@@ -10,7 +10,7 @@ const getAvatar = (id: string) => {
 }
 
 export const teamMembers: TeamMember[] = [
-  { id: 'TM11', name: 'Elke Bochniak', avatarUrl: getAvatar('avatar-1').url, avatarHint: 'person portrait', function: 'Gestora de Projeto', discipline: 'Coordenação', company: 'Berton Engenharia', status: 'Active', role: 'Gestor', whatsapp: '5511999999907' },
+  { id: 'TM11', name: 'Elke Bochniak', avatarUrl: getAvatar('avatar-elke').url, avatarHint: getAvatar('avatar-elke').hint, function: 'Gestora de Projeto', discipline: 'Coordenação', company: 'Berton Engenharia', status: 'Active', role: 'Gestor', whatsapp: '5511999999907' },
   { id: 'TM02', name: 'Marcelo Valero', avatarUrl: getAvatar('avatar-2').url, avatarHint: getAvatar('avatar-2').hint, function: 'Coordenador', discipline: 'Coordenação', company: 'Berton Engenharia', status: 'Active', role: 'Admin', whatsapp: '5511999999901' },
   { id: 'TM03', name: 'Ana Carolina Passos', avatarUrl: getAvatar('avatar-3').url, avatarHint: getAvatar('avatar-3').hint, function: 'Product Lead', discipline: 'Cliente', company: 'Cyrela Produto', status: 'Active', role: 'Usuário', whatsapp: '5511999999902' },
   { id: 'TM04', name: 'Juliana Palhuca', avatarUrl: getAvatar('avatar-4').url, avatarHint: getAvatar('avatar-4').hint, function: 'Lead Architect', discipline: 'Arquitetura', company: 'MCAA', status: 'Active', role: 'Usuário', whatsapp: '5511999999903' },

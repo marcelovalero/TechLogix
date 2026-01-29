@@ -35,6 +35,12 @@
       "description": "Avatar for a DevOps engineer",
       "imageUrl": "https://images.unsplash.com/photo-1543270122-869908274728?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxwZXJzb24lMjB0ZWNofGVufDB8fHx8MTc2OTYwMTI4Nnww&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "person tech"
+    },
+    {
+      "id": "avatar-elke",
+      "description": "Avatar for Elke Bochniak",
+      "imageUrl": "https://images.unsplash.com/photo-1614283234239-a70425048b4f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxibG9uZGUlMjB3b21hbnxlbnwwfHx8fDE3NzAxODAxODF8MA&ixlib=rb-4.0.3&q=80&w=1080",
+      "imageHint": "blonde woman"
     }
   ]
 }
