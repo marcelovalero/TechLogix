@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import Image from 'next/image';
-import { Bot, Loader2, Send, Camera, MessageSquare } from 'lucide-react';
+import { Loader2, Send, Camera, MessageSquare } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -25,6 +25,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { teamMembers } from '@/lib/data';
 import { cn } from '@/lib/utils';
 import { ScreenSelector } from './screen-selector';
+import { BertaIcon } from '../icons/berta-icon';
 
 type Message = {
   role: 'user' | 'model';
@@ -126,7 +127,7 @@ export function BertaAssistant() {
             size="icon"
           >
             <div aria-hidden="true" className="flex flex-col items-center justify-center">
-                <Bot className="h-8 w-8" />
+                <BertaIcon className="h-8 w-8" />
                 <span className="mt-1 text-xs font-bold tracking-widest uppercase">Berta</span>
             </div>
             <span className="sr-only">Open Berta Assistant</span>
@@ -150,7 +151,7 @@ export function BertaAssistant() {
         <DialogContent className="max-w-2xl h-[70vh] flex flex-col p-0">
           <DialogHeader className="p-6 pb-2">
             <DialogTitle className="flex items-center gap-2 text-2xl font-bold font-headline text-primary">
-              <Bot className="w-6 h-6" />
+              <BertaIcon className="w-6 h-6" />
               Berta AI Assistant
             </DialogTitle>
             <DialogDescription>Sua parceira de IA para o sistema Berton.</DialogDescription>
@@ -163,7 +164,7 @@ export function BertaAssistant() {
                        {message.role === 'model' && (
                          <Avatar className="w-8 h-8 border-2 border-primary/50">
                             <div className="w-full h-full bg-primary/20 flex items-center justify-center">
-                                <Bot className="w-5 h-5 text-primary" />
+                                <BertaIcon className="w-5 h-5 text-primary" />
                             </div>
                          </Avatar>
                        )}
@@ -188,7 +189,7 @@ export function BertaAssistant() {
                     <div className="flex items-start gap-4">
                         <Avatar className="w-8 h-8 border-2 border-primary/50">
                             <div className="w-full h-full bg-primary/20 flex items-center justify-center">
-                                <Bot className="w-5 h-5 text-primary" />
+                                <BertaIcon className="w-5 h-5 text-primary" />
                             </div>
                         </Avatar>
                         <div className="bg-secondary rounded-lg p-3 text-sm flex items-center">
