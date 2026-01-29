@@ -43,13 +43,13 @@ export function LogbookTable({ data }: LogbookTableProps) {
         <TableHeader className="sticky top-16 bg-card z-10">
           <TableRow className="border-b-border/50">
             <TableHead>ID</TableHead>
-            <TableHead>Data</TableHead>
-            <TableHead>Projeto</TableHead>
-            <TableHead>Disciplina</TableHead>
-            <TableHead>Responsável</TableHead>
-            <TableHead>Tipo</TableHead>
+            <TableHead>Date</TableHead>
+            <TableHead>Project</TableHead>
+            <TableHead>Discipline</TableHead>
+            <TableHead>Responsible</TableHead>
+            <TableHead>Type</TableHead>
             <TableHead>Status</TableHead>
-            <TableHead className="text-right">Ações</TableHead>
+            <TableHead className="text-right">Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>

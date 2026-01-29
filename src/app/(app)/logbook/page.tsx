@@ -8,7 +8,7 @@ import { logEntries } from '@/lib/data';
 export default function LogbookPage() {
   return (
     <>
-      <PageHeader title="Diário de Bordo" navId="logbook">
+      <PageHeader title="Logbook" navId="logbook">
         <Button>
           <PlusCircle className="mr-2" />
           Add Entry
@@ -16,7 +16,7 @@ export default function LogbookPage() {
       </PageHeader>
       <Card>
         <CardHeader>
-          <CardTitle>Todas as Inscrições</CardTitle>
+          <CardTitle>All Entries</CardTitle>
         </CardHeader>
         <CardContent>
           <LogbookTable data={logEntries} />

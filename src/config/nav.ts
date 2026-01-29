@@ -28,7 +28,7 @@ export type NavItem = {
 export const navItems: NavItem[] = [
   { id: 'dashboard', href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { id: 'reformas', href: '/reformas', icon: Hammer, label: 'Gestão de Reformas' },
-  { id: 'logbook', href: '/logbook', icon: BookCopy, label: 'Diário de Bordo' },
+  { id: 'logbook', href: '/logbook', icon: BookCopy, label: 'Logbook' },
   { id: 'tasks', href: '/tasks', icon: KanbanSquare, label: 'Tarefas' },
   { id: 'schedule', href: '/schedule', icon: GanttChartSquare, label: 'Cronograma' },
   { id: 'team', href: '/team', icon: Users, label: 'Equipe' },
