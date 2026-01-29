@@ -78,7 +78,7 @@ const navItems: NavItem[] = [
 ];
 
 // Mock current user. In a real app, this would come from an auth context.
-// TM01: Admin, TM02: Gestor, TM03: Usuário
+// Ex: Marcelo (Admin), Elke (Gestor), Ana (Usuário)
 const currentUser: TeamMember = teamMembers[0]; 
 
 const permissions: Record<UserRole, string[]> = {

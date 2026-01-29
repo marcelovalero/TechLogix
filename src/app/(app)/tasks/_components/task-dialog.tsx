@@ -32,7 +32,7 @@ export function TaskDialog({ open, onOpenChange, task }: TaskDialogProps) {
     if (newComment.trim() === '') return;
     const newCommentObj: Comment = {
       id: `CM${Date.now()}`,
-      author: teamMembers[0], // Mocking current user as Alice
+      author: teamMembers[0], // Mocking current user as Marcelo Valero
       date: new Date().toISOString(),
       text: newComment,
     };

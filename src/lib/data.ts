@@ -10,32 +10,32 @@ const getAvatar = (id: string) => {
 }
 
 export const teamMembers: TeamMember[] = [
-  { id: 'TM01', name: 'Alice Johnson', avatarUrl: getAvatar('avatar-1').url, avatarHint: getAvatar('avatar-1').hint, function: 'Lead Engineer', discipline: 'Engineering', company: 'Berton Engenharia', status: 'Active', role: 'Admin' },
-  { id: 'TM02', name: 'Marcelo Valero', avatarUrl: getAvatar('avatar-2').url, avatarHint: getAvatar('avatar-2').hint, function: 'Project Manager', discipline: 'Coordenação', company: 'Berton Engenharia', status: 'Active', role: 'Gestor' },
+  { id: 'TM02', name: 'Marcelo Valero', avatarUrl: getAvatar('avatar-2').url, avatarHint: getAvatar('avatar-2').hint, function: 'Coordenador', discipline: 'Coordenação', company: 'Berton Engenharia', status: 'Active', role: 'Admin' },
   { id: 'TM03', name: 'Ana Carolina Passos', avatarUrl: getAvatar('avatar-3').url, avatarHint: getAvatar('avatar-3').hint, function: 'Product Lead', discipline: 'Cliente', company: 'Cyrela Produto', status: 'Active', role: 'Usuário' },
   { id: 'TM04', name: 'Juliana Palhuca', avatarUrl: getAvatar('avatar-4').url, avatarHint: getAvatar('avatar-4').hint, function: 'Lead Architect', discipline: 'Arquitetura', company: 'MCAA', status: 'Active', role: 'Usuário' },
-  { id: 'TM05', name: 'Thais Mouco', avatarUrl: getAvatar('avatar-5').url, avatarHint: getAvatar('avatar-5').hint, function: 'Engineer', discipline: 'Coordenação', company: 'Berton Engenharia', status: 'Inactive', role: 'Usuário' },
+  { id: 'TM05', name: 'Thais Mouco', avatarUrl: getAvatar('avatar-5').url, avatarHint: getAvatar('avatar-5').hint, function: 'Coordenador', discipline: 'Coordenação', company: 'Berton Engenharia', status: 'Inactive', role: 'Usuário' },
   { id: 'TM06', name: 'Berton Engenharia', avatarUrl: getAvatar('avatar-6').url, avatarHint: getAvatar('avatar-6').hint, function: 'Contractor', discipline: 'Coordenação', company: 'Berton', status: 'Active', role: 'Gestor' },
   { id: 'TM07', name: 'Cyrela Produto', avatarUrl: getAvatar('avatar-2').url, avatarHint: getAvatar('avatar-2').hint, function: 'Client', discipline: 'Cliente', company: 'Cyrela', status: 'Active', role: 'Usuário' },
   { id: 'TM08', name: 'MCAA', avatarUrl: getAvatar('avatar-1').url, avatarHint: getAvatar('avatar-1').hint, function: 'Architect', discipline: 'Arquitetura', company: 'MCAA', status: 'Active', role: 'Usuário' },
   { id: 'TM09', name: 'Julia Oliveira', avatarUrl: getAvatar('avatar-3').url, avatarHint: getAvatar('avatar-3').hint, function: 'Stakeholder', discipline: 'Cliente', company: 'Cyrela Produto', status: 'Active', role: 'Usuário' },
   { id: 'TM10', name: 'Caio Bruzetti', avatarUrl: getAvatar('avatar-4').url, avatarHint: getAvatar('avatar-4').hint, function: 'Stakeholder', discipline: 'Cliente', company: 'Cyrela Projeto', status: 'Active', role: 'Usuário' },
+  { id: 'TM11', name: 'Elke', avatarUrl: getAvatar('avatar-1').url, avatarHint: 'person portrait', function: 'Gestora de Projeto', discipline: 'Coordenação', company: 'Berton Engenharia', status: 'Active', role: 'Gestor' },
 ];
 
 export const logEntries: LogEntry[] = [
-  { id: 'L001', date: '2024-07-22', project: 'Project Phoenix', discipline: 'Engineering', responsible: 'Alice Johnson', type: 'Decision', status: 'Done', observations: 'Database schema finalized.' },
+  { id: 'L001', date: '2024-07-22', project: 'Project Phoenix', discipline: 'Engineering', responsible: 'Marcelo Valero', type: 'Decision', status: 'Done', observations: 'Database schema finalized.' },
   { id: 'L002', date: '2024-07-22', project: 'Project Phoenix', discipline: 'Management', responsible: 'Marcelo Valero', type: 'Meeting', status: 'Done', observations: 'Sprint planning meeting.' },
   { id: 'L003', date: '2024-07-23', project: 'Project Apollo', discipline: 'Design', responsible: 'Charlie Brown', type: 'Action', status: 'In Progress', observations: 'Create new wireframes for user dashboard.' },
   { id: 'L004', date: '2024-07-24', project: 'Project Phoenix', discipline: 'QA', responsible: 'Diana Prince', type: 'Occurrence', status: 'Open', observations: 'Critical bug found in authentication flow.' },
-  { id: 'L005', date: '2024-07-25', project: 'Project Apollo', discipline: 'Engineering', responsible: 'Alice Johnson', type: 'Action', status: 'Open', observations: 'Implement new API endpoint for user profiles.' },
-  { id: 'L006', date: '2024-06-15', project: 'Project Phoenix', discipline: 'Engineering', responsible: 'Alice Johnson', type: 'Decision', status: 'Done', observations: 'Adopted new caching strategy.' },
+  { id: 'L005', date: '2024-07-25', project: 'Project Apollo', discipline: 'Engineering', responsible: 'Marcelo Valero', type: 'Action', status: 'Open', observations: 'Implement new API endpoint for user profiles.' },
+  { id: 'L006', date: '2024-06-15', project: 'Project Phoenix', discipline: 'Engineering', responsible: 'Marcelo Valero', type: 'Decision', status: 'Done', observations: 'Adopted new caching strategy.' },
   { id: 'L007', date: '2024-06-20', project: 'Project Apollo', discipline: 'Management', responsible: 'Marcelo Valero', type: 'Meeting', status: 'Done', observations: 'Mid-sprint review.' },
   { id: 'L008', date: '2024-05-30', project: 'Project Phoenix', discipline: 'Design', responsible: 'Charlie Brown', type: 'Action', status: 'Done', observations: 'Finalized color palette.' },
 ];
 
 export const comments: Comment[] = [
-    { id: 'CM01', author: teamMembers[2], date: '2024-07-28', text: 'This looks great! Just one question, should we add analytics tracking for this feature?' },
-    { id: 'CM02', author: teamMembers[1], date: '2024-07-28', text: 'Good point @Charlie. Yes, let\'s add that to the requirements.' },
+    { id: 'CM01', author: teamMembers[1], date: '2024-07-28', text: 'This looks great! Just one question, should we add analytics tracking for this feature?' },
+    { id: 'CM02', author: teamMembers[0], date: '2024-07-28', text: 'Good point @Charlie. Yes, let\'s add that to the requirements.' },
     { id: 'CM03', author: teamMembers[0], date: '2024-07-29', text: 'I can pick that up. I will create a sub-task for it.' },
 ];
 
@@ -50,7 +50,7 @@ export const tasks: Task[] = [
     responsible: 'Berton Engenharia',
     dueDate: '2025-07-04',
     project: 'Flórida Magik',
-    assignees: [teamMembers[5]],
+    assignees: [teamMembers[4]],
     comments: [],
     description: 'Detailed description for task TSK01 about starting the schedule development.'
   },
@@ -63,7 +63,7 @@ export const tasks: Task[] = [
     responsible: 'Cyrela Produto',
     dueDate: '2025-07-07',
     project: 'Flórida Magik',
-    assignees: [teamMembers[6]],
+    assignees: [teamMembers[5]],
     comments: [],
     description: 'Detailed description for task TSK02 about schedule validation.'
   },
@@ -73,10 +73,10 @@ export const tasks: Task[] = [
     status: 'In Progress',
     priority: 'High',
     discipline: 'Engineering',
-    responsible: 'Alice Johnson',
+    responsible: 'Marcelo Valero',
     dueDate: '2024-08-15',
     project: 'Project Phoenix',
-    assignees: [teamMembers[0], teamMembers[2]],
+    assignees: [teamMembers[0], teamMembers[1]],
     comments: comments,
     description: 'Criar a interface e a lógica de backend para o login e registro de usuários. Incluir validação de formulário e integração com Firebase Auth.'
   },
@@ -89,7 +89,7 @@ export const tasks: Task[] = [
     responsible: 'Berton Engenharia',
     dueDate: '2025-07-15',
     project: 'Flórida Magik',
-    assignees: [teamMembers[5]],
+    assignees: [teamMembers[4]],
     comments: [],
     description: 'Detailed description for task TSK04.'
   },
@@ -102,7 +102,7 @@ export const tasks: Task[] = [
     responsible: 'Diana Prince',
     dueDate: '2024-08-20',
     project: 'Project Apollo',
-    assignees: [teamMembers[3]],
+    assignees: [teamMembers[2]],
     comments: [],
     description: 'Realizar testes end-to-end no fluxo de checkout, cobrindo diferentes cenários de pagamento e falha.'
   },
@@ -115,7 +115,7 @@ export const tasks: Task[] = [
     responsible: 'Marcelo Valero',
     dueDate: '2024-09-01',
     project: 'Project Phoenix',
-    assignees: [teamMembers[1]],
+    assignees: [teamMembers[0]],
     comments: [],
     description: 'Analisar concorrentes e coletar feedback de usuários para a nova funcionalidade de relatórios.'
   }
@@ -123,7 +123,7 @@ export const tasks: Task[] = [
 
 
 export const meetingMinutes: MeetingMinute[] = [
-  { id: 'M001', logId: 'L002', date: '2024-07-22', participants: ['Marcelo Valero', 'Alice Johnson', 'Charlie Brown'], agenda: 'Sprint 5 Planning', decisions: 'Focus on dashboard and auth flow.', actions: 'Alice to lead backend, Charlie to finalize mocks.' },
+  { id: 'M001', logId: 'L002', date: '2024-07-22', participants: ['Marcelo Valero', 'Charlie Brown'], agenda: 'Sprint 5 Planning', decisions: 'Focus on dashboard and auth flow.', actions: 'Alice to lead backend, Charlie to finalize mocks.' },
   { id: 'M002', logId: 'L007', date: '2024-06-20', participants: ['Marcelo Valero', 'Ethan Hunt'], agenda: 'API performance review', decisions: 'Need to optimize user query.', actions: 'Ethan to investigate bottlenecks.' },
 ];
 
