@@ -10,7 +10,6 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import type { Ata, AtaStatus } from '@/lib/types';
-import { cn } from '@/lib/utils';
 import { BotIcon } from '@/components/icons/bot-icon';
 
 interface MinutesTableProps {
@@ -19,7 +18,7 @@ interface MinutesTableProps {
 }
 
 export function MinutesTable({ data, onViewMinute }: MinutesTableProps) {
-  const getStatusVariant = (status: AtaStatus) => {
+  const getStatusVariant = (status: AtaStatus): 'default' | 'secondary' | 'destructive' | 'outline' => {
     switch (status) {
       case 'Concluído':
         return 'secondary';
@@ -61,14 +60,7 @@ export function MinutesTable({ data, onViewMinute }: MinutesTableProps) {
               <TableCell className="text-foreground/90 whitespace-pre-wrap">{item.subject}</TableCell>
               <TableCell className="text-muted-foreground">{item.responsibles.join(', ')}</TableCell>
               <TableCell>
-                <Badge 
-                  variant={getStatusVariant(item.status)}
-                  className={cn(
-                      item.status === 'Informativo' && 'bg-blue-900/50 text-blue-300 border-blue-700/80 hover:bg-blue-900/70',
-                      item.status === 'Pendente' && 'bg-yellow-900/50 text-yellow-300 border-yellow-700/80 hover:bg-yellow-900/70',
-                      item.status === 'Concluído' && 'bg-green-900/50 text-green-300 border-green-700/80 hover:bg-green-900/70'
-                  )}
-                >
+                <Badge variant={getStatusVariant(item.status)}>
                     {item.status}
                 </Badge>
               </TableCell>
