@@ -104,7 +104,7 @@ export function TaskDialog({ open, onOpenChange, task }: TaskDialogProps) {
                 </div>
                  <div>
                     <h4 className="font-semibold mb-2 text-muted-foreground flex items-center"><Calendar className="w-4 h-4 mr-2"/> Due Date</h4>
-                    <p className="text-foreground">{format(new Date(task.dueDate), 'PPP')}</p>
+                    <p className="text-foreground">{format(new Date(task.dueDate), 'MMMM d, yyyy')}</p>
                 </div>
                 <div>
                     <h4 className="font-semibold mb-2 text-muted-foreground flex items-center"><Users className="w-4 h-4 mr-2"/> Assignees</h4>
