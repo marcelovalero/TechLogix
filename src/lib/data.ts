@@ -1,4 +1,4 @@
-import type { LogEntry, TeamMember, Task, Comment, UserRole, Ata, RenovationStage, Budget, AIIntegration } from './types';
+import type { LogEntry, TeamMember, Task, Comment, UserRole, Ata, RenovationStage, Budget, AIIntegration, FinancialProject, CashFlowData, CostCategory, AccountEntry } from './types';
 import { PlaceHolderImages } from './placeholder-images';
 
 const getAvatar = (id: string) => {
@@ -299,4 +299,69 @@ export const aiIntegrations: AIIntegration[] = [
     config: { model: 'gemini-2.5-flash' },
     notes: 'Uses a structured prompt to create email drafts.'
   }
+];
+
+export const financialProjects: FinancialProject[] = [
+  {
+    id: 'FP01',
+    name: 'Reforma Apartamento 72',
+    totalRevenue: 35000,
+    budgetedCost: 28000,
+    actualCost: 27500,
+    profit: 7500,
+    margin: (7500 / 35000) * 100,
+  },
+  {
+    id: 'FP02',
+    name: 'Escritório Comercial Cyrela',
+    totalRevenue: 250000,
+    budgetedCost: 200000,
+    actualCost: 215000,
+    profit: 35000,
+    margin: (35000 / 250000) * 100,
+  },
+  {
+    id: 'FP03',
+    name: 'Flórida Magik',
+    totalRevenue: 1200000,
+    budgetedCost: 950000,
+    actualCost: 1050000,
+    profit: 150000,
+    margin: (150000 / 1200000) * 100,
+  },
+    {
+    id: 'FP04',
+    name: 'Loja Conceito',
+    totalRevenue: 80000,
+    budgetedCost: 75000,
+    actualCost: 82000,
+    profit: -2000,
+    margin: (-2000 / 80000) * 100,
+  },
+];
+
+export const cashFlowData: CashFlowData[] = [
+  { month: 'Jan', revenue: 45000, costs: 32000 },
+  { month: 'Fev', revenue: 68000, costs: 51000 },
+  { month: 'Mar', revenue: 110000, costs: 85000 },
+  { month: 'Abr', revenue: 95000, costs: 78000 },
+  { month: 'Mai', revenue: 130000, costs: 95000 },
+  { month: 'Jun', revenue: 150000, costs: 110000 },
+];
+
+export const costCategories: CostCategory[] = [
+  { name: 'Mão de Obra', value: 450000 },
+  { name: 'Materiais', value: 300000 },
+  { name: 'Subcontratados', value: 250000 },
+  { name: 'Equipamentos', value: 150000 },
+  { name: 'Administrativo', value: 100000 },
+];
+
+export const accountEntries: AccountEntry[] = [
+  { id: 'AE01', description: 'Pagamento Fornecedor de Aço', dueDate: '2024-08-15', amount: 25000, type: 'Payable', status: 'Pending' },
+  { id: 'AE02', description: 'Recebimento Parcela #3 - Cliente Cyrela', dueDate: '2024-08-20', amount: 75000, type: 'Receivable', status: 'Pending' },
+  { id: 'AE03', description: 'Aluguel de Equipamento (Betoneira)', dueDate: '2024-08-01', amount: 1500, type: 'Payable', status: 'Paid' },
+  { id: 'AE04', description: 'Nota Fiscal - Cimento', dueDate: '2024-07-25', amount: 8000, type: 'Payable', status: 'Overdue' },
+  { id: 'AE05', description: 'Adiantamento - Marcenaria Ideal', dueDate: '2024-08-10', amount: 7500, type: 'Payable', status: 'Pending' },
+  { id: 'AE06', description: 'Recebimento Medição - Obra Apartamento 72', dueDate: '2024-07-30', amount: 12000, type: 'Receivable', status: 'Received' },
 ];

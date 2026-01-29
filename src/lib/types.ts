@@ -157,3 +157,33 @@ export type ProjectHealth = {
   status: ProjectHealthStatus;
   mainRisk: 'Custo' | 'Prazo' | 'Qualidade' | 'Escopo';
 };
+
+export type FinancialProject = {
+  id: string;
+  name: string;
+  totalRevenue: number;
+  budgetedCost: number;
+  actualCost: number;
+  profit: number;
+  margin: number;
+};
+
+export type CashFlowData = {
+  month: string;
+  revenue: number;
+  costs: number;
+};
+
+export type CostCategory = {
+  name: string;
+  value: number;
+};
+
+export type AccountEntry = {
+  id: string;
+  description: string;
+  dueDate: string;
+  amount: number;
+  type: 'Payable' | 'Receivable';
+  status: 'Pending' | 'Paid' | 'Received' | 'Overdue';
+};
