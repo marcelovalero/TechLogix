@@ -24,9 +24,9 @@ const colorClasses: Record<NavId, string> = {
 
 export function PageHeader({ title, navId, children }: PageHeaderProps) {
   return (
-    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 md:mb-8 gap-4">
+    <div className="flex flex-col sm:flex-row items-start sm:items-center mb-6 md:mb-8 gap-4">
        <h1 className={cn("text-2xl sm:text-3xl font-bold tracking-tight", colorClasses[navId])}>{title}</h1>
-      {children && <div className="flex items-center gap-2">{children}</div>}
+      {children && <div className="flex items-center gap-2 sm:ml-auto">{children}</div>}
     </div>
   );
 }
