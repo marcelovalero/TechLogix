@@ -47,10 +47,11 @@ export function TranscribeAudioDialog({
 
     setLoading(true);
 
-    try {
-      const reader = new FileReader();
-      reader.readAsDataURL(audioFile);
-      reader.onloadend = async () => {
+    const reader = new FileReader();
+    reader.readAsDataURL(audioFile);
+
+    reader.onloadend = async () => {
+      try {
         const base64Audio = reader.result as string;
 
         const newMinute = await generateMinutesFromAudio({
@@ -71,21 +72,28 @@ export function TranscribeAudioDialog({
 
         onTranscriptionComplete();
         handleClose(false);
-      };
+      } catch (error) {
+        console.error('Failed to generate minutes:', error);
+        toast({
+          variant: 'destructive',
+          title: 'Erro na Transcrição',
+          description:
+            'Não foi possível gerar a ata a partir do áudio. Tente novamente.',
+        });
+        setLoading(false);
+      }
+    };
 
-      reader.onerror = () => {
-        throw new Error('Failed to read audio file.');
-      };
-    } catch (error) {
-      console.error('Failed to generate minutes:', error);
+    reader.onerror = () => {
+      console.error('Failed to read audio file.');
       toast({
         variant: 'destructive',
-        title: 'Erro na Transcrição',
+        title: 'Erro de Leitura de Arquivo',
         description:
-          'Não foi possível gerar a ata a partir do áudio. Tente novamente.',
+          'Não foi possível ler o arquivo de áudio selecionado. Tente novamente.',
       });
       setLoading(false);
-    }
+    };
   };
 
   const handleClose = (isOpen: boolean) => {
