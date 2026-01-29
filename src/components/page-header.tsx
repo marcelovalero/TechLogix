@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
-type NavId = 'dashboard' | 'logbook' | 'tasks' | 'team' | 'minutes' | 'quality' | 'history' | 'client' | 'email' | 'schedule' | 'obra' | 'financial' | 'proposals';
+type NavId = 'dashboard' | 'logbook' | 'tasks' | 'team' | 'minutes' | 'quality' | 'history' | 'client' | 'email' | 'schedule' | 'obra' | 'financial' | 'proposals' | 'ai-management';
 
 type PageHeaderProps = {
   title: string;
@@ -23,6 +23,7 @@ const colorClasses: Record<NavId, string> = {
   obra: 'text-[hsl(var(--neon-obra))] [text-shadow:0_0_4px_hsl(var(--neon-obra)/.8),0_0_12px_hsl(var(--neon-obra)/.5)]',
   financial: 'text-[hsl(var(--neon-financial))] [text-shadow:0_0_4px_hsl(var(--neon-financial)/.8),0_0_12px_hsl(var(--neon-financial)/.5)]',
   proposals: 'text-[hsl(var(--neon-proposals))] [text-shadow:0_0_4px_hsl(var(--neon-proposals)/.8),0_0_12px_hsl(var(--neon-proposals)/.5)]',
+  'ai-management': 'text-[hsl(var(--neon-ai-management))] [text-shadow:0_0_4px_hsl(var(--neon-ai-management)/.8),0_0_12px_hsl(var(--neon-ai-management)/.5)]',
 };
 
 export function PageHeader({ title, navId, children }: PageHeaderProps) {

@@ -1,4 +1,4 @@
-import type { LogEntry, TeamMember, Task, Comment, UserRole, Ata, RenovationStage, Budget } from './types';
+import type { LogEntry, TeamMember, Task, Comment, UserRole, Ata, RenovationStage, Budget, AIIntegration } from './types';
 import { PlaceHolderImages } from './placeholder-images';
 
 const getAvatar = (id: string) => {
@@ -266,4 +266,37 @@ export const budgets: Budget[] = [
     items: [],
     total: 150000
   },
+];
+
+export const aiIntegrations: AIIntegration[] = [
+  {
+    id: 'ai-01',
+    name: 'Genkit Transcription',
+    description: 'Handles audio transcription via Genkit and Google AI.',
+    type: 'transcription',
+    accessMethod: 'sdk',
+    status: 'active',
+    config: { model: 'gemini-2.5-flash-preview-tts' },
+    notes: 'Internal SDK call, no external API key needed in this UI.'
+  },
+  {
+    id: 'ai-02',
+    name: 'Berta Chatbot',
+    description: 'The main conversational AI for the Berton system.',
+    type: 'chatbot',
+    accessMethod: 'sdk',
+    status: 'active',
+    config: { model: 'gemini-2.5-flash' },
+    notes: 'Handles general chat and contextual questions about screenshots.'
+  },
+  {
+    id: 'ai-03',
+    name: 'Email Generation',
+    description: 'Generates professional emails from task descriptions.',
+    type: 'summary',
+    accessMethod: 'sdk',
+    status: 'inactive',
+    config: { model: 'gemini-2.5-flash' },
+    notes: 'Uses a structured prompt to create email drafts.'
+  }
 ];

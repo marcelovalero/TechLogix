@@ -9,6 +9,7 @@ import {
   Hammer,
   DollarSign,
   Calculator,
+  BrainCircuit,
 } from 'lucide-react';
 import type { UserRole } from '@/lib/types';
 
@@ -37,10 +38,11 @@ export const navItems: NavItem[] = [
   { id: 'schedule', href: '/schedule', icon: GanttChartSquare, label: 'Cronograma' },
   { id: 'team', href: '/team', icon: Users, label: 'Equipe' },
   { id: 'minutes', href: '/minutes', icon: FileText, label: 'Atas' },
+  { id: 'ai-management', href: '/ai-management', icon: BrainCircuit, label: 'Gestão de IAs' },
 ];
 
 export const permissions: Record<UserRole, string[]> = {
-    'Admin': ['dashboard', 'financial', 'proposals', 'obra', 'logbook', 'tasks', 'schedule', 'team', 'minutes'],
+    'Admin': ['dashboard', 'financial', 'proposals', 'obra', 'logbook', 'tasks', 'schedule', 'team', 'minutes', 'ai-management'],
     'Gestor de Obra': ['dashboard', 'financial', 'proposals', 'obra', 'logbook', 'schedule', 'minutes'],
     'Gestor de Projetos': ['dashboard', 'financial', 'logbook', 'schedule', 'minutes'],
     'Obra': ['financial', 'proposals', 'logbook', 'schedule', 'minutes'],

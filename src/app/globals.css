@@ -55,6 +55,7 @@
     --neon-email: 270, 100%, 70%; /* Purple */
     --neon-financial: 120, 100%, 60%; /* Green */
     --neon-proposals: 280, 100%, 70%; /* Violet */
+    --neon-ai-management: 260, 100%, 70%; /* Purple */
   }
 
   .dark {
@@ -196,5 +197,12 @@
     color: hsl(var(--neon-proposals));
     text-shadow: 0 0 4px hsl(var(--neon-proposals), 0.5);
     background-color: hsl(var(--neon-proposals), 0.1);
+  }
+
+  .nav-link[data-nav-id="ai-management"]:hover,
+  .nav-link[data-nav-id="ai-management"].active {
+    color: hsl(var(--neon-ai-management));
+    text-shadow: 0 0 4px hsl(var(--neon-ai-management), 0.5);
+    background-color: hsl(var(--neon-ai-management), 0.1);
   }
 }

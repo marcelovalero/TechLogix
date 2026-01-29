@@ -128,3 +128,18 @@ export type Budget = {
   items: BudgetItem[];
   total: number;
 };
+
+export type AIIntegrationStatus = 'active' | 'inactive';
+export type AIType = 'transcription' | 'summary' | 'analysis' | 'chatbot' | 'image_generation' | 'other';
+export type AIAccessMethod = 'api' | 'webhook' | 'sdk';
+
+export type AIIntegration = {
+  id: string;
+  name: string;
+  type: AIType;
+  accessMethod: AIAccessMethod;
+  status: AIIntegrationStatus;
+  description: string;
+  config: Record<string, string>;
+  notes?: string;
+};

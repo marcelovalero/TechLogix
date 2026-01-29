@@ -1,0 +1,72 @@
+'use client';
+
+import * as React from 'react';
+import { PageHeader } from '@/components/page-header';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { PlusCircle } from 'lucide-react';
+import { aiIntegrations as initialIntegrations } from '@/lib/data';
+import type { AIIntegration, AIIntegrationStatus } from '@/lib/types';
+import { AIIntegrationsTable } from './_components/ai-integrations-table';
+import { EditAIIntegrationDialog } from './_components/edit-ai-integration-dialog';
+
+export default function AImanagementPage() {
+  const [integrations, setIntegrations] = React.useState<AIIntegration[]>(initialIntegrations);
+  const [isDialogOpen, setIsDialogOpen] = React.useState(false);
+  const [selectedIntegration, setSelectedIntegration] = React.useState<AIIntegration | null>(null);
+
+  const handleOpenDialog = (integration: AIIntegration | null = null) => {
+    setSelectedIntegration(integration);
+    setIsDialogOpen(true);
+  };
+
+  const handleSaveIntegration = (integration: AIIntegration) => {
+    setIntegrations(prev => {
+      const exists = prev.some(i => i.id === integration.id);
+      if (exists) {
+        return prev.map(i => (i.id === integration.id ? integration : i));
+      }
+      return [...prev, integration];
+    });
+  };
+  
+  const handleStatusChange = (id: string, status: AIIntegrationStatus) => {
+    setIntegrations(prev =>
+      prev.map(i => (i.id === id ? { ...i, status } : i))
+    );
+  };
+
+  return (
+    <>
+      <PageHeader title="Gestão de IAs" navId="ai-management">
+        <Button onClick={() => handleOpenDialog()}>
+          <PlusCircle className="mr-2" />
+          Adicionar nova IA
+        </Button>
+      </PageHeader>
+      
+      <Card>
+        <CardHeader>
+          <CardTitle>Conectores de Inteligência Artificial</CardTitle>
+          <CardDescription>
+            Gerencie e configure as integrações com serviços de IA externos. As alterações aqui não afetarão o sistema em tempo real.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+            <AIIntegrationsTable 
+                integrations={integrations}
+                onEdit={handleOpenDialog}
+                onStatusChange={handleStatusChange}
+            />
+        </CardContent>
+      </Card>
+
+      <EditAIIntegrationDialog
+        open={isDialogOpen}
+        onOpenChange={setIsDialogOpen}
+        integration={selectedIntegration}
+        onSave={handleSaveIntegration}
+      />
+    </>
+  );
+}
