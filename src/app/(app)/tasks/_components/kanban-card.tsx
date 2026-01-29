@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { useSortable } from '@dnd-kit/sortable';
+import { useDraggable } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
 import { format } from 'date-fns';
 import { Flag, MessageSquare, Paperclip, Users, Calendar, Mail } from 'lucide-react';
@@ -26,13 +26,18 @@ export function KanbanCard({ task, isOverlay }: KanbanCardProps) {
     listeners,
     setNodeRef,
     transform,
-    transition,
     isDragging,
-  } = useSortable({ id: task.id, data: { type: 'Task', task } });
+  } = useDraggable({
+    id: task.id,
+    data: {
+      type: 'Task',
+      task,
+    },
+  });
 
   const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
+    transform: CSS.Translate.toString(transform),
+    transition: isDragging ? 'none' : undefined,
   };
 
   const priorityColors = {
@@ -53,7 +58,12 @@ export function KanbanCard({ task, isOverlay }: KanbanCardProps) {
       style={style}
       {...attributes}
       {...listeners}
-      onClick={() => setIsDialogOpen(true)}
+      onClick={() => {
+        // Prevent dialog from opening when dragging starts
+        if (!isDragging) {
+            setIsDialogOpen(true);
+        }
+      }}
       className={cn(
         'bg-card p-4 rounded-lg border border-border/50 shadow-sm cursor-grab active:cursor-grabbing',
         isDragging && 'opacity-50 z-50',

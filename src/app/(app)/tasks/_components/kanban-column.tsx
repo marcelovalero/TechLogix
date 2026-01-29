@@ -1,8 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
+import { useDroppable } from '@dnd-kit/core';
 import type { Task } from '@/lib/types';
 import { KanbanCard } from './kanban-card';
 import { cn } from '@/lib/utils';
@@ -14,16 +13,15 @@ interface KanbanColumnProps {
 }
 
 export function KanbanColumn({ id, title, tasks }: KanbanColumnProps) {
-  const { setNodeRef } = useSortable({ id });
-
-  const taskIds = React.useMemo(() => tasks.map(task => task.id), [tasks]);
+  const { setNodeRef, isOver } = useDroppable({
+    id: id,
+  });
 
   return (
     <div
-      ref={setNodeRef}
       className="w-80 flex-shrink-0"
     >
-      <div className="bg-card/50 rounded-lg">
+      <div className={cn("bg-card/50 rounded-lg transition-colors", isOver && "bg-accent/50")}>
         <div className="p-4 border-b border-border/50">
           <h3 className="font-semibold text-lg flex items-center justify-between">
             {title}
@@ -32,13 +30,11 @@ export function KanbanColumn({ id, title, tasks }: KanbanColumnProps) {
             </span>
           </h3>
         </div>
-        <SortableContext items={taskIds} strategy={verticalListSortingStrategy}>
-          <div className="p-2 space-y-2 min-h-[50px]">
-            {tasks.map(task => (
-              <KanbanCard key={task.id} task={task} />
-            ))}
-          </div>
-        </SortableContext>
+        <div ref={setNodeRef} className="p-2 space-y-2 min-h-[60px]">
+          {tasks.map(task => (
+            <KanbanCard key={task.id} task={task} />
+          ))}
+        </div>
       </div>
     </div>
   );

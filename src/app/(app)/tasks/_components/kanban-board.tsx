@@ -3,11 +3,12 @@
 import * as React from 'react';
 import {
   DndContext,
-  closestCorners,
+  closestCenter,
   useSensor,
   useSensors,
   PointerSensor,
   DragEndEvent,
+  DragStartEvent,
   DragOverlay,
 } from '@dnd-kit/core';
 import { KanbanColumn } from './kanban-column';
@@ -51,17 +52,8 @@ export function KanbanBoard({ tasks, onTaskMove }: KanbanBoardProps) {
       },
     })
   );
-  
-  const findContainer = (taskId: string) => {
-    for (const [containerId, container] of taskContainers.entries()) {
-      if (container.tasks.some(task => task.id === taskId)) {
-        return containerId;
-      }
-    }
-    return null;
-  };
 
-  const handleDragStart = (event: any) => {
+  const handleDragStart = (event: DragStartEvent) => {
     const { active } = event;
     const task = tasks.find(t => t.id === active.id);
     setActiveTask(task || null);
@@ -78,26 +70,22 @@ export function KanbanBoard({ tasks, onTaskMove }: KanbanBoardProps) {
     const activeId = active.id.toString();
     const overId = over.id.toString();
     
-    const activeContainerId = findContainer(activeId);
+    const activeTaskData = tasks.find(t => t.id === activeId);
+    if (!activeTaskData) return;
+
+    const currentColumnId = activeTaskData.status;
+    const targetColumnId = overId;
     
-    let overContainerId: string | null = null;
-    if (taskContainers.has(overId)) {
-      overContainerId = overId;
-    } else {
-      overContainerId = findContainer(overId);
+    // Check if over a valid droppable column and it's a different column
+    if (taskContainers.has(targetColumnId) && currentColumnId !== targetColumnId) {
+      onTaskMove(activeId, targetColumnId as TaskStatus);
     }
-    
-    if (!activeContainerId || !overContainerId || activeContainerId === overContainerId) {
-      return;
-    }
-    
-    onTaskMove(activeId, overContainerId as TaskStatus);
   };
 
   return (
     <DndContext
       sensors={sensors}
-      collisionDetection={closestCorners}
+      collisionDetection={closestCenter}
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
     >
