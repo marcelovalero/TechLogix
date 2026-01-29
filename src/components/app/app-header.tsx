@@ -12,6 +12,7 @@ import {
   KanbanSquare,
   PanelLeft,
   Bell,
+  MessageCircle,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
@@ -36,6 +37,7 @@ const navItems = [
   { id: 'minutes', href: '/minutes', icon: FileText, label: 'Atas' },
   { id: 'checklists', href: '/checklists', icon: ListChecks, label: 'Checklists' },
   { id: 'history', href: '/history', icon: History, label: 'Histórico' },
+  { id: 'client', href: '/client', icon: MessageCircle, label: 'Cliente' },
 ];
 
 // Mock current user. In a real app, this would come from an auth context.
@@ -43,8 +45,8 @@ const navItems = [
 const currentUser: TeamMember = teamMembers[0]; 
 
 const permissions: Record<UserRole, string[]> = {
-    Admin: ['dashboard', 'logbook', 'tasks', 'team', 'minutes', 'checklists', 'history'],
-    Gestor: ['dashboard', 'logbook', 'tasks', 'team', 'minutes', 'checklists'],
+    Admin: ['dashboard', 'logbook', 'tasks', 'team', 'minutes', 'checklists', 'history', 'client'],
+    Gestor: ['dashboard', 'logbook', 'tasks', 'team', 'minutes', 'checklists', 'client'],
     Usuário: ['dashboard', 'logbook', 'tasks', 'checklists'],
 };
 
