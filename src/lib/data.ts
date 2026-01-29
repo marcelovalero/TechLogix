@@ -10,24 +10,26 @@ const getAvatar = (id: string) => {
 }
 
 export const teamMembers: TeamMember[] = [
-  { id: 'TM01', name: 'Alice Johnson', avatarUrl: getAvatar('avatar-1').url, avatarHint: getAvatar('avatar-1').hint, function: 'Lead Engineer', discipline: 'Engineering', company: 'TechLogix', status: 'Active', role: 'Admin' },
-  { id: 'TM02', name: 'Bob Williams', avatarUrl: getAvatar('avatar-2').url, avatarHint: getAvatar('avatar-2').hint, function: 'Project Manager', discipline: 'Management', company: 'TechLogix', status: 'Active', role: 'Gestor' },
-  { id: 'TM03', name: 'Charlie Brown', avatarUrl: getAvatar('avatar-3').url, avatarHint: getAvatar('avatar-3').hint, function: 'UI/UX Designer', discipline: 'Design', company: 'Client Inc.', status: 'Active', role: 'Usuário' },
-  { id: 'TM04', name: 'Diana Prince', avatarUrl: getAvatar('avatar-4').url, avatarHint: getAvatar('avatar-4').hint, function: 'QA Specialist', discipline: 'QA', company: 'TechLogix', status: 'Active', role: 'Usuário' },
-  { id: 'TM05', name: 'Ethan Hunt', avatarUrl: getAvatar('avatar-5').url, avatarHint: getAvatar('avatar-5').hint, function: 'Backend Developer', discipline: 'Engineering', company: 'TechLogix', status: 'Inactive', role: 'Usuário' },
+  { id: 'TM01', name: 'Alice Johnson', avatarUrl: getAvatar('avatar-1').url, avatarHint: getAvatar('avatar-1').hint, function: 'Lead Engineer', discipline: 'Engineering', company: 'Berton Engenharia', status: 'Active', role: 'Admin' },
+  { id: 'TM02', name: 'Marcelo Valero', avatarUrl: getAvatar('avatar-2').url, avatarHint: getAvatar('avatar-2').hint, function: 'Project Manager', discipline: 'Coordenação', company: 'Berton Engenharia', status: 'Active', role: 'Gestor' },
+  { id: 'TM03', name: 'Ana Carolina Passos', avatarUrl: getAvatar('avatar-3').url, avatarHint: getAvatar('avatar-3').hint, function: 'Product Lead', discipline: 'Cliente', company: 'Cyrela Produto', status: 'Active', role: 'Usuário' },
+  { id: 'TM04', name: 'Juliana Palhuca', avatarUrl: getAvatar('avatar-4').url, avatarHint: getAvatar('avatar-4').hint, function: 'Lead Architect', discipline: 'Arquitetura', company: 'MCAA', status: 'Active', role: 'Usuário' },
+  { id: 'TM05', name: 'Thais Mouco', avatarUrl: getAvatar('avatar-5').url, avatarHint: getAvatar('avatar-5').hint, function: 'Engineer', discipline: 'Coordenação', company: 'Berton Engenharia', status: 'Inactive', role: 'Usuário' },
   { id: 'TM06', name: 'Berton Engenharia', avatarUrl: getAvatar('avatar-6').url, avatarHint: getAvatar('avatar-6').hint, function: 'Contractor', discipline: 'Coordenação', company: 'Berton', status: 'Active', role: 'Gestor' },
   { id: 'TM07', name: 'Cyrela Produto', avatarUrl: getAvatar('avatar-2').url, avatarHint: getAvatar('avatar-2').hint, function: 'Client', discipline: 'Cliente', company: 'Cyrela', status: 'Active', role: 'Usuário' },
   { id: 'TM08', name: 'MCAA', avatarUrl: getAvatar('avatar-1').url, avatarHint: getAvatar('avatar-1').hint, function: 'Architect', discipline: 'Arquitetura', company: 'MCAA', status: 'Active', role: 'Usuário' },
+  { id: 'TM09', name: 'Julia Oliveira', avatarUrl: getAvatar('avatar-3').url, avatarHint: getAvatar('avatar-3').hint, function: 'Stakeholder', discipline: 'Cliente', company: 'Cyrela Produto', status: 'Active', role: 'Usuário' },
+  { id: 'TM10', name: 'Caio Bruzetti', avatarUrl: getAvatar('avatar-4').url, avatarHint: getAvatar('avatar-4').hint, function: 'Stakeholder', discipline: 'Cliente', company: 'Cyrela Projeto', status: 'Active', role: 'Usuário' },
 ];
 
 export const logEntries: LogEntry[] = [
   { id: 'L001', date: '2024-07-22', project: 'Project Phoenix', discipline: 'Engineering', responsible: 'Alice Johnson', type: 'Decision', status: 'Done', observations: 'Database schema finalized.' },
-  { id: 'L002', date: '2024-07-22', project: 'Project Phoenix', discipline: 'Management', responsible: 'Bob Williams', type: 'Meeting', status: 'Done', observations: 'Sprint planning meeting.' },
+  { id: 'L002', date: '2024-07-22', project: 'Project Phoenix', discipline: 'Management', responsible: 'Marcelo Valero', type: 'Meeting', status: 'Done', observations: 'Sprint planning meeting.' },
   { id: 'L003', date: '2024-07-23', project: 'Project Apollo', discipline: 'Design', responsible: 'Charlie Brown', type: 'Action', status: 'In Progress', observations: 'Create new wireframes for user dashboard.' },
   { id: 'L004', date: '2024-07-24', project: 'Project Phoenix', discipline: 'QA', responsible: 'Diana Prince', type: 'Occurrence', status: 'Open', observations: 'Critical bug found in authentication flow.' },
   { id: 'L005', date: '2024-07-25', project: 'Project Apollo', discipline: 'Engineering', responsible: 'Alice Johnson', type: 'Action', status: 'Open', observations: 'Implement new API endpoint for user profiles.' },
   { id: 'L006', date: '2024-06-15', project: 'Project Phoenix', discipline: 'Engineering', responsible: 'Alice Johnson', type: 'Decision', status: 'Done', observations: 'Adopted new caching strategy.' },
-  { id: 'L007', date: '2024-06-20', project: 'Project Apollo', discipline: 'Management', responsible: 'Bob Williams', type: 'Meeting', status: 'Done', observations: 'Mid-sprint review.' },
+  { id: 'L007', date: '2024-06-20', project: 'Project Apollo', discipline: 'Management', responsible: 'Marcelo Valero', type: 'Meeting', status: 'Done', observations: 'Mid-sprint review.' },
   { id: 'L008', date: '2024-05-30', project: 'Project Phoenix', discipline: 'Design', responsible: 'Charlie Brown', type: 'Action', status: 'Done', observations: 'Finalized color palette.' },
 ];
 
@@ -110,7 +112,7 @@ export const tasks: Task[] = [
     status: 'Open',
     priority: 'Low',
     discipline: 'Management',
-    responsible: 'Bob Williams',
+    responsible: 'Marcelo Valero',
     dueDate: '2024-09-01',
     project: 'Project Phoenix',
     assignees: [teamMembers[1]],
@@ -121,8 +123,8 @@ export const tasks: Task[] = [
 
 
 export const meetingMinutes: MeetingMinute[] = [
-  { id: 'M001', logId: 'L002', date: '2024-07-22', participants: ['Bob Williams', 'Alice Johnson', 'Charlie Brown'], agenda: 'Sprint 5 Planning', decisions: 'Focus on dashboard and auth flow.', actions: 'Alice to lead backend, Charlie to finalize mocks.' },
-  { id: 'M002', logId: 'L007', date: '2024-06-20', participants: ['Bob Williams', 'Ethan Hunt'], agenda: 'API performance review', decisions: 'Need to optimize user query.', actions: 'Ethan to investigate bottlenecks.' },
+  { id: 'M001', logId: 'L002', date: '2024-07-22', participants: ['Marcelo Valero', 'Alice Johnson', 'Charlie Brown'], agenda: 'Sprint 5 Planning', decisions: 'Focus on dashboard and auth flow.', actions: 'Alice to lead backend, Charlie to finalize mocks.' },
+  { id: 'M002', logId: 'L007', date: '2024-06-20', participants: ['Marcelo Valero', 'Ethan Hunt'], agenda: 'API performance review', decisions: 'Need to optimize user query.', actions: 'Ethan to investigate bottlenecks.' },
 ];
 
 export const checklistItems: ChecklistItem[] = [
