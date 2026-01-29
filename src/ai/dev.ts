@@ -2,3 +2,4 @@ import { config } from 'dotenv';
 config();
 
 import '@/ai/flows/dashboard-insights.ts';
+import '@/ai/flows/berta-chat.ts';
