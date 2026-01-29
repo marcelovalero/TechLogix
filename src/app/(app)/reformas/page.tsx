@@ -25,7 +25,7 @@ export default function ReformasPage() {
 
   return (
     <>
-      <PageHeader title="Gestão de Reformas" navId="reformas" />
+      <PageHeader title="Obra" navId="obra" />
       
       <div className="w-full">
         <Accordion 

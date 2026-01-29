@@ -48,7 +48,7 @@
     --neon-schedule: 195, 100%, 60%; /* Light Blue */
     --neon-team: 300, 100%, 65%;   /* Magenta */
     --neon-minutes: 190, 100%, 50%;/* Cyan */
-    --neon-reformas: 45, 100%, 55%;    /* Yellow */
+    --neon-obra: 45, 100%, 55%;    /* Yellow */
     --neon-quality: 45, 100%, 55%;    /* Yellow */
     --neon-history: 260, 100%, 70%;  /* Purple */
     --neon-client: 170, 100%, 50%; /* Teal */
@@ -135,11 +135,11 @@
     background-color: hsl(var(--neon-schedule), 0.1);
   }
   
-  .nav-link[data-nav-id="reformas"]:hover,
-  .nav-link[data-nav-id="reformas"].active {
-    color: hsl(var(--neon-reformas));
-    text-shadow: 0 0 4px hsl(var(--neon-reformas), 0.5);
-    background-color: hsl(var(--neon-reformas), 0.1);
+  .nav-link[data-nav-id="obra"]:hover,
+  .nav-link[data-nav-id="obra"].active {
+    color: hsl(var(--neon-obra));
+    text-shadow: 0 0 4px hsl(var(--neon-obra), 0.5);
+    background-color: hsl(var(--neon-obra), 0.1);
   }
 
   .nav-link[data-nav-id="team"]:hover,

@@ -31,7 +31,7 @@ export const navItems: NavItem[] = [
   { id: 'dashboard', href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { id: 'financial', href: '/financial', icon: DollarSign, label: 'Financeiro' },
   { id: 'proposals', href: '/proposals', icon: Calculator, label: 'Orçamentos' },
-  { id: 'reformas', href: '/reformas', icon: Hammer, label: 'Obra' },
+  { id: 'obra', href: '/reformas', icon: Hammer, label: 'Obra' },
   { id: 'logbook', href: '/logbook', icon: BookCopy, label: 'Logbook' },
   { id: 'tasks', href: '/tasks', icon: KanbanSquare, label: 'Tarefas' },
   { id: 'schedule', href: '/schedule', icon: GanttChartSquare, label: 'Cronograma' },
@@ -40,8 +40,8 @@ export const navItems: NavItem[] = [
 ];
 
 export const permissions: Record<UserRole, string[]> = {
-    'Admin': ['dashboard', 'financial', 'proposals', 'reformas', 'logbook', 'tasks', 'schedule', 'team', 'minutes'],
-    'Gestor de Obra': ['financial', 'proposals', 'logbook', 'schedule', 'minutes', 'dashboard', 'reformas'],
+    'Admin': ['dashboard', 'financial', 'proposals', 'obra', 'logbook', 'tasks', 'schedule', 'team', 'minutes'],
+    'Gestor de Obra': ['financial', 'proposals', 'logbook', 'schedule', 'minutes', 'dashboard', 'obra'],
     'Gestor de Projetos': ['financial', 'logbook', 'schedule', 'minutes', 'dashboard'],
     'Obra': ['financial', 'proposals', 'logbook', 'schedule', 'minutes'],
     'Projetos': ['financial', 'logbook', 'schedule', 'minutes'],
