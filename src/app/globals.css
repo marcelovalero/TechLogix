@@ -49,7 +49,7 @@ body {
     --neon-tasks: 30, 100%, 60%;   /* Orange */
     --neon-team: 300, 100%, 65%;   /* Magenta */
     --neon-minutes: 190, 100%, 50%;/* Cyan */
-    --neon-checklists: 45, 100%, 55%;    /* Yellow */
+    --neon-quality: 45, 100%, 55%;    /* Yellow */
     --neon-history: 260, 100%, 70%;  /* Purple */
     --neon-client: 170, 100%, 50%; /* Teal */
     --neon-email: 270, 100%, 70%; /* Purple */
@@ -134,12 +134,12 @@ body {
     text-shadow: 0 0 4px hsl(var(--neon-minutes), 0.5);
     background-color: hsl(var(--neon-minutes), 0.1);
   }
-
-  .nav-link[data-nav-id="checklists"]:hover,
-  .nav-link[data-nav-id="checklists"].active {
-    color: hsl(var(--neon-checklists));
-    text-shadow: 0 0 4px hsl(var(--neon-checklists), 0.5);
-    background-color: hsl(var(--neon-checklists), 0.1);
+  
+  .nav-link[data-nav-id="quality"]:hover,
+  .nav-link[data-nav-id="quality"].active {
+    color: hsl(var(--neon-quality));
+    text-shadow: 0 0 4px hsl(var(--neon-quality), 0.5);
+    background-color: hsl(var(--neon-quality), 0.1);
   }
 
   .nav-link[data-nav-id="history"]:hover,
