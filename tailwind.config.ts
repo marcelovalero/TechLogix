@@ -55,6 +55,12 @@ export default {
           '4': 'hsl(var(--chart-4))',
           '5': 'hsl(var(--chart-5))',
         },
+        'stat-blue': 'hsl(215 40% 25%)',
+        'stat-green': 'hsl(145 50% 20%)',
+        'stat-purple': 'hsl(260 40% 28%)',
+        'stat-orange': 'hsl(30 50% 25%)',
+        'stat-pink': 'hsl(330 45% 30%)',
+        'stat-teal': 'hsl(170 45% 22%)',
       },
       borderRadius: {
         lg: 'var(--radius)',

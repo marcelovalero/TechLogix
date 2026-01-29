@@ -4,43 +4,43 @@
 
 @layer base {
   :root {
-    --background: 222 84% 5%;
+    --background: 240 10% 3.9%;
     --foreground: 210 40% 98%;
     
-    --card: 222 84% 9%;
+    --card: 240 5.9% 10%;
     --card-foreground: 210 40% 98%;
 
-    --popover: 222 84% 5%;
+    --popover: 240 10% 3.9%;
     --popover-foreground: 210 40% 98%;
     
-    --primary: 177 47% 58%; /* Soft teal */
-    --primary-foreground: 222 84% 5%;
+    --primary: 30 90% 55%; /* Orange */
+    --primary-foreground: 210 40% 98%;
     
-    --secondary: 217 33% 17%;
+    --secondary: 240 3.7% 15.9%;
     --secondary-foreground: 210 40% 98%;
 
-    --muted: 217 33% 17%;
-    --muted-foreground: 215 20% 65%;
+    --muted: 240 3.7% 15.9%;
+    --muted-foreground: 240 5% 64.9%;
     
-    --accent: 177 47% 58%; /* Soft teal */
-    --accent-foreground: 222 84% 5%;
+    --accent: 240 3.7% 15.9%;
+    --accent-foreground: 210 40% 98%;
 
     --destructive: 0 63% 50%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 217 33% 17%;
-    --input: 217 33% 17%;
-    --ring: 177 47% 58%; /* Soft teal */
+    --border: 240 3.7% 15.9%;
+    --input: 240 3.7% 15.9%;
+    --ring: 30 90% 55%; /* Orange */
 
-    --radius: 0.3rem;
+    --radius: 0.5rem;
     
     --logo-red: 0 84% 60%;
 
-    --chart-1: 177 47% 58%;
-    --chart-2: 262 82% 57%;
-    --chart-3: 195 100% 60%;
+    --chart-1: 30 90% 55%;
+    --chart-2: 195 100% 45%;
+    --chart-3: 262 82% 57%;
     --chart-4: 45 100% 55%;
-    --chart-5: 300 100% 65%;
+    --chart-5: 320 82% 57%;
 
     --neon-dashboard: 210, 100%, 65%; /* Blue */
     --neon-logbook: 145, 100%, 55%;  /* Green */
@@ -58,33 +58,33 @@
   }
 
   .dark {
-    --background: 222 84% 5%;
+    --background: 240 10% 3.9%;
     --foreground: 210 40% 98%;
     
-    --card: 222 84% 9%;
+    --card: 240 5.9% 10%;
     --card-foreground: 210 40% 98%;
 
-    --popover: 222 84% 5%;
+    --popover: 240 10% 3.9%;
     --popover-foreground: 210 40% 98%;
     
-    --primary: 177 47% 58%; /* Soft teal */
-    --primary-foreground: 222 84% 5%;
+    --primary: 30 90% 55%; /* Orange */
+    --primary-foreground: 210 40% 98%;
     
-    --secondary: 217 33% 17%;
+    --secondary: 240 3.7% 15.9%;
     --secondary-foreground: 210 40% 98%;
 
-    --muted: 217 33% 17%;
-    --muted-foreground: 215 20% 65%;
+    --muted: 240 3.7% 15.9%;
+    --muted-foreground: 240 5% 64.9%;
     
-    --accent: 177 47% 58%; /* Soft teal */
-    --accent-foreground: 222 84% 5%;
+    --accent: 240 3.7% 15.9%;
+    --accent-foreground: 210 40% 98%;
 
     --destructive: 0 63% 50%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 217 33% 17%;
-    --input: 217 33% 17%;
-    --ring: 177 47% 58%; /* Soft teal */
+    --border: 240 3.7% 15.9%;
+    --input: 240 3.7% 15.9%;
+    --ring: 30 90% 55%; /* Orange */
     
     --logo-red: 0 84% 60%;
   }
