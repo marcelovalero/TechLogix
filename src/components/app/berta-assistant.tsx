@@ -1,7 +1,8 @@
 'use client';
 
 import * as React from 'react';
-import { Bot, Loader2, Send } from 'lucide-react';
+import Image from 'next/image';
+import { Bot, Loader2, Send, Camera, MessageSquare } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -11,6 +12,11 @@ import {
   DialogDescription,
   DialogFooter,
 } from '@/components/ui/dialog';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { askBerta } from '@/ai/flows/berta-chat';
@@ -18,34 +24,60 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { teamMembers } from '@/lib/data';
 import { cn } from '@/lib/utils';
+import { ScreenSelector } from './screen-selector';
 
 type Message = {
   role: 'user' | 'model';
   content: string;
+  screenshot?: string;
 };
 
 export function BertaAssistant() {
-  const [isOpen, setIsOpen] = React.useState(false);
+  const [isChatOpen, setIsChatOpen] = React.useState(false);
+  const [isSelecting, setIsSelecting] = React.useState(false);
   const [messages, setMessages] = React.useState<Message[]>([]);
   const [input, setInput] = React.useState('');
+  const [screenshot, setScreenshot] = React.useState<string | null>(null);
   const [loading, setLoading] = React.useState(false);
   const { toast } = useToast();
   const currentUser = teamMembers[0]; // Mock current user
   const scrollAreaRef = React.useRef<HTMLDivElement>(null);
+  const [popoverOpen, setPopoverOpen] = React.useState(false);
 
+
+  const openChat = (withScreenshot?: string) => {
+    if (withScreenshot) {
+      setScreenshot(withScreenshot);
+      setInput(''); // Clear input if coming from screenshot
+    }
+    setIsChatOpen(true);
+    if(messages.length === 0) {
+      setTimeout(() => {
+        setMessages([{
+            role: 'model',
+            content: "Olá! Eu sou a Berta, sua assistente de IA. Como posso ajudar hoje?"
+        }])
+      }, 300);
+    }
+  }
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!input.trim()) return;
+    if (!input.trim() && !screenshot) return;
 
-    const userMessage: Message = { role: 'user', content: input };
+    const userMessage: Message = { role: 'user', content: input, screenshot: screenshot || undefined };
     setMessages((prev) => [...prev, userMessage]);
     setInput('');
+    setScreenshot(null);
     setLoading(true);
 
     try {
       const history = messages.filter(m => m.content); // Filter out any empty messages if they exist
-      const response = await askBerta({ message: input, history: history });
+      const response = await askBerta({ 
+          message: input, 
+          history: history,
+          screenshot: screenshot || undefined,
+      });
       const assistantMessage: Message = { role: 'model', content: response.response };
       setMessages((prev) => [...prev, assistantMessage]);
     } catch (error) {
@@ -63,40 +95,58 @@ export function BertaAssistant() {
   };
   
   React.useEffect(() => {
-    if(isOpen && messages.length === 0) {
-        setTimeout(() => {
-            setMessages([{
-                role: 'model',
-                content: "Olá! Eu sou a Berta, sua assistente de IA. Como posso ajudar hoje?"
-            }])
-        }, 300);
-    }
-  }, [isOpen, messages.length]);
-
-  React.useEffect(() => {
-    if (scrollAreaRef.current) {
+    if (isChatOpen && scrollAreaRef.current) {
         scrollAreaRef.current.scrollTo({
             top: scrollAreaRef.current.scrollHeight,
             behavior: 'smooth'
         })
     }
-  }, [messages, loading]);
+  }, [messages, loading, isChatOpen]);
+
+  const handleCapture = (imageDataUrl: string) => {
+    setIsSelecting(false);
+    openChat(imageDataUrl);
+  };
+  
+  const handleCloseChat = (open: boolean) => {
+    if (!open) {
+        setScreenshot(null);
+    }
+    setIsChatOpen(open);
+  }
 
   return (
     <>
-      <Button
-        className="fixed bottom-6 right-6 h-20 w-20 rounded-full shadow-2xl z-50 flex items-center justify-center p-0 bg-gradient-to-br from-[hsl(var(--neon-team))] via-[hsl(var(--neon-proposals))] to-[hsl(var(--neon-client))] text-foreground hover:opacity-95 transition-opacity"
-        onClick={() => setIsOpen(true)}
-        size="icon"
-      >
-        <div aria-hidden="true" className="flex flex-col items-center justify-center">
-            <Bot className="h-8 w-8" />
-            <span className="mt-1 text-xs font-bold tracking-widest uppercase">Berta</span>
-        </div>
-        <span className="sr-only">Open Berta Assistant</span>
-      </Button>
+      {isSelecting && <ScreenSelector onCapture={handleCapture} onClose={() => setIsSelecting(false)} />}
+      
+      <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
+        <PopoverTrigger asChild>
+          <Button
+            className="fixed bottom-6 right-6 h-20 w-20 rounded-full shadow-2xl z-50 flex items-center justify-center p-0 bg-gradient-to-br from-[hsl(var(--logo-red))] to-[hsl(var(--neon-tasks))] text-foreground hover:opacity-95 transition-opacity"
+            size="icon"
+          >
+            <div aria-hidden="true" className="flex flex-col items-center justify-center">
+                <Bot className="h-8 w-8" />
+                <span className="mt-1 text-xs font-bold tracking-widest uppercase">Berta</span>
+            </div>
+            <span className="sr-only">Open Berta Assistant</span>
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent className="w-auto p-2 mb-2" align="end">
+          <div className="flex flex-col gap-1">
+            <Button variant="ghost" className="justify-start" onClick={() => { openChat(); setPopoverOpen(false); }}>
+              <MessageSquare className="mr-2 h-4 w-4"/>
+              General Chat
+            </Button>
+            <Button variant="ghost" className="justify-start" onClick={() => { setIsSelecting(true); setPopoverOpen(false); }}>
+              <Camera className="mr-2 h-4 w-4"/>
+              Ask about Screen
+            </Button>
+          </div>
+        </PopoverContent>
+      </Popover>
 
-      <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      <Dialog open={isChatOpen} onOpenChange={handleCloseChat}>
         <DialogContent className="max-w-2xl h-[70vh] flex flex-col p-0">
           <DialogHeader className="p-6 pb-2">
             <DialogTitle className="flex items-center gap-2 text-2xl font-bold font-headline text-primary">
@@ -107,7 +157,7 @@ export function BertaAssistant() {
           </DialogHeader>
           
           <ScrollArea className="flex-1 px-6" ref={scrollAreaRef}>
-            <div className="space-y-6">
+            <div className="space-y-6 pb-4">
                 {messages.map((message, index) => (
                     <div key={index} className={cn("flex items-start gap-4", message.role === 'user' && "justify-end")}>
                        {message.role === 'model' && (
@@ -121,6 +171,9 @@ export function BertaAssistant() {
                            "max-w-[75%] rounded-lg p-3 text-sm",
                            message.role === 'user' ? "bg-primary text-primary-foreground" : "bg-secondary"
                        )}>
+                           {message.screenshot && (
+                            <Image src={message.screenshot} alt="screenshot" width={300} height={200} className="rounded-md mb-2 border border-border/50" />
+                           )}
                            <p className="whitespace-pre-wrap">{message.content}</p>
                        </div>
                         {message.role === 'user' && (
@@ -143,13 +196,21 @@ export function BertaAssistant() {
                         </div>
                     </div>
                 )}
+                 {screenshot && !loading && (
+                    <div className="flex justify-end">
+                       <div className="max-w-[75%] rounded-lg p-3 text-sm bg-primary/90 text-primary-foreground">
+                         <p className="text-xs text-primary-foreground/80 mb-2">Screenshot attached:</p>
+                         <Image src={screenshot} alt="screenshot" width={300} height={200} className="rounded-md border border-primary-foreground/30" />
+                       </div>
+                    </div>
+                )}
             </div>
           </ScrollArea>
 
           <DialogFooter className="p-6 pt-2 border-t border-border/50">
             <form onSubmit={handleSendMessage} className="w-full flex items-center gap-2">
                 <Textarea
-                    placeholder="Pergunte algo à Berta..."
+                    placeholder={screenshot ? "Ask a question about the screenshot..." : "Pergunte algo à Berta..."}
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     onKeyDown={(e) => {
@@ -161,7 +222,7 @@ export function BertaAssistant() {
                     className="min-h-[40px] max-h-24"
                     disabled={loading}
                 />
-                <Button type="submit" size="icon" disabled={loading || !input.trim()}>
+                <Button type="submit" size="icon" disabled={loading || (!input.trim() && !screenshot)}>
                     <Send className="h-5 w-5"/>
                     <span className="sr-only">Send Message</span>
                 </Button>
