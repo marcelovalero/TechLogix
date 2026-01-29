@@ -52,6 +52,7 @@ body {
     --neon-checklists: 45, 100%, 55%;    /* Yellow */
     --neon-history: 260, 100%, 70%;  /* Purple */
     --neon-client: 170, 100%, 50%; /* Teal */
+    --neon-email: 270, 100%, 70%; /* Purple */
   }
 
   .dark {
@@ -153,5 +154,12 @@ body {
     color: hsl(var(--neon-client));
     text-shadow: 0 0 4px hsl(var(--neon-client), 0.5);
     background-color: hsl(var(--neon-client), 0.1);
+  }
+
+  .nav-link[data-nav-id="email"]:hover,
+  .nav-link[data-nav-id="email"].active {
+    color: hsl(var(--neon-email));
+    text-shadow: 0 0 4px hsl(var(--neon-email), 0.5);
+    background-color: hsl(var(--neon-email), 0.1);
   }
 }

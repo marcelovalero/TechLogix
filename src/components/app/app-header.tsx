@@ -13,6 +13,7 @@ import {
   PanelLeft,
   Bell,
   MessageCircle,
+  Mail,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
@@ -38,6 +39,7 @@ const navItems = [
   { id: 'checklists', href: '/checklists', icon: ListChecks, label: 'Checklists' },
   { id: 'history', href: '/history', icon: History, label: 'Histórico' },
   { id: 'client', href: '/client', icon: MessageCircle, label: 'Cliente' },
+  { id: 'email', href: '/email', icon: Mail, label: 'E-mail' },
 ];
 
 // Mock current user. In a real app, this would come from an auth context.
@@ -45,8 +47,8 @@ const navItems = [
 const currentUser: TeamMember = teamMembers[0]; 
 
 const permissions: Record<UserRole, string[]> = {
-    Admin: ['dashboard', 'logbook', 'tasks', 'team', 'minutes', 'checklists', 'history', 'client'],
-    Gestor: ['dashboard', 'logbook', 'tasks', 'team', 'minutes', 'checklists', 'client'],
+    Admin: ['dashboard', 'logbook', 'tasks', 'team', 'minutes', 'checklists', 'history', 'client', 'email'],
+    Gestor: ['dashboard', 'logbook', 'tasks', 'team', 'minutes', 'checklists', 'client', 'email'],
     Usuário: ['dashboard', 'logbook', 'tasks', 'checklists'],
 };
 
@@ -56,7 +58,7 @@ const visibleNavItems = navItems.filter(item => permissions[currentUser.role].in
 function Logo() {
   return (
     <Link href="/dashboard" className="flex items-center gap-3 mr-4">
-      <div className="w-7 h-8 flex items-center justify-center">
+      <div className="w-8 h-9 flex items-center justify-center">
         <svg
           viewBox="0 0 21 24"
           fill="none"
@@ -74,7 +76,7 @@ function Logo() {
           />
         </svg>
       </div>
-      <h2 className="font-headline text-xl font-bold tracking-tighter bg-gradient-to-r from-purple-400 to-pink-500 bg-clip-text text-transparent" translate="no">
+      <h2 className="font-headline text-2xl font-bold tracking-tighter bg-gradient-to-r from-purple-400 to-pink-500 bg-clip-text text-transparent" translate="no">
         Berton System
       </h2>
     </Link>
