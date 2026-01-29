@@ -72,3 +72,17 @@ export type Task = {
   comments: Comment[];
   description: string;
 };
+
+export type ScheduleTask = {
+  id: number;
+  predecessors?: string;
+  name: string;
+  resource?: string;
+  duration: string;
+  start: string;
+  end: string;
+  progress: number;
+  isSummary?: boolean;
+  isSubHeader?: boolean;
+  children?: ScheduleTask[];
+};

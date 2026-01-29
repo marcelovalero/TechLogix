@@ -18,6 +18,7 @@ import {
   ChevronDown,
   FilePlus2,
   BookMarked,
+  GanttChartSquare,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -60,6 +61,7 @@ const navItems: NavItem[] = [
   { id: 'dashboard', href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { id: 'logbook', href: '/logbook', icon: BookCopy, label: 'Diário de Bordo' },
   { id: 'tasks', href: '/tasks', icon: KanbanSquare, label: 'Tarefas' },
+  { id: 'schedule', href: '/schedule', icon: GanttChartSquare, label: 'Cronograma' },
   { id: 'team', href: '/team', icon: Users, label: 'Equipe' },
   { id: 'minutes', href: '/minutes', icon: FileText, label: 'Atas' },
   { 
@@ -82,21 +84,21 @@ const navItems: NavItem[] = [
 const currentUser: TeamMember = teamMembers[0]; 
 
 const permissions: Record<UserRole, string[]> = {
-    Admin: ['dashboard', 'logbook', 'tasks', 'team', 'minutes', 'quality', 'checklists', 'forms', 'procedures', 'history', 'client', 'email'],
-    Gestor: ['dashboard', 'logbook', 'tasks', 'team', 'minutes', 'quality', 'checklists', 'forms', 'procedures', 'client', 'email'],
-    Usuário: ['dashboard', 'logbook', 'tasks', 'quality', 'checklists'],
+    Admin: ['dashboard', 'logbook', 'tasks', 'schedule', 'team', 'minutes', 'quality', 'checklists', 'forms', 'procedures', 'history', 'client', 'email'],
+    Gestor: ['dashboard', 'logbook', 'tasks', 'schedule', 'team', 'minutes', 'quality', 'checklists', 'forms', 'procedures', 'client', 'email'],
+    Usuário: ['dashboard', 'logbook', 'tasks', 'schedule', 'quality', 'checklists'],
 };
 
 function Logo() {
   return (
     <Link href="/dashboard" className="flex items-center gap-3 mr-4">
       <div className="w-8 h-9 flex items-center justify-center">
-        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="h-full w-auto">
-          <path d="M4 4L12 4L20 12L12 20L4 20L12 12L4 4Z" fill="hsl(var(--primary))" />
-          <path d="M12 4L20 12L12 20" stroke="hsl(var(--foreground))" strokeWidth="1.5" strokeLinejoin="round" />
+        <svg viewBox="0 0 21 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="h-full w-auto">
+          <path d="M0 0H7L21 7V17L7 24H0V0Z" fill="hsl(var(--muted-foreground))" opacity="0.7" />
+          <path d="M7 4H21L14 12L21 20H7L7 4Z" fill="hsl(var(--primary))" />
         </svg>
       </div>
-      <h2 className="font-headline text-3xl font-bold tracking-tighter text-[hsl(var(--primary))] [text-shadow:0_0_8px_hsl(var(--primary)/.7)]" translate="no">
+       <h2 className="font-headline text-3xl font-bold tracking-tighter text-[hsl(var(--primary))] [text-shadow:0_0_8px_hsl(var(--primary)/.7)]" translate="no">
         Berton
       </h2>
     </Link>

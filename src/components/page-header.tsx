@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
-type NavId = 'dashboard' | 'logbook' | 'tasks' | 'team' | 'minutes' | 'quality' | 'history' | 'client' | 'email';
+type NavId = 'dashboard' | 'logbook' | 'tasks' | 'team' | 'minutes' | 'quality' | 'history' | 'client' | 'email' | 'schedule';
 
 type PageHeaderProps = {
   title: string;
@@ -19,6 +19,7 @@ const colorClasses: Record<NavId, string> = {
   history: 'text-[hsl(var(--neon-history))] [text-shadow:0_0_4px_hsl(var(--neon-history)/.8),0_0_12px_hsl(var(--neon-history)/.5)]',
   client: 'text-[hsl(var(--neon-client))] [text-shadow:0_0_4px_hsl(var(--neon-client)/.8),0_0_12px_hsl(var(--neon-client)/.5)]',
   email: 'text-[hsl(var(--neon-email))] [text-shadow:0_0_4px_hsl(var(--neon-email)/.8),0_0_12px_hsl(var(--neon-email)/.5)]',
+  schedule: 'text-[hsl(var(--neon-schedule))] [text-shadow:0_0_4px_hsl(var(--neon-schedule)/.8),0_0_12px_hsl(var(--neon-schedule)/.5)]',
 };
 
 export function PageHeader({ title, navId, children }: PageHeaderProps) {

@@ -1,0 +1,112 @@
+import type { ScheduleTask } from './types';
+
+export const scheduleTasks: ScheduleTask[] = [
+  {
+    id: 1,
+    name: '7053-CYR-EP-CRONOGRAMA-R05',
+    duration: '205 dias',
+    start: 'Ter 08/07/25',
+    end: 'Qui 14/05/26',
+    progress: 64,
+    isSummary: true,
+  },
+  {
+    id: 2,
+    name: 'REUNIÃO DE PASSAGEM DE EVA PARA EP',
+    duration: '1 dia',
+    start: 'Ter 08/07/25',
+    end: 'Ter 08/07/25',
+    progress: 100,
+    isSummary: true,
+    children: [
+      {
+        id: 3,
+        name: 'Reunião de Passagem',
+        resource: 'ARQ',
+        duration: '1 dia',
+        start: 'Ter 08/07/25',
+        end: 'Ter 08/07/25',
+        progress: 100,
+      },
+    ],
+  },
+  {
+    id: 4,
+    name: 'ESTUDO PRELIMINAR',
+    duration: '203 dias',
+    start: 'Sex 11/07/25',
+    end: 'Qui 14/05/26',
+    progress: 88,
+    isSummary: true,
+  },
+  {
+    id: 5,
+    name: 'PROJETOS E CONSULTORIAS - TIPO PARA CIMA',
+    duration: '203 dias',
+    start: 'Sex 11/07/25',
+    end: 'Qui 14/05/26',
+    progress: 88,
+    isSubHeader: true,
+  },
+  {
+    id: 6,
+    name: 'ARQUITETURA',
+    duration: '203 dias',
+    start: 'Sex 11/07/25',
+    end: 'Qui 14/05/26',
+    progress: 73,
+    isSubHeader: true,
+    children: [
+      {
+        id: 7,
+        name: 'Cadastro do EVA Completo R02',
+        resource: 'ARQ',
+        duration: '1 dia',
+        start: 'Sex 11/07/25',
+        end: 'Sex 11/07/25',
+        progress: 100,
+      },
+      {
+        id: 8,
+        predecessors: '3;7',
+        name: 'Plantas TIPO PARA CIMA + OPÇÕES - ARQ-EP-R00 - na malha, c/FITs de INS, c/EST, cortes AA e BB e CXO dos pavtos',
+        resource: 'ARQ',
+        duration: '11 dias',
+        start: 'Seg 14/07/25',
+        end: 'Seg 28/07/25',
+        progress: 100,
+      },
+    ],
+  },
+  {
+    id: 20,
+    name: 'ESTRUTURA',
+    duration: '123 dias',
+    start: 'Ter 29/07/25',
+    end: 'Sex 30/01/26',
+    progress: 67,
+    isSubHeader: true,
+    children: [
+        {
+            id: 21,
+            predecessors: '8',
+            name: 'Plantas dos Pavtos de TIPO PARA CIMA - EST-EP-R00',
+            resource: 'EST',
+            duration: '5 dias',
+            start: 'Ter 29/07/25',
+            end: 'Seg 04/08/25',
+            progress: 100,
+        },
+        {
+            id: 22,
+            predecessors: '9',
+            name: 'Plantas dos Pavtos de TIPO PARA CIMA - EST-EP-R01',
+            resource: 'EST',
+            duration: '5 dias',
+            start: 'Seg 15/09/25',
+            end: 'Sex 19/09/25',
+            progress: 100,
+        }
+    ]
+  }
+];
