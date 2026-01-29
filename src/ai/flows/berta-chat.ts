@@ -17,7 +17,7 @@ const BertaMessageSchema = z.object({
   content: z.string(),
 });
 
-export const BertaChatInputSchema = z.object({
+const BertaChatInputSchema = z.object({
   history: z
     .array(BertaMessageSchema)
     .describe("The conversation history. The role for the assistant is 'model'."),
@@ -25,7 +25,7 @@ export const BertaChatInputSchema = z.object({
 });
 export type BertaChatInput = z.infer<typeof BertaChatInputSchema>;
 
-export const BertaChatOutputSchema = z.object({
+const BertaChatOutputSchema = z.object({
   response: z.string().describe("Berta's response to the user."),
 });
 export type BertaChatOutput = z.infer<typeof BertaChatOutputSchema>;
