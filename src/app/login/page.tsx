@@ -13,7 +13,7 @@ function Logo() {
           <path d="M7 4H21L14 12L21 20H7L7 4Z" fill="hsl(var(--primary))" />
         </svg>
       </div>
-       <h2 className="font-headline text-2xl font-bold tracking-tighter bg-gradient-to-r from-purple-400 to-pink-500 bg-clip-text text-transparent" translate="no">
+       <h2 className="font-headline text-2xl font-bold tracking-tighter text-[hsl(var(--primary))] [text-shadow:0_0_8px_hsl(var(--primary)/.7)]" translate="no">
         Berton System
       </h2>
     </div>
