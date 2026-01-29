@@ -25,16 +25,6 @@ export type TeamMember = {
   whatsapp?: string;
 };
 
-export type MeetingMinute = {
-  id: string;
-  logId: string;
-  date: string;
-  participants: string[];
-  agenda: string;
-  decisions: string;
-  actions: string;
-};
-
 export type AtaStatus = 'Informativo' | 'Concluído' | 'Pendente';
 
 export type Ata = {
@@ -46,23 +36,6 @@ export type Ata = {
   status: AtaStatus;
   summary?: string;
   isGenerated?: boolean;
-};
-
-
-export type ChecklistItem = {
-  id: string;
-  description: string;
-  category: 'Verification' | 'Pendency' | 'Approval';
-  status: 'Pending' | 'Completed' | 'Not Applicable';
-  logId: string;
-};
-
-export type HistoryLog = {
-  id: string;
-  date: string;
-  action: string;
-  origin: string;
-  impact: string;
 };
 
 export type Comment = {

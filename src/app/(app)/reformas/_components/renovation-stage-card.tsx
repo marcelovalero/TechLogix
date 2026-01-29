@@ -5,7 +5,6 @@ import Image from 'next/image';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import { Separator } from '@/components/ui/separator';
 import type { RenovationStage } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { MessageSquare, Wrench, Package } from 'lucide-react';

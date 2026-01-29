@@ -4,7 +4,7 @@ import * as React from 'react';
 import { useDraggable } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
 import { format } from 'date-fns';
-import { Flag, MessageSquare, Paperclip, Users, Calendar, Mail } from 'lucide-react';
+import { Flag, MessageSquare, Users, Calendar, Mail } from 'lucide-react';
 import type { Task } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';

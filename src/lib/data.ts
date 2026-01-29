@@ -1,4 +1,4 @@
-import type { LogEntry, TeamMember, MeetingMinute, ChecklistItem, HistoryLog, Task, Comment, UserRole, Ata, RenovationStage, Budget } from './types';
+import type { LogEntry, TeamMember, Task, Comment, UserRole, Ata, RenovationStage, Budget } from './types';
 import { PlaceHolderImages } from './placeholder-images';
 
 const getAvatar = (id: string) => {
@@ -122,11 +122,6 @@ export const tasks: Task[] = [
 ];
 
 
-export const meetingMinutes: MeetingMinute[] = [
-  { id: 'M001', logId: 'L002', date: '2024-07-22', participants: ['Marcelo Valero', 'Charlie Brown'], agenda: 'Sprint 5 Planning', decisions: 'Focus on dashboard and auth flow.', actions: 'Alice to lead backend, Charlie to finalize mocks.' },
-  { id: 'M002', logId: 'L007', date: '2024-06-20', participants: ['Marcelo Valero', 'Ethan Hunt'], agenda: 'API performance review', decisions: 'Need to optimize user query.', actions: 'Ethan to investigate bottlenecks.' },
-];
-
 export const atas: Ata[] = [
   {
     id: 'ATA01-1',
@@ -170,20 +165,6 @@ export const atas: Ata[] = [
   },
 ];
 
-
-export const checklistItems: ChecklistItem[] = [
-  { id: 'C001', description: 'Review new database schema with team', category: 'Approval', status: 'Completed', logId: 'L001' },
-  { id: 'C002', description: 'Deploy hotfix for authentication bug', category: 'Pendency', status: 'Pending', logId: 'L004' },
-  { id: 'C003', description: 'Verify mobile responsiveness of new wireframes', category: 'Verification', status: 'Pending', logId: 'L003' },
-  { id: 'C004', description: 'Get stakeholder approval on new designs', category: 'Approval', status: 'Not Applicable', logId: 'L003' },
-];
-
-export const historyLogs: HistoryLog[] = [
-  { id: 'H001', date: '2024-07-25 10:00', action: 'Created Log Entry', origin: 'Logbook Module', impact: 'New record L005 added.' },
-  { id: 'H002', date: '2024-07-24 15:30', action: 'Updated Log Status', origin: 'Logbook Module', impact: 'Record L003 status changed to In Progress.' },
-  { id: 'H003', date: '2024-07-24 09:15', action: 'Added Team Member', origin: 'Team Module', impact: 'Diana Prince added to team.' },
-  { id: 'H004', date: '2024-07-22 14:00', action: 'Generated Meeting Minute', origin: 'Minutes Module', impact: 'New minute M001 linked to L002.' },
-];
 
 export const renovationStages: RenovationStage[] = [
   {
