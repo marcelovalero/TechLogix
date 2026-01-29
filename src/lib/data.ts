@@ -1,4 +1,4 @@
-import type { LogEntry, TeamMember, MeetingMinute, ChecklistItem, HistoryLog, Task, Comment, UserRole } from './types';
+import type { LogEntry, TeamMember, MeetingMinute, ChecklistItem, HistoryLog, Task, Comment, UserRole, Ata } from './types';
 import { PlaceHolderImages } from './placeholder-images';
 
 const getAvatar = (id: string) => {
@@ -126,6 +126,50 @@ export const meetingMinutes: MeetingMinute[] = [
   { id: 'M001', logId: 'L002', date: '2024-07-22', participants: ['Marcelo Valero', 'Charlie Brown'], agenda: 'Sprint 5 Planning', decisions: 'Focus on dashboard and auth flow.', actions: 'Alice to lead backend, Charlie to finalize mocks.' },
   { id: 'M002', logId: 'L007', date: '2024-06-20', participants: ['Marcelo Valero', 'Ethan Hunt'], agenda: 'API performance review', decisions: 'Need to optimize user query.', actions: 'Ethan to investigate bottlenecks.' },
 ];
+
+export const atas: Ata[] = [
+  {
+    id: 'ATA01-1',
+    date: '29/07/25',
+    discipline: 'COORDENAÇÃO',
+    subject: 'Informada que a emissão ARQ EP R00 de embasamento deve ser mantida em 08/08 pois não poderá ocorrer atraso na entrega do PL (previsto para 20/10/25);',
+    responsibles: ['CYRELA PRODUTO'],
+    status: 'Informativo',
+  },
+  {
+    id: 'ATA01-2',
+    date: '29/07/25',
+    discipline: 'COORDENAÇÃO',
+    subject: 'Informado desejo interno de adiantar 1 semana a entrega do Projeto Legal. PRD informou que a data de 20/10 está mantida;',
+    responsibles: ['CYRELA PRODUTO'],
+    status: 'Informativo',
+  },
+  {
+    id: 'ATA01-3',
+    date: '29/07/25',
+    discipline: 'COORDENAÇÃO',
+    subject: 'Informado que PRJ contratará o projeto de irrigação após definição das floreiras; Após validação do custo, as floreiras previstas na fachada serão confirmadas;',
+    responsibles: ['BERTON ENGENHARIA', 'CYRELA PRODUTO'],
+    status: 'Informativo',
+  },
+  {
+    id: 'ATA01-4',
+    date: '29/07/25',
+    discipline: 'COORDENAÇÃO',
+    subject: 'Conforme informação de PRJ, o projeto de caixilho, impermeabilização e acústica está em fase de concorrência;',
+    responsibles: ['BERTON ENGENHARIA'],
+    status: 'Informativo',
+  },
+   {
+    id: 'ATA01-5',
+    date: '29/07/25',
+    discipline: 'COORDENAÇÃO',
+    subject: 'BERTON acompanhará junto à PRJ a definição do prazo de entrega dos projetos de esquadria, para garantir o atendimento da obra;',
+    responsibles: ['BERTON ENGENHARIA'],
+    status: 'Informativo',
+  },
+];
+
 
 export const checklistItems: ChecklistItem[] = [
   { id: 'C001', description: 'Review new database schema with team', category: 'Approval', status: 'Completed', logId: 'L001' },

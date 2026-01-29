@@ -34,6 +34,18 @@ export type MeetingMinute = {
   actions: string;
 };
 
+export type AtaStatus = 'Informativo' | 'Concluído' | 'Pendente';
+
+export type Ata = {
+  id: string;
+  date: string;
+  discipline: string;
+  subject: string;
+  responsibles: string[];
+  status: AtaStatus;
+};
+
+
 export type ChecklistItem = {
   id: string;
   description: string;
