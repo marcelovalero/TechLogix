@@ -143,3 +143,17 @@ export type AIIntegration = {
   config: Record<string, string>;
   notes?: string;
 };
+
+export type ProjectHealthStatus = 'good' | 'warning' | 'danger' | 'neutral';
+
+export type ProjectHealth = {
+  id: string;
+  name: string;
+  isp: number; // Índice de Saúde do Projeto (0-100)
+  costDeviation: number; // in percent
+  scheduleAdherence: number; // in percent
+  reworkIndex: number; // in percent
+  pendingDecisions: number;
+  status: ProjectHealthStatus;
+  mainRisk: 'Custo' | 'Prazo' | 'Qualidade' | 'Escopo';
+};
