@@ -8,7 +8,7 @@ import {
   GanttChartSquare,
   Hammer,
   DollarSign,
-  FilePlus2,
+  Calculator,
 } from 'lucide-react';
 import type { UserRole } from '@/lib/types';
 
@@ -30,7 +30,7 @@ export type NavItem = {
 export const navItems: NavItem[] = [
   { id: 'dashboard', href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { id: 'financial', href: '/financial', icon: DollarSign, label: 'Financeiro' },
-  { id: 'proposals', href: '/proposals', icon: FilePlus2, label: 'Propostas' },
+  { id: 'proposals', href: '/proposals', icon: Calculator, label: 'Orçamentos' },
   { id: 'reformas', href: '/reformas', icon: Hammer, label: 'Gestão de Reformas' },
   { id: 'logbook', href: '/logbook', icon: BookCopy, label: 'Logbook' },
   { id: 'tasks', href: '/tasks', icon: KanbanSquare, label: 'Tarefas' },

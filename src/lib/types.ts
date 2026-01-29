@@ -117,3 +117,37 @@ export type RenovationStage = {
     notes: string;
   };
 };
+
+export type BudgetStatus = 'Em Estudo' | 'Fechado' | 'Revisado';
+
+export type BudgetItem = {
+  id: string;
+  code: string;
+  category: string;
+  description: string;
+  quantity: number;
+  unit: string;
+  unitPrice: number;
+  totalPrice: number;
+  deadline?: string;
+  paymentCondition?: string;
+  supplier?: string;
+  contactName?: string;
+  contactPhone?: string;
+  notes?: string;
+};
+
+export type Budget = {
+  id: string;
+  projectName: string;
+  projectType: string;
+  clients: string[];
+  responsibleOffice: string;
+  architect: string;
+  address: string;
+  revisionDate: string;
+  version: string;
+  status: BudgetStatus;
+  items: BudgetItem[];
+  total: number;
+};

@@ -1,4 +1,4 @@
-import type { LogEntry, TeamMember, MeetingMinute, ChecklistItem, HistoryLog, Task, Comment, UserRole, Ata, RenovationStage } from './types';
+import type { LogEntry, TeamMember, MeetingMinute, ChecklistItem, HistoryLog, Task, Comment, UserRole, Ata, RenovationStage, Budget } from './types';
 import { PlaceHolderImages } from './placeholder-images';
 
 const getAvatar = (id: string) => {
@@ -242,5 +242,47 @@ export const renovationStages: RenovationStage[] = [
       { id: 'p3-3', name: 'Assentar revestimento da parede', done: false },
       { id: 'p3-4', name: 'Lixar e pintar paredes e teto (1ª demão)', done: false },
     ],
+  },
+];
+
+const budgetItems = [
+  { id: 'BI01', code: '1.01', category: 'Demolição', description: 'Demolição de alvenaria para integração de ambientes', quantity: 1, unit: 'vb', unitPrice: 2500, totalPrice: 2500, supplier: 'Empreiteira Silva' },
+  { id: 'BI02', code: '2.01', category: 'Elétrica', description: 'Ponto elétrico adicional para nova tomada', quantity: 5, unit: 'un', unitPrice: 150, totalPrice: 750, supplier: 'Eletro Service' },
+  { id: 'BI03', code: '2.02', category: 'Elétrica', description: 'Instalação de novo quadro de disjuntores', quantity: 1, unit: 'un', unitPrice: 800, totalPrice: 800, supplier: 'Eletro Service' },
+  { id: 'BI04', code: '3.01', category: 'Hidráulica', description: 'Ponto de água e esgoto para nova pia', quantity: 1, unit: 'un', unitPrice: 650, totalPrice: 650, supplier: 'Hidro Soluções' },
+  { id: 'BI05', code: '4.01', category: 'Revestimentos', description: 'Porcelanato Metro White 10x20cm', quantity: 25, unit: 'm²', unitPrice: 120, totalPrice: 3000, supplier: 'Casa & Cia' },
+  { id: 'BI06', code: '4.02', category: 'Revestimentos', description: 'Assentamento de porcelanato', quantity: 25, unit: 'm²', unitPrice: 80, totalPrice: 2000, supplier: 'Azulejista Freire' },
+  { id: 'BI07', code: '5.01', category: 'Pintura', description: 'Pintura de paredes com tinta acrílica fosca', quantity: 80, unit: 'm²', unitPrice: 35, totalPrice: 2800, supplier: 'Pinturas & Arte' },
+  { id: 'BI08', code: '6.01', category: 'Marcenaria', description: 'Armário de cozinha planejado em MDF', quantity: 1, unit: 'vb', unitPrice: 15000, totalPrice: 15000, supplier: 'Marcenaria Ideal' },
+];
+
+export const budgets: Budget[] = [
+  {
+    id: 'BUD01',
+    projectName: 'Reforma Apartamento 72',
+    projectType: 'Reforma de Apartamento',
+    clients: ['Ana Carolina Passos'],
+    responsibleOffice: 'Berton Engenharia',
+    architect: 'Juliana Palhuca',
+    address: 'Rua das Flores, 123, Apto 72',
+    revisionDate: '2024-07-30',
+    version: 'R01',
+    status: 'Em Estudo',
+    items: budgetItems,
+    total: budgetItems.reduce((acc, item) => acc + item.totalPrice, 0)
+  },
+  {
+    id: 'BUD02',
+    projectName: 'Escritório Comercial Cyrela',
+    projectType: 'Reforma Comercial',
+    clients: ['Cyrela Produto'],
+    responsibleOffice: 'Berton Engenharia',
+    architect: 'MCAA',
+    address: 'Av. Faria Lima, 4500',
+    revisionDate: '2024-07-25',
+    version: 'R00',
+    status: 'Fechado',
+    items: [],
+    total: 150000
   },
 ];
