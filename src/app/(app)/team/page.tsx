@@ -8,7 +8,7 @@ import { teamMembers } from '@/lib/data';
 export default function TeamPage() {
   return (
     <>
-      <PageHeader title="Equipe">
+      <PageHeader title="Equipe" navId="team">
         <Button>
           <PlusCircle className="mr-2" />
           Add Member

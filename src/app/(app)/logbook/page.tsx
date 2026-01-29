@@ -8,7 +8,7 @@ import { logEntries } from '@/lib/data';
 export default function LogbookPage() {
   return (
     <>
-      <PageHeader title="Logbook">
+      <PageHeader title="Diário de Bordo" navId="logbook">
         <Button>
           <PlusCircle className="mr-2" />
           Add Entry

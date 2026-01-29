@@ -12,7 +12,7 @@ export default function ClientPage() {
 
   return (
     <>
-      <PageHeader title="Comunicação com Cliente" />
+      <PageHeader title="Comunicação com Cliente" navId="client" />
       <Card>
         <CardHeader>
           <CardTitle>Canal de Atendimento via WhatsApp</CardTitle>

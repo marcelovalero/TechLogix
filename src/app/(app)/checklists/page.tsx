@@ -5,7 +5,7 @@ import { ListChecks } from 'lucide-react';
 export default function ChecklistsPage() {
   return (
     <>
-      <PageHeader title="Checklists" />
+      <PageHeader title="Checklists" navId="checklists" />
       <Card>
         <CardHeader>
           <CardTitle>Under Development</CardTitle>

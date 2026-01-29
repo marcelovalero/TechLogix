@@ -24,7 +24,7 @@ export default function TasksPage() {
 
   return (
     <div className="flex flex-col h-full">
-      <PageHeader title="Tarefas">
+      <PageHeader title="Tarefas" navId="tasks">
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={() => setView(v => v === 'kanban' ? 'list' : 'kanban')}>
             {view === 'kanban' ? <List className="mr-2" /> : <KanbanSquare className="mr-2" />}
