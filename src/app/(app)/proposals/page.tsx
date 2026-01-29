@@ -12,13 +12,6 @@ import { PlusCircle, ArrowLeft } from 'lucide-react';
 export default function ProposalsPage() {
   const [selectedBudget, setSelectedBudget] = React.useState<Budget | null>(null);
 
-  React.useEffect(() => {
-    // Pre-select the first budget for demonstration
-    if (budgets.length > 0) {
-      setSelectedBudget(budgets[0]);
-    }
-  }, []);
-
   return (
     <>
       <PageHeader title="Orçamentos & Custos da Obra" navId="proposals">
