@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import {
   Table,
   TableBody,
@@ -26,6 +27,12 @@ interface TeamTableProps {
 }
 
 export function TeamTable({ data }: TeamTableProps) {
+  const router = useRouter();
+
+  const handleViewProfile = (memberId: string) => {
+    router.push(`/team/${memberId}`);
+  };
+
   return (
     <div className="rounded-md border">
       <TooltipProvider>
@@ -42,7 +49,11 @@ export function TeamTable({ data }: TeamTableProps) {
           </TableHeader>
           <TableBody>
             {data.map((member) => (
-              <TableRow key={member.id}>
+              <TableRow 
+                key={member.id}
+                onClick={() => handleViewProfile(member.id)}
+                className="cursor-pointer"
+              >
                 <TableCell>
                   <div className="flex items-center gap-3">
                     <Avatar>
@@ -59,6 +70,7 @@ export function TeamTable({ data }: TeamTableProps) {
                               target="_blank"
                               rel="noopener noreferrer"
                               className="text-muted-foreground hover:text-green-500 transition-colors"
+                              onClick={(e) => e.stopPropagation()}
                             >
                               <svg
                                   role="img"
@@ -75,22 +87,6 @@ export function TeamTable({ data }: TeamTableProps) {
                             <p>Conversar no WhatsApp</p>
                           </TooltipContent>
                         </Tooltip>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <a
-                              href={`https://wa.me/${member.whatsapp}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-muted-foreground hover:text-green-500 transition-colors"
-                            >
-                              <Phone className="h-4 w-4" />
-                              <span className="sr-only">Ligar via WhatsApp</span>
-                            </a>
-                          </TooltipTrigger>
-                          <TooltipContent>
-                            <p>Ligar via WhatsApp</p>
-                          </TooltipContent>
-                        </Tooltip>
                       </div>
                     )}
                   </div>
@@ -104,13 +100,13 @@ export function TeamTable({ data }: TeamTableProps) {
                 <TableCell className="text-right">
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" className="h-8 w-8 p-0">
+                      <Button variant="ghost" className="h-8 w-8 p-0" onClick={(e) => e.stopPropagation()}>
                         <span className="sr-only">Open menu</span>
                         <MoreHorizontal className="h-4 w-4" />
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      <DropdownMenuItem>View Details</DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => handleViewProfile(member.id)}>View Profile</DropdownMenuItem>
                       <DropdownMenuItem>Edit Member</DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>

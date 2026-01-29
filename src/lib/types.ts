@@ -11,6 +11,27 @@ export type LogEntry = {
   observations: string;
 };
 
+export type Competency = {
+  name: string;
+  score: number; // e.g., 1-5
+  description: string;
+};
+
+export type KeyResult = {
+  description: string;
+  progress: number; // 0-100
+};
+
+export type Objective = {
+  title: string;
+  keyResults: KeyResult[];
+};
+
+export type DevelopmentPoint = {
+  type: 'strength' | 'opportunity';
+  text: string;
+};
+
 export type TeamMember = {
   id: string;
   name: string;
@@ -23,6 +44,9 @@ export type TeamMember = {
   role: UserRole;
   email: string;
   whatsapp?: string;
+  competencies?: Competency[];
+  objectives?: Objective[];
+  developmentPlan?: DevelopmentPoint[];
 };
 
 export type AtaStatus = 'Informativo' | 'Concluído' | 'Pendente';
