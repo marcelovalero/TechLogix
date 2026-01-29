@@ -53,6 +53,8 @@
     --neon-history: 260, 100%, 70%;  /* Purple */
     --neon-client: 170, 100%, 50%; /* Teal */
     --neon-email: 270, 100%, 70%; /* Purple */
+    --neon-financial: 120, 100%, 60%; /* Green */
+    --neon-proposals: 280, 100%, 70%; /* Violet */
   }
 
   .dark {
@@ -180,5 +182,19 @@
     color: hsl(var(--neon-email));
     text-shadow: 0 0 4px hsl(var(--neon-email), 0.5);
     background-color: hsl(var(--neon-email), 0.1);
+  }
+
+  .nav-link[data-nav-id="financial"]:hover,
+  .nav-link[data-nav-id="financial"].active {
+    color: hsl(var(--neon-financial));
+    text-shadow: 0 0 4px hsl(var(--neon-financial), 0.5);
+    background-color: hsl(var(--neon-financial), 0.1);
+  }
+
+  .nav-link[data-nav-id="proposals"]:hover,
+  .nav-link[data-nav-id="proposals"].active {
+    color: hsl(var(--neon-proposals));
+    text-shadow: 0 0 4px hsl(var(--neon-proposals), 0.5);
+    background-color: hsl(var(--neon-proposals), 0.1);
   }
 }

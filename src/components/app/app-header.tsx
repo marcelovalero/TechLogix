@@ -30,7 +30,7 @@ import type { TeamMember } from '@/lib/types';
 import { navItems, permissions } from '@/config/nav';
 
 // Mock current user. In a real app, this would come from an auth context.
-// Ex: Marcelo (Admin), Elke (Gestor), Ana (Usuário)
+// Ex: Marcelo (Admin), Elke (Gerente), Juliana (Gestor de Projetos), Ana (Usuário)
 const currentUser: TeamMember = teamMembers.find(m => m.role === 'Admin') ?? teamMembers[0]; 
 
 function Logo() {

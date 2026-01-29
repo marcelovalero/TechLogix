@@ -1,4 +1,4 @@
-export type UserRole = 'Admin' | 'Gestor' | 'Usuário';
+export type UserRole = 'Admin' | 'Gerente' | 'Gestor de Projetos' | 'Gestor de Obra' | 'Usuário';
 
 export type LogEntry = {
   id: string;

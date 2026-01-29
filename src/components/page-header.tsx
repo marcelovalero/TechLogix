@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
-type NavId = 'dashboard' | 'logbook' | 'tasks' | 'team' | 'minutes' | 'quality' | 'history' | 'client' | 'email' | 'schedule' | 'reformas';
+type NavId = 'dashboard' | 'logbook' | 'tasks' | 'team' | 'minutes' | 'quality' | 'history' | 'client' | 'email' | 'schedule' | 'reformas' | 'financial' | 'proposals';
 
 type PageHeaderProps = {
   title: string;
@@ -21,6 +21,8 @@ const colorClasses: Record<NavId, string> = {
   email: 'text-[hsl(var(--neon-email))] [text-shadow:0_0_4px_hsl(var(--neon-email)/.8),0_0_12px_hsl(var(--neon-email)/.5)]',
   schedule: 'text-[hsl(var(--neon-schedule))] [text-shadow:0_0_4px_hsl(var(--neon-schedule)/.8),0_0_12px_hsl(var(--neon-schedule)/.5)]',
   reformas: 'text-[hsl(var(--neon-reformas))] [text-shadow:0_0_4px_hsl(var(--neon-reformas)/.8),0_0_12px_hsl(var(--neon-reformas)/.5)]',
+  financial: 'text-[hsl(var(--neon-financial))] [text-shadow:0_0_4px_hsl(var(--neon-financial)/.8),0_0_12px_hsl(var(--neon-financial)/.5)]',
+  proposals: 'text-[hsl(var(--neon-proposals))] [text-shadow:0_0_4px_hsl(var(--neon-proposals)/.8),0_0_12px_hsl(var(--neon-proposals)/.5)]',
 };
 
 export function PageHeader({ title, navId, children }: PageHeaderProps) {

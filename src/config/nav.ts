@@ -7,6 +7,8 @@ import {
   KanbanSquare,
   GanttChartSquare,
   Hammer,
+  DollarSign,
+  FilePlus2,
 } from 'lucide-react';
 import type { UserRole } from '@/lib/types';
 
@@ -27,6 +29,8 @@ export type NavItem = {
 
 export const navItems: NavItem[] = [
   { id: 'dashboard', href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+  { id: 'financial', href: '/financial', icon: DollarSign, label: 'Financeiro' },
+  { id: 'proposals', href: '/proposals', icon: FilePlus2, label: 'Propostas' },
   { id: 'reformas', href: '/reformas', icon: Hammer, label: 'Gestão de Reformas' },
   { id: 'logbook', href: '/logbook', icon: BookCopy, label: 'Logbook' },
   { id: 'tasks', href: '/tasks', icon: KanbanSquare, label: 'Tarefas' },
@@ -36,7 +40,9 @@ export const navItems: NavItem[] = [
 ];
 
 export const permissions: Record<UserRole, string[]> = {
-    Admin: ['dashboard', 'reformas', 'logbook', 'tasks', 'schedule', 'team', 'minutes'],
-    Gestor: ['dashboard', 'reformas', 'logbook', 'tasks', 'schedule', 'team', 'minutes'],
-    Usuário: ['dashboard', 'reformas', 'logbook', 'tasks', 'schedule'],
+    Admin: ['dashboard', 'financial', 'proposals', 'reformas', 'logbook', 'tasks', 'schedule', 'team', 'minutes'],
+    Gerente: ['dashboard', 'financial', 'proposals', 'reformas', 'logbook', 'tasks', 'schedule', 'team', 'minutes'],
+    'Gestor de Projetos': ['dashboard', 'logbook', 'tasks', 'schedule', 'minutes', 'reformas'],
+    'Gestor de Obra': ['dashboard', 'logbook', 'tasks', 'schedule', 'reformas', 'team'],
+    Usuário: ['dashboard', 'logbook', 'tasks', 'reformas'],
 };
