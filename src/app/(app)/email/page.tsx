@@ -11,7 +11,7 @@ export default function EmailPage() {
         <CardHeader>
           <CardTitle>Conecte seu E-mail Institucional</CardTitle>
           <CardDescription>
-            Integre sua conta de e-mail para visualizar e gerenciar suas mensagens diretamente no Berton System.
+            Integre sua conta de e-mail para visualizar e gerenciar suas mensagens diretamente no Berton.
           </CardDescription>
         </CardHeader>
         <CardContent>

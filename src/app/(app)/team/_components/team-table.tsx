@@ -54,7 +54,7 @@ export function TeamTable({ data }: TeamTableProps) {
                       <Tooltip>
                         <TooltipTrigger asChild>
                           <a
-                            href={`https://wa.me/${member.whatsapp}?text=${encodeURIComponent('Olá! Entrando em contato através do Berton System.')}`}
+                            href={`https://wa.me/${member.whatsapp}?text=${encodeURIComponent('Olá! Entrando em contato através do Berton.')}`}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-muted-foreground hover:text-primary transition-colors"

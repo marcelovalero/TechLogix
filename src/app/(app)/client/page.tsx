@@ -5,7 +5,7 @@ import { MessageCircle } from 'lucide-react';
 
 // In a real application, this would come from a database or config
 const WHATSAPP_NUMBER = '5511999999999'; 
-const WHATSAPP_MESSAGE = 'Olá! Gostaria de falar sobre o Berton System.';
+const WHATSAPP_MESSAGE = 'Olá! Gostaria de falar sobre o Berton.';
 
 export default function ClientPage() {
   const whatsappLink = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`;

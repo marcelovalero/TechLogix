@@ -96,8 +96,8 @@ function Logo() {
           <path d="M12 4L20 12L12 20" stroke="hsl(var(--foreground))" strokeWidth="1.5" strokeLinejoin="round" />
         </svg>
       </div>
-      <h2 className="font-headline text-2xl font-bold tracking-tighter text-[hsl(var(--primary))] [text-shadow:0_0_8px_hsl(var(--primary)/.7)]" translate="no">
-        Berton System
+      <h2 className="font-headline text-3xl font-bold tracking-tighter text-[hsl(var(--primary))] [text-shadow:0_0_8px_hsl(var(--primary)/.7)]" translate="no">
+        Berton
       </h2>
     </Link>
   );
