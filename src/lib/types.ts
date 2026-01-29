@@ -21,6 +21,7 @@ export type TeamMember = {
   company: string;
   status: 'Active' | 'Inactive';
   role: UserRole;
+  whatsapp?: string;
 };
 
 export type MeetingMinute = {
