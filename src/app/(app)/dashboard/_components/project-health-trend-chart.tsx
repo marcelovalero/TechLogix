@@ -3,20 +3,21 @@
 import { LineChart, Line, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 
+// Mock data for Planned vs. Actual progress curve (S-Curve)
 const data = [
-  { week: 'S-4', ISP: 75 },
-  { week: 'S-3', ISP: 78 },
-  { week: 'S-2', ISP: 72 },
-  { week: 'S-1', ISP: 68 },
-  { week: 'Atual', ISP: 65 },
+  { week: 'S-4', planned: 10, actual: 8 },
+  { week: 'S-3', planned: 25, actual: 22 },
+  { week: 'S-2', planned: 50, actual: 45 },
+  { week: 'S-1', planned: 75, actual: 68 },
+  { week: 'Atual', planned: 90, actual: 85 },
 ];
 
-export function ProjectHealthTrendChart() {
+export function ScheduleEvolutionChart() {
   return (
     <Card className="h-full">
       <CardHeader>
-        <CardTitle>Tendência de Saúde dos Projetos (ISP)</CardTitle>
-        <CardDescription>Evolução do Índice de Saúde do Projeto médio nas últimas 5 semanas.</CardDescription>
+        <CardTitle>Evolução do Cronograma (Curva S)</CardTitle>
+        <CardDescription>Acompanhamento do progresso planejado versus o realizado ao longo das semanas.</CardDescription>
       </CardHeader>
       <CardContent>
         <ResponsiveContainer width="100%" height={250}>
@@ -35,17 +36,29 @@ export function ProjectHealthTrendChart() {
               tickLine={false}
               axisLine={false}
               domain={[0, 100]}
+              tickFormatter={(value) => `${value}%`}
             />
             <Tooltip
                 contentStyle={{
                     backgroundColor: 'hsl(var(--background))',
                     borderColor: 'hsl(var(--border))',
                 }}
+                formatter={(value: number) => [`${value}%`, 'Progresso']}
             />
             <Legend />
             <Line
               type="monotone"
-              dataKey="ISP"
+              dataKey="planned"
+              name="Planejado"
+              stroke="hsl(var(--muted-foreground))"
+              strokeWidth={2}
+              strokeDasharray="5 5"
+              dot={false}
+            />
+            <Line
+              type="monotone"
+              dataKey="actual"
+              name="Realizado"
               stroke="hsl(var(--primary))"
               strokeWidth={2}
               dot={{ r: 4 }}
