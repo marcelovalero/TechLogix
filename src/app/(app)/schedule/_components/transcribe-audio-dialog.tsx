@@ -1,0 +1,154 @@
+'use client';
+
+import * as React from 'react';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useToast } from '@/hooks/use-toast';
+import type { ScheduleTask, Ata } from '@/lib/types';
+import { generateMinutesFromAudio } from '@/ai/flows/generate-minutes-from-audio-flow';
+import { BotIcon } from '@/components/icons/bot-icon';
+import { Loader2, Upload } from 'lucide-react';
+
+interface TranscribeAudioDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  task: ScheduleTask | null;
+  onTranscriptionComplete: () => void;
+}
+
+export function TranscribeAudioDialog({
+  open,
+  onOpenChange,
+  task,
+  onTranscriptionComplete,
+}: TranscribeAudioDialogProps) {
+  const { toast } = useToast();
+  const [loading, setLoading] = React.useState(false);
+  const [audioFile, setAudioFile] = React.useState<File | null>(null);
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      setAudioFile(file);
+    }
+  };
+
+  const handleGenerate = async () => {
+    if (!task || !audioFile) return;
+
+    setLoading(true);
+
+    try {
+      const reader = new FileReader();
+      reader.readAsDataURL(audioFile);
+      reader.onloadend = async () => {
+        const base64Audio = reader.result as string;
+
+        const newMinute = await generateMinutesFromAudio({
+          taskName: task.name,
+          audioDataUri: base64Audio,
+        });
+
+        const storedMinutes: Ata[] = JSON.parse(
+          localStorage.getItem('generatedMinutes') || '[]'
+        );
+        storedMinutes.push(newMinute);
+        localStorage.setItem('generatedMinutes', JSON.stringify(storedMinutes));
+
+        toast({
+          title: 'Transcrição Concluída!',
+          description: `A ata da reunião para "${task.name}" foi gerada com sucesso.`,
+        });
+
+        onTranscriptionComplete();
+        handleClose(false);
+      };
+
+      reader.onerror = () => {
+        throw new Error('Failed to read audio file.');
+      };
+    } catch (error) {
+      console.error('Failed to generate minutes:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Erro na Transcrição',
+        description:
+          'Não foi possível gerar a ata a partir do áudio. Tente novamente.',
+      });
+      setLoading(false);
+    }
+  };
+
+  const handleClose = (isOpen: boolean) => {
+    if (!isOpen) {
+      // Reset state on close
+      setAudioFile(null);
+      setLoading(false);
+    }
+    onOpenChange(isOpen);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={handleClose}>
+      <DialogContent className="max-w-xl">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <BotIcon className="w-5 h-5 text-primary" />
+            Gerar Ata com Gravação
+          </DialogTitle>
+          <DialogDescription>
+            Faça o upload do arquivo de áudio da reunião sobre a tarefa: "
+            {task?.name}".
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-4 py-4">
+          <div className="space-y-2">
+            <Label htmlFor="audio-upload">
+              Arquivo de Áudio (.mp3, .wav, etc.)
+            </Label>
+            <Input
+              id="audio-upload"
+              type="file"
+              accept="audio/*"
+              onChange={handleFileChange}
+              disabled={loading}
+            />
+            {audioFile && (
+              <p className="text-sm text-muted-foreground">
+                Arquivo selecionado: {audioFile.name}
+              </p>
+            )}
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button
+            variant="outline"
+            onClick={() => handleClose(false)}
+            disabled={loading}
+          >
+            Cancelar
+          </Button>
+          <Button onClick={handleGenerate} disabled={!audioFile || loading}>
+            {loading ? (
+              <Loader2 className="mr-2 animate-spin" />
+            ) : (
+              <Upload className="mr-2" />
+            )}
+            {loading ? 'Gerando...' : 'Gerar Ata'}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
