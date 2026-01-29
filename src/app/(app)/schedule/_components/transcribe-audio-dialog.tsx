@@ -71,16 +71,25 @@ export function TranscribeAudioDialog({
         });
 
         onTranscriptionComplete();
-        handleClose(false);
       } catch (error) {
         console.error('Failed to generate minutes:', error);
-        toast({
-          variant: 'destructive',
-          title: 'Erro na Transcrição',
-          description:
-            'Não foi possível gerar a ata a partir do áudio. Tente novamente.',
-        });
-        setLoading(false);
+        if (error instanceof Error && error.message === 'AI_NOT_CONFIGURED') {
+          toast({
+            variant: 'destructive',
+            title: 'IA não configurada',
+            description:
+              'O serviço de transcrição não está ativado. Por favor, contate o administrador para resolver o problema.',
+          });
+        } else {
+          toast({
+            variant: 'destructive',
+            title: 'Erro na Transcrição',
+            description:
+              'Não foi possível gerar a ata a partir do áudio. Tente novamente.',
+          });
+        }
+      } finally {
+        handleClose(false);
       }
     };
 

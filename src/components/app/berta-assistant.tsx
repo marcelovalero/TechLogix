@@ -83,11 +83,19 @@ export function BertaAssistant() {
       setMessages((prev) => [...prev, assistantMessage]);
     } catch (error) {
       console.error(error);
-      toast({
-        variant: 'destructive',
-        title: 'Error talking to Berta',
-        description: 'An unexpected error occurred. Please try again.',
-      });
+      if (error instanceof Error && error.message === 'AI_NOT_CONFIGURED') {
+        toast({
+          variant: 'destructive',
+          title: 'IA não configurada',
+          description: 'A assistente Berta não está configurada. Por favor, contate o administrador do sistema.',
+        });
+      } else {
+        toast({
+          variant: 'destructive',
+          title: 'Erro ao falar com a Berta',
+          description: 'Ocorreu um erro inesperado. Tente novamente mais tarde.',
+        });
+      }
       // remove the user message if the call fails
       setMessages((prev) => prev.slice(0, prev.length - 1));
     } finally {

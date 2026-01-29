@@ -34,7 +34,9 @@ export type GenerateEmailOutput = z.infer<typeof GenerateEmailOutputSchema>;
 
 
 export async function generateEmailFromTask(input: GenerateEmailInput): Promise<GenerateEmailOutput> {
-  return generateEmailFlow(input);
+  // Temporarily disable AI call to prevent errors from missing tokens/config.
+  throw new Error('AI_NOT_CONFIGURED');
+  // return generateEmailFlow(input);
 }
 
 

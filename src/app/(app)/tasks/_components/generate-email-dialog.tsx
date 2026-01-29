@@ -45,11 +45,19 @@ export function GenerateEmailDialog({ open, onOpenChange, task }: GenerateEmailD
         .then(setGeneratedEmail)
         .catch(err => {
           console.error(err);
-          toast({
-            variant: 'destructive',
-            title: 'Erro ao gerar e-mail',
-            description: 'A IA não conseguiu gerar o e-mail. Tente novamente.',
-          });
+          if (err instanceof Error && err.message === 'AI_NOT_CONFIGURED') {
+            toast({
+                variant: 'destructive',
+                title: 'IA não configurada',
+                description: 'A geração de e-mail por IA não está configurada. Por favor, contate o administrador.',
+            });
+          } else {
+            toast({
+              variant: 'destructive',
+              title: 'Erro ao gerar e-mail',
+              description: 'A IA não conseguiu gerar o e-mail. Tente novamente.',
+            });
+          }
           onOpenChange(false); // Close dialog on error
         })
         .finally(() => setLoading(false));
