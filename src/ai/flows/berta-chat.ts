@@ -9,7 +9,7 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit/zod';
+import {z} from 'genkit';
 import type {Part} from '@genkit-ai/google-genai';
 
 const BertaMessageSchema = z.object({
