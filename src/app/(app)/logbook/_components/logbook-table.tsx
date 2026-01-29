@@ -40,16 +40,16 @@ export function LogbookTable({ data }: LogbookTableProps) {
   return (
     <div className="rounded-md border border-border/50">
       <Table>
-        <TableHeader>
+        <TableHeader className="sticky top-16 bg-card z-10">
           <TableRow className="border-b-border/50">
             <TableHead>ID</TableHead>
-            <TableHead>Date</TableHead>
-            <TableHead>Project</TableHead>
-            <TableHead>Discipline</TableHead>
-            <TableHead>Responsible</TableHead>
-            <TableHead>Type</TableHead>
+            <TableHead>Data</TableHead>
+            <TableHead>Projeto</TableHead>
+            <TableHead>Disciplina</TableHead>
+            <TableHead>Responsável</TableHead>
+            <TableHead>Tipo</TableHead>
             <TableHead>Status</TableHead>
-            <TableHead className="text-right">Actions</TableHead>
+            <TableHead className="text-right">Ações</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>

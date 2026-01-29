@@ -16,7 +16,7 @@ export default function LogbookPage() {
       </PageHeader>
       <Card>
         <CardHeader>
-          <CardTitle>All Entries</CardTitle>
+          <CardTitle>Todas as Inscrições</CardTitle>
         </CardHeader>
         <CardContent>
           <LogbookTable data={logEntries} />
