@@ -66,19 +66,34 @@ export function KanbanBoard({ tasks, onTaskMove }: KanbanBoardProps) {
     if (!over) {
       return;
     }
-
+    
     const activeId = active.id.toString();
     const overId = over.id.toString();
-    
+
+    if (activeId === overId) {
+        return;
+    }
+
     const activeTaskData = tasks.find(t => t.id === activeId);
     if (!activeTaskData) return;
 
-    const currentColumnId = activeTaskData.status;
-    const targetColumnId = overId;
+    const currentStatus = activeTaskData.status;
     
-    // Check if over a valid droppable column and it's a different column
-    if (taskContainers.has(targetColumnId) && currentColumnId !== targetColumnId) {
-      onTaskMove(activeId, targetColumnId as TaskStatus);
+    const overIsColumn = taskContainers.has(overId);
+    
+    let targetStatus: TaskStatus | undefined;
+
+    if (overIsColumn) {
+        targetStatus = overId as TaskStatus;
+    } else {
+        const overTask = tasks.find(t => t.id === overId);
+        if (overTask) {
+            targetStatus = overTask.status;
+        }
+    }
+
+    if (targetStatus && targetStatus !== currentStatus) {
+      onTaskMove(activeId, targetStatus);
     }
   };
 
