@@ -21,6 +21,7 @@ export type TeamMember = {
   company: string;
   status: 'Active' | 'Inactive';
   role: UserRole;
+  email: string;
   whatsapp?: string;
 };
 

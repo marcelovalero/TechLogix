@@ -4,12 +4,13 @@ import * as React from 'react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { format } from 'date-fns';
-import { Flag, MessageSquare, Paperclip, Users, Calendar } from 'lucide-react';
+import { Flag, MessageSquare, Paperclip, Users, Calendar, Mail } from 'lucide-react';
 import type { Task } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { TaskDialog } from './task-dialog';
+import { GenerateEmailDialog } from './generate-email-dialog';
 
 interface KanbanCardProps {
   task: Task;
@@ -18,6 +19,7 @@ interface KanbanCardProps {
 
 export function KanbanCard({ task, isOverlay }: KanbanCardProps) {
   const [isDialogOpen, setIsDialogOpen] = React.useState(false);
+  const [isEmailDialogOpen, setIsEmailDialogOpen] = React.useState(false);
 
   const {
     attributes,
@@ -38,6 +40,11 @@ export function KanbanCard({ task, isOverlay }: KanbanCardProps) {
     Medium: 'text-yellow-500',
     Low: 'text-green-500',
     None: 'text-muted-foreground',
+  };
+
+  const handleEmailClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setIsEmailDialogOpen(true);
   };
 
   const card = (
@@ -73,9 +80,18 @@ export function KanbanCard({ task, isOverlay }: KanbanCardProps) {
             <div className="flex items-center text-muted-foreground text-xs">
                 <MessageSquare className="h-3.5 w-3.5 mr-1" /> {task.comments.length}
             </div>
-            {/* <div className="flex items-center text-muted-foreground text-xs">
-                <Paperclip className="h-3.5 w-3.5 mr-1" /> 3
-            </div> */}
+            <TooltipProvider>
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <button onClick={handleEmailClick} className="flex items-center text-muted-foreground text-xs hover:text-primary transition-colors">
+                            <Mail className="h-3.5 w-3.5" />
+                        </button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        <p>Gerar E-mail</p>
+                    </TooltipContent>
+                </Tooltip>
+            </TooltipProvider>
             <div className="flex items-center text-muted-foreground text-xs">
                 <Calendar className="h-3.5 w-3.5 mr-1" /> {format(new Date(task.dueDate), 'MMM d')}
             </div>
@@ -105,6 +121,7 @@ export function KanbanCard({ task, isOverlay }: KanbanCardProps) {
     <>
       {card}
       <TaskDialog open={isDialogOpen} onOpenChange={setIsDialogOpen} task={task} />
+      <GenerateEmailDialog open={isEmailDialogOpen} onOpenChange={setIsEmailDialogOpen} task={task} />
     </>
   );
 }
