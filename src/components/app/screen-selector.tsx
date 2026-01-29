@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { createPortal } from 'react-dom';
 import html2canvas from 'html2canvas';
 import { useToast } from '@/hooks/use-toast';
 import { X } from 'lucide-react';
@@ -17,7 +18,16 @@ export function ScreenSelector({ onCapture, onClose }: ScreenSelectorProps) {
   const [isDrawing, setIsDrawing] = React.useState(false);
   const { toast } = useToast();
   const selectorRef = React.useRef<HTMLDivElement>(null);
+  const [isMounted, setIsMounted] = React.useState(false);
 
+  React.useEffect(() => {
+    setIsMounted(true);
+    // Prevent body scrolling when overlay is active
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = 'auto';
+    };
+  }, []);
 
   const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
     if (e.button !== 0) return; // Only main button
@@ -87,7 +97,7 @@ export function ScreenSelector({ onCapture, onClose }: ScreenSelectorProps) {
     return { left, top, width, height };
   }, [startPos, endPos]);
 
-  return (
+  const overlayContent = (
     <div
       ref={selectorRef}
       className="fixed inset-0 z-[200] cursor-crosshair"
@@ -122,4 +132,10 @@ export function ScreenSelector({ onCapture, onClose }: ScreenSelectorProps) {
       </div>
     </div>
   );
+
+  if (!isMounted) {
+    return null;
+  }
+
+  return createPortal(overlayContent, document.body);
 }
