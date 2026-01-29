@@ -98,3 +98,22 @@ export type ScheduleTask = {
   isSubHeader?: boolean;
   children?: ScheduleTask[];
 };
+
+export type RenovationItem = {
+  id: string;
+  name: string;
+  done: boolean;
+};
+
+export type RenovationStage = {
+  id: string;
+  title: string;
+  description: string;
+  materials: RenovationItem[];
+  processes: RenovationItem[];
+  clientUpdate?: {
+    photoUrl: string;
+    photoHint: string;
+    notes: string;
+  };
+};

@@ -1,4 +1,4 @@
-import type { LogEntry, TeamMember, MeetingMinute, ChecklistItem, HistoryLog, Task, Comment, UserRole, Ata } from './types';
+import type { LogEntry, TeamMember, MeetingMinute, ChecklistItem, HistoryLog, Task, Comment, UserRole, Ata, RenovationStage } from './types';
 import { PlaceHolderImages } from './placeholder-images';
 
 const getAvatar = (id: string) => {
@@ -183,4 +183,64 @@ export const historyLogs: HistoryLog[] = [
   { id: 'H002', date: '2024-07-24 15:30', action: 'Updated Log Status', origin: 'Logbook Module', impact: 'Record L003 status changed to In Progress.' },
   { id: 'H003', date: '2024-07-24 09:15', action: 'Added Team Member', origin: 'Team Module', impact: 'Diana Prince added to team.' },
   { id: 'H004', date: '2024-07-22 14:00', action: 'Generated Meeting Minute', origin: 'Minutes Module', impact: 'New minute M001 linked to L002.' },
+];
+
+export const renovationStages: RenovationStage[] = [
+  {
+    id: 'stage-1',
+    title: 'Fase 1: Demolição e Preparação',
+    description: 'Remoção de revestimentos, paredes e preparação do local para as novas instalações.',
+    materials: [
+      { id: 'm1-1', name: 'Sacos de entulho (50 un.)', done: true },
+      { id: 'm1-2', name: 'Equipamentos de Proteção Individual (EPIs)', done: true },
+      { id: 'm1-3', name: 'Lona plástica para proteção de piso/móveis', done: false },
+    ],
+    processes: [
+      { id: 'p1-1', name: 'Proteger áreas adjacentes', done: true },
+      { id: 'p1-2', name: 'Demolir parede entre cozinha e sala', done: true },
+      { id: 'p1-3', name: 'Remover revestimento cerâmico do piso e paredes', done: false },
+      { id: 'p1-4', name: 'Retirar entulho', done: false },
+    ],
+    clientUpdate: {
+      photoUrl: getAvatar('renovation-1').url,
+      photoHint: getAvatar('renovation-1').hint,
+      notes: 'Demolição concluída! O espaço já parece muito maior. Próximo passo é o início das instalações elétricas.',
+    },
+  },
+  {
+    id: 'stage-2',
+    title: 'Fase 2: Instalações Elétricas e Hidráulicas',
+    description: 'Passagem de nova fiação, instalação de pontos de água e esgoto conforme novo layout.',
+     materials: [
+      { id: 'm2-1', name: 'Conduítes e caixas de passagem', done: true },
+      { id: 'm2-2', name: 'Fiação elétrica (2.5mm e 4mm)', done: true },
+      { id: 'm2-3', name: 'Tubulação de PVC para esgoto', done: true },
+      { id: 'm2-4', name: 'Tubulação de PPR para água quente/fria', done: false },
+    ],
+    processes: [
+      { id: 'p2-1', name: 'Marcar novos pontos elétricos e hidráulicos', done: true },
+      { id: 'p2-2', name: 'Rasgar paredes para passagem de tubulação', done: true },
+      { id: 'p2-3', name: 'Instalar conduítes e caixas', done: true },
+      { id: 'p2-4', name: 'Passar fiação elétrica', done: false },
+      { id: 'p2-5', name: 'Montar tubulação de esgoto', done: false },
+    ],
+  },
+   {
+    id: 'stage-3',
+    title: 'Fase 3: Acabamentos',
+    description: 'Aplicação de revestimentos, pintura e instalação de louças e metais.',
+     materials: [
+      { id: 'm3-1', name: 'Porcelanato para piso (30m²)', done: true },
+      { id: 'm3-2', name: 'Revestimento para parede da cozinha (15m²)', done: true },
+      { id: 'm3-3', name: 'Argamassa e rejunte', done: false },
+      { id: 'm3-4', name: 'Tinta acrílica branca (18L)', done: false },
+      { id: 'm3-5', name: 'Torneira da cozinha', done: false },
+    ],
+    processes: [
+      { id: 'p3-1', name: 'Regularizar contrapiso e paredes', done: false },
+      { id: 'p3-2', name: 'Assentar porcelanato do piso', done: false },
+      { id: 'p3-3', name: 'Assentar revestimento da parede', done: false },
+      { id: 'p3-4', name: 'Lixar e pintar paredes e teto (1ª demão)', done: false },
+    ],
+  },
 ];

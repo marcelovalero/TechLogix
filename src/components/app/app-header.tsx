@@ -3,24 +3,10 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  BookCopy,
-  History,
-  LayoutDashboard,
-  ListChecks,
-  FileText,
-  Users,
-  KanbanSquare,
+  ChevronDown,
   PanelLeft,
   Bell,
-  MessageCircle,
-  Mail,
-  ShieldCheck,
-  ChevronDown,
-  FilePlus2,
-  BookMarked,
-  GanttChartSquare,
 } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
@@ -40,54 +26,12 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion';
 import { teamMembers } from '@/lib/data';
-import type { TeamMember, UserRole } from '@/lib/types';
-
-type NavSubItem = {
-  id: string;
-  href: string;
-  icon: LucideIcon;
-  label: string;
-};
-
-type NavItem = {
-  id: string;
-  href?: string;
-  icon: LucideIcon;
-  label: string;
-  subItems?: NavSubItem[];
-};
-
-const navItems: NavItem[] = [
-  { id: 'dashboard', href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-  { id: 'logbook', href: '/logbook', icon: BookCopy, label: 'Diário de Bordo' },
-  { id: 'tasks', href: '/tasks', icon: KanbanSquare, label: 'Tarefas' },
-  { id: 'schedule', href: '/schedule', icon: GanttChartSquare, label: 'Cronograma' },
-  { id: 'team', href: '/team', icon: Users, label: 'Equipe' },
-  { id: 'minutes', href: '/minutes', icon: FileText, label: 'Atas' },
-  { 
-    id: 'quality', 
-    icon: ShieldCheck, 
-    label: 'Qualidade', 
-    subItems: [
-      { id: 'checklists', href: '/checklists', icon: ListChecks, label: 'Checklists' },
-      { id: 'forms', href: '/forms', icon: FilePlus2, label: 'Formulários' },
-      { id: 'procedures', href: '/procedures', icon: BookMarked, label: 'Procedimentos' },
-    ]
-  },
-  { id: 'history', href: '/history', icon: History, label: 'Histórico' },
-  { id: 'client', href: '/client', icon: MessageCircle, label: 'Cliente' },
-  { id: 'email', href: '/email', icon: Mail, label: 'E-mail' },
-];
+import type { TeamMember } from '@/lib/types';
+import { navItems, permissions } from '@/config/nav';
 
 // Mock current user. In a real app, this would come from an auth context.
 // Ex: Marcelo (Admin), Elke (Gestor), Ana (Usuário)
-const currentUser: TeamMember = teamMembers[0]; 
-
-const permissions: Record<UserRole, string[]> = {
-    Admin: ['dashboard', 'logbook', 'tasks', 'schedule', 'team', 'minutes', 'quality', 'checklists', 'forms', 'procedures', 'history', 'client', 'email'],
-    Gestor: ['dashboard', 'logbook', 'tasks', 'schedule', 'team', 'minutes', 'quality', 'checklists', 'forms', 'procedures', 'client', 'email'],
-    Usuário: ['dashboard', 'logbook', 'tasks', 'schedule', 'quality', 'checklists'],
-};
+const currentUser: TeamMember = teamMembers.find(m => m.role === 'Admin') ?? teamMembers[0]; 
 
 function Logo() {
   return (

@@ -41,6 +41,12 @@
       "description": "Avatar for Elke Bochniak",
       "imageUrl": "https://images.unsplash.com/photo-1614283234239-a70425048b4f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxibG9uZGUlMjB3b21hbnxlbnwwfHx8fDE3NzAxODAxODF8MA&ixlib=rb-4.0.3&q=80&w=1080",
       "imageHint": "blonde woman"
+    },
+    {
+      "id": "renovation-1",
+      "description": "Photo of a kitchen under renovation",
+      "imageUrl": "https://images.unsplash.com/photo-1599696845612-NP1342f59245?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxraXRjaGVuJTIwcmVub3ZhdGlvbnxlbnwwfHx8fDE3MjE4MzY4MTF8MA&ixlib=rb-4.0.3&q=80&w=1080",
+      "imageHint": "kitchen renovation"
     }
   ]
 }
