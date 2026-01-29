@@ -11,12 +11,14 @@ import {
 import { Badge } from '@/components/ui/badge';
 import type { Ata, AtaStatus } from '@/lib/types';
 import { cn } from '@/lib/utils';
+import { BotIcon } from '@/components/icons/bot-icon';
 
 interface MinutesTableProps {
   data: Ata[];
+  onViewMinute: (minute: Ata) => void;
 }
 
-export function MinutesTable({ data }: MinutesTableProps) {
+export function MinutesTable({ data, onViewMinute }: MinutesTableProps) {
   const getStatusVariant = (status: AtaStatus) => {
     switch (status) {
       case 'Concluído':
@@ -45,10 +47,17 @@ export function MinutesTable({ data }: MinutesTableProps) {
         </TableHeader>
         <TableBody>
           {data.map((item) => (
-            <TableRow key={item.id} className="border-b-border/20">
+            <TableRow 
+              key={item.id} 
+              className="border-b-border/20 cursor-pointer"
+              onClick={() => onViewMinute(item)}
+            >
               <TableCell className="font-medium">{item.id.split('-')[0]}</TableCell>
               <TableCell className="text-muted-foreground">{item.date}</TableCell>
-              <TableCell className="text-muted-foreground">{item.discipline}</TableCell>
+              <TableCell className="text-muted-foreground flex items-center gap-2">
+                {item.isGenerated && <BotIcon className="w-4 h-4 text-primary" />}
+                {item.discipline}
+              </TableCell>
               <TableCell className="text-foreground/90 whitespace-pre-wrap">{item.subject}</TableCell>
               <TableCell className="text-muted-foreground">{item.responsibles.join(', ')}</TableCell>
               <TableCell>

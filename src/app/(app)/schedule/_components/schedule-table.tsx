@@ -12,13 +12,25 @@ import {
 import { Progress } from '@/components/ui/progress';
 import type { ScheduleTask } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import { Check } from 'lucide-react';
+import { Check, MoreHorizontal, Link as LinkIcon, Loader2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { BotIcon } from '@/components/icons/bot-icon';
 
 interface ScheduleTableProps {
   data: ScheduleTask[];
+  onSetMeetingLink: (task: ScheduleTask) => void;
+  onTranscribe: (task: ScheduleTask) => void;
+  transcribingTaskId: number | null;
 }
 
-const renderTaskRows = (tasks: ScheduleTask[], level = 0) => {
+const renderTaskRows = (
+  tasks: ScheduleTask[],
+  level = 0,
+  onSetMeetingLink: (task: ScheduleTask) => void,
+  onTranscribe: (task: ScheduleTask) => void,
+  transcribingTaskId: number | null,
+) => {
   return tasks.flatMap((task) => {
     const row = (
       <TableRow
@@ -46,16 +58,43 @@ const renderTaskRows = (tasks: ScheduleTask[], level = 0) => {
             <span className="text-xs text-muted-foreground w-10 text-right">{task.progress}%</span>
           </div>
         </TableCell>
+        <TableCell className="text-right">
+          {!task.isSummary && !task.isSubHeader && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="h-8 w-8 p-0" disabled={transcribingTaskId === task.id}>
+                  {transcribingTaskId === task.id ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <MoreHorizontal className="h-4 w-4" />
+                  )}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => onSetMeetingLink(task)}>
+                  <LinkIcon className="mr-2 h-4 w-4" />
+                  {task.meetingLink ? 'Editar Link' : 'Adicionar Link'}
+                </DropdownMenuItem>
+                {task.meetingLink && (
+                  <DropdownMenuItem onClick={() => onTranscribe(task)}>
+                    <BotIcon className="mr-2 h-4 w-4" />
+                    Transcrever com IA
+                  </DropdownMenuItem>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+        </TableCell>
       </TableRow>
     );
 
-    const childrenRows = task.children ? renderTaskRows(task.children, level + 1) : [];
+    const childrenRows = task.children ? renderTaskRows(task.children, level + 1, onSetMeetingLink, onTranscribe, transcribingTaskId) : [];
 
     return [row, ...childrenRows];
   });
 };
 
-export function ScheduleTable({ data }: ScheduleTableProps) {
+export function ScheduleTable({ data, onSetMeetingLink, onTranscribe, transcribingTaskId }: ScheduleTableProps) {
   return (
     <div className="rounded-md border border-border/50 text-sm">
       <Table>
@@ -70,9 +109,10 @@ export function ScheduleTable({ data }: ScheduleTableProps) {
             <TableHead className="w-32">Início</TableHead>
             <TableHead className="w-32">Término</TableHead>
             <TableHead className="w-48">% Concluída</TableHead>
+            <TableHead className="w-20 text-right">Ações</TableHead>
           </TableRow>
         </TableHeader>
-        <TableBody>{renderTaskRows(data)}</TableBody>
+        <TableBody>{renderTaskRows(data, 0, onSetMeetingLink, onTranscribe, transcribingTaskId)}</TableBody>
       </Table>
     </div>
   );

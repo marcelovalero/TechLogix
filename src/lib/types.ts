@@ -44,6 +44,8 @@ export type Ata = {
   subject: string;
   responsibles: string[];
   status: AtaStatus;
+  summary?: string;
+  isGenerated?: boolean;
 };
 
 
@@ -97,6 +99,7 @@ export type ScheduleTask = {
   progress: number;
   isSummary?: boolean;
   isSubHeader?: boolean;
+  meetingLink?: string;
   children?: ScheduleTask[];
 };
 
