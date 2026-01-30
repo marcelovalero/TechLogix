@@ -82,7 +82,7 @@ ${minute.summary || minute.subject}
           </DialogClose>
           <Button onClick={handleCopy}>
             <ClipboardCheck className="mr-2" />
-            Copiar para Word
+            Copiar Texto
           </Button>
         </DialogFooter>
       </DialogContent>
