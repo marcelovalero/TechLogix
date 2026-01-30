@@ -498,7 +498,7 @@ export const checklists: Checklist[] = [
       { id: 'ARQ-54', text: 'Em caso de uso de torneira / misturadores de mesa, foram representadas as furações nos tampos?', checked: false },
       { id: 'ARQ-55', text: 'Verificar se o espaço livre entre bancadas está com largura mínima de 80cm para geladeira, 70cm para máquina de lavar roupas (11kg) e 70cm para fogão de 4 bocas (embutido)?', checked: false },
       { id: 'ARQ-56', text: 'Considerar espaço livre para cooktop 02 bocas com 55cm e para frigobar 60cm. Para cooktop 04 bocas, considerar espaço livre com 65cm.', checked: false },
-      { id: 'ARQ-57', text: 'Verificar as cubas em inox estão com a especificações conforme memorial fornecido pela construtora.', checked: false },
+      { id: 'ARQ-57', text: 'Verificar as cubas em inox estão com a especificações conforme memorial  fornecido pela construtora.', checked: false },
       { id: 'ARQ-58', text: 'Os caixilhos / portas das cozinhas possuem ventilação permanente na parte superior / inferior de acordo com a vazão solicitada no projeto de gás (hidráulica)?', checked: false },
       { id: 'ARQ-59', text: 'A posição dos aquecedores de passagem está definida e locada através de critério técnico da instalação hidráulica e atende a necessidade da exaustão através da fachada ?', checked: false },
       { id: 'ARQ-60', text: 'As áreas de serviço estão dimensionadas considerando as dimensões dos equipamentos (MLR,MSR,TQ e aquecedor) conforme brefing e os afastamentos entre eles ?', checked: false },
@@ -531,5 +531,19 @@ export const checklists: Checklist[] = [
       { id: 'ARQ-87', text: 'Verificar se a soleira da porta do terraço da unidade acessível está conforme pardrão da Think, com 2 sulcos para escomaneto da água do trilho.', checked: false },
       { id: 'ARQ-88', text: 'Inluir no projeto de arquitetura a localização da ventilação do poço do elevador, a portinhola de inspeção e a localização do quadro de comando.', checked: false },
     ],
+  },
+  {
+    id: 'CHK-EST',
+    disciplineId: 'EST',
+    name: 'Checklist de Estrutura',
+    items: [
+      { id: 'EST-01', text: 'Verificar viga invertida nas rampas dos subsolos para garantir PD mínimo de 2,30m.', checked: false },
+      { id: 'EST-02', text: 'Foram inseridos os pilares com respectiva nomenclatura conforme projeto de EST?', checked: false },
+      { id: 'EST-03', text: 'Foram representadas as projeções de vigas com linha tracejada?', checked: false },
+      { id: 'EST-04', text: 'Para sistema construtivo em Alvenaria Estrutural, foram inseridos a modulação dos blocos estruturais com respectivos pontos de grautes?', checked: false },
+      { id: 'EST-05', text: 'Está indicada e cotada a junta de dilatação da torre?', checked: false },
+      { id: 'EST-06', text: 'Considerar passagem livre de 2.30m (acabado) sob vigas e blocos de transição.', checked: false },
+      { id: 'EST-07', text: 'Considerar passagem livre de 2,50m mínimo (acabado) nas rampas de acesso de veículos (verificar portão).', checked: false },
+    ]
   }
 ];
