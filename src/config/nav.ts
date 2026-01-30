@@ -43,8 +43,8 @@ export const navItems: NavItem[] = [
 
 export const permissions: Record<UserRole, string[]> = {
     'Admin': ['dashboard', 'financial', 'proposals', 'obra', 'logbook', 'tasks', 'schedule', 'team', 'minutes', 'ai-management'],
-    'Gestor de Obra': ['dashboard', 'financial', 'proposals', 'obra', 'logbook', 'schedule', 'minutes'],
-    'Gestor de Projetos': ['dashboard', 'financial', 'logbook', 'schedule', 'minutes'],
-    'Obra': ['financial', 'proposals', 'logbook', 'schedule', 'minutes'],
-    'Projetos': ['financial', 'logbook', 'schedule', 'minutes'],
+    'Gestor de Obra': ['dashboard', 'proposals', 'obra', 'logbook', 'schedule', 'minutes'],
+    'Gestor de Projetos': ['dashboard', 'logbook', 'schedule', 'minutes'],
+    'Obra': ['proposals', 'logbook', 'schedule', 'minutes'],
+    'Projetos': ['logbook', 'schedule', 'minutes'],
 };
