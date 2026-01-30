@@ -1,4 +1,4 @@
-import type { LogEntry, TeamMember, Task, Comment, UserRole, Ata, RenovationStage, Budget, AIIntegration, FinancialProject, CashFlowData, CostCategory, AccountEntry, Competency, Objective, DevelopmentPoint, DisciplineInfo } from './types';
+import type { LogEntry, TeamMember, Task, Comment, UserRole, Ata, RenovationStage, Budget, AIIntegration, FinancialProject, CashFlowData, CostCategory, AccountEntry, Competency, Objective, DevelopmentPoint, DisciplineInfo, Checklist } from './types';
 import { PlaceHolderImages } from './placeholder-images';
 
 const getAvatar = (id: string) => {
@@ -416,4 +416,25 @@ export const disciplines: DisciplineInfo[] = [
   { id: 'VED', name: 'Vedação', color: 'hsl(200 70% 70%)' },
   { id: 'INC', name: 'Bombeiro', color: 'hsl(25 80% 80%)' },
   { id: 'PAIS', name: 'Paisagismo', color: 'hsl(330 40% 70%)' },
+];
+
+export const checklists: Checklist[] = [
+  {
+    id: 'CHK-RGF',
+    disciplineId: 'RGF',
+    name: 'Checklist de Representação Gráfica',
+    items: [
+      { id: 'RGF-01', text: 'Verificar se a nomenclatura dos arquivos está de acordo com o padrão adotado no projeto.', checked: false },
+      { id: 'RGF-02', text: 'Conferir se o PDF está completo com todas as informações.', checked: false },
+      { id: 'RGF-03', text: 'Conferir se todas as espessuras e escalas de linha estão representadas corretamente no PDF.', checked: false },
+      { id: 'RGF-04', text: 'Verificar se o carimbo padrão da construtora foi preenchido.', checked: false },
+      { id: 'RGF-05', text: 'Verificar se foram cotados todos os ambientes (osso), exceto unidades com layout.', checked: false },
+      { id: 'RGF-06', text: 'Verificar se foram representados os eixos estruturais e de amarração (no mínimo dois em cada eixo X1, X2 e Y1, Y2).', checked: false },
+      { id: 'RGF-07', text: 'Verificar se foram indicados os eixos de simetria da torre.', checked: false },
+      { id: 'RGF-08', text: 'Verificar se foram representadas as indicações dos códigos de todos os elementos arquitetônicos (soleiras, pingadeiras, painéis shaft, bancadas, etc.).', checked: false },
+      { id: 'RGF-09', text: 'Verificar se foram inseridas a planta-chave e corte de níveis gerais das torres (conforme implantação).', checked: false },
+      { id: 'RGF-10', text: 'Inserir as notas Padrão e indicar atendimento às Normas de Desempenho.', checked: false },
+      { id: 'RGF-11', text: 'Indicar o assunto e escala para cada desenho da prancha.', checked: false },
+    ],
+  },
 ];
