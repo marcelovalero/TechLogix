@@ -112,7 +112,7 @@
   .nav-link[data-nav-id="dashboard"]:hover,
   .nav-link[data-nav-id="dashboard"].active {
     color: hsl(var(--neon-dashboard));
-    background-color: hsl(var(--neon-dashboard) / 0.1);
+    background: radial-gradient(ellipse at center, hsl(var(--neon-dashboard) / 0.15) 0%, transparent 80%);
     border-color: hsl(var(--neon-dashboard) / 0.3);
     box-shadow: 0 0 8px hsl(var(--neon-dashboard) / 0.4);
     text-shadow: 0 0 5px hsl(var(--neon-dashboard) / 0.7);
@@ -121,7 +121,7 @@
   .nav-link[data-nav-id="logbook"]:hover,
   .nav-link[data-nav-id="logbook"].active {
     color: hsl(var(--neon-logbook));
-    background-color: hsl(var(--neon-logbook) / 0.1);
+    background: radial-gradient(ellipse at center, hsl(var(--neon-logbook) / 0.15) 0%, transparent 80%);
     border-color: hsl(var(--neon-logbook) / 0.3);
     box-shadow: 0 0 8px hsl(var(--neon-logbook) / 0.4);
     text-shadow: 0 0 5px hsl(var(--neon-logbook) / 0.7);
@@ -130,7 +130,7 @@
   .nav-link[data-nav-id="tasks"]:hover,
   .nav-link[data-nav-id="tasks"].active {
     color: hsl(var(--neon-tasks));
-    background-color: hsl(var(--neon-tasks) / 0.1);
+    background: radial-gradient(ellipse at center, hsl(var(--neon-tasks) / 0.15) 0%, transparent 80%);
     border-color: hsl(var(--neon-tasks) / 0.3);
     box-shadow: 0 0 8px hsl(var(--neon-tasks) / 0.4);
     text-shadow: 0 0 5px hsl(var(--neon-tasks) / 0.7);
@@ -139,7 +139,7 @@
   .nav-link[data-nav-id="checklists"]:hover,
   .nav-link[data-nav-id="checklists"].active {
     color: hsl(var(--neon-checklists));
-    background-color: hsl(var(--neon-checklists) / 0.1);
+    background: radial-gradient(ellipse at center, hsl(var(--neon-checklists) / 0.15) 0%, transparent 80%);
     border-color: hsl(var(--neon-checklists) / 0.3);
     box-shadow: 0 0 8px hsl(var(--neon-checklists) / 0.4);
     text-shadow: 0 0 5px hsl(var(--neon-checklists) / 0.7);
@@ -148,7 +148,7 @@
   .nav-link[data-nav-id="schedule"]:hover,
   .nav-link[data-nav-id="schedule"].active {
     color: hsl(var(--neon-schedule));
-    background-color: hsl(var(--neon-schedule) / 0.1);
+    background: radial-gradient(ellipse at center, hsl(var(--neon-schedule) / 0.15) 0%, transparent 80%);
     border-color: hsl(var(--neon-schedule) / 0.3);
     box-shadow: 0 0 8px hsl(var(--neon-schedule) / 0.4);
     text-shadow: 0 0 5px hsl(var(--neon-schedule) / 0.7);
@@ -157,7 +157,7 @@
   .nav-link[data-nav-id="obra"]:hover,
   .nav-link[data-nav-id="obra"].active {
     color: hsl(var(--neon-obra));
-    background-color: hsl(var(--neon-obra) / 0.1);
+    background: radial-gradient(ellipse at center, hsl(var(--neon-obra) / 0.15) 0%, transparent 80%);
     border-color: hsl(var(--neon-obra) / 0.3);
     box-shadow: 0 0 8px hsl(var(--neon-obra) / 0.4);
     text-shadow: 0 0 5px hsl(var(--neon-obra) / 0.7);
@@ -166,7 +166,7 @@
   .nav-link[data-nav-id="team"]:hover,
   .nav-link[data-nav-id="team"].active {
     color: hsl(var(--neon-team));
-    background-color: hsl(var(--neon-team) / 0.1);
+    background: radial-gradient(ellipse at center, hsl(var(--neon-team) / 0.15) 0%, transparent 80%);
     border-color: hsl(var(--neon-team) / 0.3);
     box-shadow: 0 0 8px hsl(var(--neon-team) / 0.4);
     text-shadow: 0 0 5px hsl(var(--neon-team) / 0.7);
@@ -175,7 +175,7 @@
   .nav-link[data-nav-id="minutes"]:hover,
   .nav-link[data-nav-id="minutes"].active {
     color: hsl(var(--neon-minutes));
-    background-color: hsl(var(--neon-minutes) / 0.1);
+    background: radial-gradient(ellipse at center, hsl(var(--neon-minutes) / 0.15) 0%, transparent 80%);
     border-color: hsl(var(--neon-minutes) / 0.3);
     box-shadow: 0 0 8px hsl(var(--neon-minutes) / 0.4);
     text-shadow: 0 0 5px hsl(var(--neon-minutes) / 0.7);
@@ -184,7 +184,7 @@
   .nav-link[data-nav-id="quality"]:hover,
   .nav-link[data-nav-id="quality"].active {
     color: hsl(var(--neon-quality));
-    background-color: hsl(var(--neon-quality) / 0.1);
+    background: radial-gradient(ellipse at center, hsl(var(--neon-quality) / 0.15) 0%, transparent 80%);
     border-color: hsl(var(--neon-quality) / 0.3);
     box-shadow: 0 0 8px hsl(var(--neon-quality) / 0.4);
     text-shadow: 0 0 5px hsl(var(--neon-quality) / 0.7);
@@ -193,7 +193,7 @@
   .nav-link[data-nav-id="history"]:hover,
   .nav-link[data-nav-id="history"].active {
     color: hsl(var(--neon-history));
-    background-color: hsl(var(--neon-history) / 0.1);
+    background: radial-gradient(ellipse at center, hsl(var(--neon-history) / 0.15) 0%, transparent 80%);
     border-color: hsl(var(--neon-history) / 0.3);
     box-shadow: 0 0 8px hsl(var(--neon-history) / 0.4);
     text-shadow: 0 0 5px hsl(var(--neon-history) / 0.7);
@@ -202,7 +202,7 @@
   .nav-link[data-nav-id="client"]:hover,
   .nav-link[data-nav-id="client"].active {
     color: hsl(var(--neon-client));
-    background-color: hsl(var(--neon-client) / 0.1);
+    background: radial-gradient(ellipse at center, hsl(var(--neon-client) / 0.15) 0%, transparent 80%);
     border-color: hsl(var(--neon-client) / 0.3);
     box-shadow: 0 0 8px hsl(var(--neon-client) / 0.4);
     text-shadow: 0 0 5px hsl(var(--neon-client) / 0.7);
@@ -211,7 +211,7 @@
   .nav-link[data-nav-id="email"]:hover,
   .nav-link[data-nav-id="email"].active {
     color: hsl(var(--neon-email));
-    background-color: hsl(var(--neon-email) / 0.1);
+    background: radial-gradient(ellipse at center, hsl(var(--neon-email) / 0.15) 0%, transparent 80%);
     border-color: hsl(var(--neon-email) / 0.3);
     box-shadow: 0 0 8px hsl(var(--neon-email) / 0.4);
     text-shadow: 0 0 5px hsl(var(--neon-email) / 0.7);
@@ -220,7 +220,7 @@
   .nav-link[data-nav-id="financial"]:hover,
   .nav-link[data-nav-id="financial"].active {
     color: hsl(var(--neon-financial));
-    background-color: hsl(var(--neon-financial) / 0.1);
+    background: radial-gradient(ellipse at center, hsl(var(--neon-financial) / 0.15) 0%, transparent 80%);
     border-color: hsl(var(--neon-financial) / 0.3);
     box-shadow: 0 0 8px hsl(var(--neon-financial) / 0.4);
     text-shadow: 0 0 5px hsl(var(--neon-financial) / 0.7);
@@ -229,7 +229,7 @@
   .nav-link[data-nav-id="proposals"]:hover,
   .nav-link[data-nav-id="proposals"].active {
     color: hsl(var(--neon-proposals));
-    background-color: hsl(var(--neon-proposals) / 0.1);
+    background: radial-gradient(ellipse at center, hsl(var(--neon-proposals) / 0.15) 0%, transparent 80%);
     border-color: hsl(var(--neon-proposals) / 0.3);
     box-shadow: 0 0 8px hsl(var(--neon-proposals) / 0.4);
     text-shadow: 0 0 5px hsl(var(--neon-proposals) / 0.7);
@@ -238,7 +238,7 @@
   .nav-link[data-nav-id="ai-management"]:hover,
   .nav-link[data-nav-id="ai-management"].active {
     color: hsl(var(--neon-ai-management));
-    background-color: hsl(var(--neon-ai-management) / 0.1);
+    background: radial-gradient(ellipse at center, hsl(var(--neon-ai-management) / 0.15) 0%, transparent 80%);
     border-color: hsl(var(--neon-ai-management) / 0.3);
     box-shadow: 0 0 8px hsl(var(--neon-ai-management) / 0.4);
     text-shadow: 0 0 5px hsl(var(--neon-ai-management) / 0.7);
