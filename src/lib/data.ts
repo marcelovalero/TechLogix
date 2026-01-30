@@ -1,4 +1,4 @@
-import type { LogEntry, TeamMember, Task, Comment, UserRole, Ata, RenovationStage, Budget, AIIntegration, FinancialProject, CashFlowData, CostCategory, AccountEntry, Competency, Objective, DevelopmentPoint } from './types';
+import type { LogEntry, TeamMember, Task, Comment, UserRole, Ata, RenovationStage, Budget, AIIntegration, FinancialProject, CashFlowData, CostCategory, AccountEntry, Competency, Objective, DevelopmentPoint, DisciplineInfo } from './types';
 import { PlaceHolderImages } from './placeholder-images';
 
 const getAvatar = (id: string) => {
@@ -399,4 +399,21 @@ export const accountEntries: AccountEntry[] = [
   { id: 'AE04', description: 'Nota Fiscal - Cimento', dueDate: '2024-07-25', amount: 8000, type: 'Payable', status: 'Overdue' },
   { id: 'AE05', description: 'Adiantamento - Marcenaria Ideal', dueDate: '2024-08-10', amount: 7500, type: 'Payable', status: 'Pending' },
   { id: 'AE06', description: 'Recebimento Medição - Obra Apartamento 72', dueDate: '2024-07-30', amount: 12000, type: 'Receivable', status: 'Received' },
+];
+
+export const disciplines: DisciplineInfo[] = [
+  { id: 'RGF', name: 'Representação Gráfica', color: 'hsl(25 80% 60%)' },
+  { id: 'ARQ', name: 'Arquitetura', color: 'hsl(210 80% 60%)' },
+  { id: 'EST', name: 'Estrutura', color: 'hsl(0 80% 50%)' },
+  { id: 'HID', name: 'Hidráulica', color: 'hsl(120 60% 40%)' },
+  { id: 'ELE', name: 'Elétrica', color: 'hsl(90 50% 70%)' },
+  { id: 'SIST', name: 'Sistema', color: 'hsl(100 40% 70%)' },
+  { id: 'FUND', name: 'Fundação', color: 'hsl(30 90% 55%)' },
+  { id: 'PRES', name: 'Pressurização', color: 'hsl(60 100% 70%)' },
+  { id: 'EXA', name: 'Exaustão', color: 'hsl(30 80% 80%)' },
+  { id: 'ELEV', name: 'Elevador', color: 'hsl(260 40% 70%)' },
+  { id: 'AC', name: 'Ar Condicionado', color: 'hsl(140 40% 40%)' },
+  { id: 'VED', name: 'Vedação', color: 'hsl(200 70% 70%)' },
+  { id: 'INC', name: 'Bombeiro', color: 'hsl(25 80% 80%)' },
+  { id: 'PAIS', name: 'Paisagismo', color: 'hsl(330 40% 70%)' },
 ];

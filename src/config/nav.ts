@@ -10,6 +10,7 @@ import {
   DollarSign,
   Calculator,
   BrainCircuit,
+  ListChecks,
 } from 'lucide-react';
 import type { UserRole } from '@/lib/types';
 
@@ -35,6 +36,7 @@ export const navItems: NavItem[] = [
   { id: 'obra', href: '/obra', icon: Hammer, label: 'Obra' },
   { id: 'logbook', href: '/logbook', icon: BookCopy, label: 'Logbook' },
   { id: 'tasks', href: '/tasks', icon: KanbanSquare, label: 'Tarefas' },
+  { id: 'checklists', href: '/checklists', icon: ListChecks, label: 'Checklists' },
   { id: 'schedule', href: '/schedule', icon: GanttChartSquare, label: 'Cronograma' },
   { id: 'team', href: '/team', icon: Users, label: 'Equipe' },
   { id: 'minutes', href: '/minutes', icon: FileText, label: 'Atas' },
@@ -42,9 +44,9 @@ export const navItems: NavItem[] = [
 ];
 
 export const permissions: Record<UserRole, string[]> = {
-    'Admin': ['dashboard', 'financial', 'proposals', 'obra', 'logbook', 'tasks', 'schedule', 'team', 'minutes', 'ai-management'],
-    'Gestor de Obra': ['dashboard', 'proposals', 'obra', 'logbook', 'schedule', 'minutes'],
-    'Gestor de Projetos': ['dashboard', 'logbook', 'schedule', 'minutes'],
-    'Obra': ['proposals', 'logbook', 'schedule', 'minutes'],
-    'Projetos': ['logbook', 'schedule', 'minutes'],
+    'Admin': ['dashboard', 'financial', 'proposals', 'obra', 'logbook', 'tasks', 'checklists', 'schedule', 'team', 'minutes', 'ai-management'],
+    'Gestor de Obra': ['dashboard', 'proposals', 'obra', 'logbook', 'tasks', 'checklists', 'schedule', 'minutes'],
+    'Gestor de Projetos': ['dashboard', 'logbook', 'tasks', 'checklists', 'schedule', 'minutes'],
+    'Obra': ['proposals', 'logbook', 'tasks', 'checklists', 'schedule', 'minutes'],
+    'Projetos': ['logbook', 'tasks', 'checklists', 'schedule', 'minutes'],
 };

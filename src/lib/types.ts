@@ -211,3 +211,22 @@ export type AccountEntry = {
   type: 'Payable' | 'Receivable';
   status: 'Pending' | 'Paid' | 'Received' | 'Overdue';
 };
+
+export type DisciplineInfo = {
+  id: string; // Acronym e.g. 'ARQ'
+  name: string; // Full name e.g. 'Arquitetura'
+  color: string; // HSL color string for the tag
+};
+
+export type ChecklistItem = {
+  id: string;
+  text: string;
+  checked: boolean;
+};
+
+export type Checklist = {
+  id: string;
+  disciplineId: string; // e.g., 'ARQ'
+  name: string;
+  items: ChecklistItem[];
+};

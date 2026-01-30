@@ -45,6 +45,7 @@
     --neon-dashboard: 210, 100%, 65%; /* Blue */
     --neon-logbook: 145, 100%, 55%;  /* Green */
     --neon-tasks: 30, 100%, 60%;   /* Orange */
+    --neon-checklists: 60, 100%, 60%; /* Yellow */
     --neon-schedule: 195, 100%, 60%; /* Light Blue */
     --neon-team: 300, 100%, 65%;   /* Magenta */
     --neon-minutes: 190, 100%, 50%;/* Cyan */
@@ -127,6 +128,13 @@
     color: hsl(var(--neon-tasks));
     text-shadow: 0 0 4px hsl(var(--neon-tasks), 0.5);
     background-color: hsl(var(--neon-tasks), 0.1);
+  }
+
+  .nav-link[data-nav-id="checklists"]:hover,
+  .nav-link[data-nav-id="checklists"].active {
+    color: hsl(var(--neon-checklists));
+    text-shadow: 0 0 4px hsl(var(--neon-checklists), 0.5);
+    background-color: hsl(var(--neon-checklists), 0.1);
   }
 
   .nav-link[data-nav-id="schedule"]:hover,

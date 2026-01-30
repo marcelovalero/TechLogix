@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
-type NavId = 'dashboard' | 'logbook' | 'tasks' | 'team' | 'minutes' | 'quality' | 'history' | 'client' | 'email' | 'schedule' | 'obra' | 'financial' | 'proposals' | 'ai-management';
+type NavId = 'dashboard' | 'logbook' | 'tasks' | 'team' | 'minutes' | 'quality' | 'history' | 'client' | 'email' | 'schedule' | 'obra' | 'financial' | 'proposals' | 'ai-management' | 'checklists';
 
 type PageHeaderProps = {
   title: string;
@@ -13,6 +13,7 @@ const colorClasses: Record<NavId, string> = {
   dashboard: 'text-[hsl(var(--neon-dashboard))] [text-shadow:0_0_4px_hsl(var(--neon-dashboard)/.8),0_0_12px_hsl(var(--neon-dashboard)/.5)]',
   logbook: 'text-[hsl(var(--neon-logbook))] [text-shadow:0_0_4px_hsl(var(--neon-logbook)/.8),0_0_12px_hsl(var(--neon-logbook)/.5)]',
   tasks: 'text-[hsl(var(--neon-tasks))] [text-shadow:0_0_4px_hsl(var(--neon-tasks)/.8),0_0_12px_hsl(var(--neon-tasks)/.5)]',
+  checklists: 'text-[hsl(var(--neon-checklists))] [text-shadow:0_0_4px_hsl(var(--neon-checklists)/.8),0_0_12px_hsl(var(--neon-checklists)/.5)]',
   team: 'text-[hsl(var(--neon-team))] [text-shadow:0_0_4px_hsl(var(--neon-team)/.8),0_0_12px_hsl(var(--neon-team)/.5)]',
   minutes: 'text-[hsl(var(--neon-minutes))] [text-shadow:0_0_4px_hsl(var(--neon-minutes)/.8),0_0_12px_hsl(var(--neon-minutes)/.5)]',
   quality: 'text-[hsl(var(--neon-quality))] [text-shadow:0_0_4px_hsl(var(--neon-quality)/.8),0_0_12px_hsl(var(--neon-quality)/.5)]',
