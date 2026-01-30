@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import {
   Briefcase,
   Wallet,
@@ -7,13 +8,15 @@ import {
   Clock,
   MessageSquareWarning,
   ShieldAlert,
+  DollarSign,
 } from 'lucide-react';
 import { PageHeader } from '@/components/page-header';
+import { Button } from '@/components/ui/button';
 import { HealthCard } from './_components/health-card';
 import { ScheduleEvolutionChart } from './_components/project-health-trend-chart';
 import { CriticalProjectsList } from './_components/critical-projects-list';
-import type { ProjectHealth, ProjectHealthStatus } from '@/lib/types';
-import { budgets, tasks, atas, logEntries } from '@/lib/data';
+import type { ProjectHealth, ProjectHealthStatus, TeamMember } from '@/lib/types';
+import { budgets, tasks, atas, logEntries, teamMembers } from '@/lib/data';
 
 // Helper to format currency
 const formatCurrency = (value: number) =>
@@ -86,11 +89,22 @@ const MOCK_CRITICAL_PROJECTS: ProjectHealth[] = [
   },
 ];
 
+// Mock current user to determine role. In a real app, this would come from an auth context.
+const currentUser: TeamMember = teamMembers.find(m => m.role === 'Admin') ?? teamMembers[0];
 
 export default function DashboardPage() {
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Dashboard de Saúde da Operação" navId="dashboard" />
+      <PageHeader title="Dashboard de Saúde da Operação" navId="dashboard">
+        {currentUser.role === 'Admin' && (
+            <Button asChild>
+              <Link href="/financial">
+                <DollarSign className="mr-2" />
+                Acessar Financeiro
+              </Link>
+            </Button>
+        )}
+      </PageHeader>
 
       {/* Health Indicators */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">

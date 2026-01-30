@@ -31,7 +31,6 @@ export type NavItem = {
 
 export const navItems: NavItem[] = [
   { id: 'dashboard', href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-  { id: 'financial', href: '/financial', icon: DollarSign, label: 'Financeiro' },
   { id: 'proposals', href: '/proposals', icon: Calculator, label: 'Orçamentos' },
   { id: 'obra', href: '/obra', icon: Hammer, label: 'Obra' },
   { id: 'logbook', href: '/logbook', icon: BookCopy, label: 'Logbook' },
@@ -44,7 +43,7 @@ export const navItems: NavItem[] = [
 ];
 
 export const permissions: Record<UserRole, string[]> = {
-    'Admin': ['dashboard', 'financial', 'proposals', 'obra', 'logbook', 'tasks', 'checklists', 'schedule', 'team', 'minutes', 'ai-management'],
+    'Admin': ['dashboard', 'proposals', 'obra', 'logbook', 'tasks', 'checklists', 'schedule', 'team', 'minutes', 'ai-management'],
     'Gestor de Obra': ['dashboard', 'proposals', 'obra', 'logbook', 'tasks', 'checklists', 'schedule', 'minutes'],
     'Gestor de Projetos': ['dashboard', 'logbook', 'tasks', 'checklists', 'schedule', 'minutes'],
     'Obra': ['proposals', 'logbook', 'tasks', 'checklists', 'schedule', 'minutes'],
