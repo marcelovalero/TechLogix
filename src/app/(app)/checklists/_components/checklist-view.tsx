@@ -7,12 +7,14 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
-import { Checkbox } from '@/components/ui/checkbox';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import type { Checklist, ChecklistItem, DisciplineInfo } from '@/lib/types';
+import type { Checklist, ChecklistItem, ChecklistItemStatus, DisciplineInfo } from '@/lib/types';
 import { cn } from '@/lib/utils';
+import { Check, X, Minus } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface ChecklistViewProps {
   initialChecklists: Checklist[];
@@ -22,16 +24,14 @@ interface ChecklistViewProps {
 export function ChecklistView({ initialChecklists, disciplines }: ChecklistViewProps) {
   const [checklists, setChecklists] = React.useState(initialChecklists);
 
-  const handleToggle = (checklistId: string, itemId: string) => {
+  const handleStatusChange = (checklistId: string, itemId: string, status: ChecklistItemStatus) => {
     setChecklists(prevChecklists =>
       prevChecklists.map(list => {
         if (list.id === checklistId) {
-          return {
-            ...list,
-            items: list.items.map(item =>
-              item.id === itemId ? { ...item, checked: !item.checked } : item
-            ),
-          };
+          const newItems = list.items.map(item =>
+            item.id === itemId ? { ...item, status } : item
+          );
+          return { ...list, items: newItems };
         }
         return list;
       })
@@ -39,10 +39,25 @@ export function ChecklistView({ initialChecklists, disciplines }: ChecklistViewP
   };
 
   const calculateProgress = (items: ChecklistItem[]) => {
-    if (items.length === 0) return 0;
-    const completed = items.filter(item => item.checked).length;
-    return (completed / items.length) * 100;
+    const relevantItems = items.filter(item => item.status === 'checked' || item.status === 'unchecked');
+    if (relevantItems.length === 0) return 0;
+    const completedItems = items.filter(item => item.status === 'checked').length;
+    return (completedItems / relevantItems.length) * 100;
   };
+  
+  const getStatusClass = (status: ChecklistItemStatus) => {
+    switch (status) {
+      case 'checked':
+        return 'text-muted-foreground line-through';
+      case 'unchecked':
+        return 'text-destructive font-medium';
+      case 'not_applicable':
+        return 'italic text-muted-foreground/60';
+      default:
+        return 'text-foreground';
+    }
+  };
+
 
   if (checklists.length === 0) {
     return (
@@ -98,24 +113,55 @@ export function ChecklistView({ initialChecklists, disciplines }: ChecklistViewP
                 </AccordionTrigger>
                 <AccordionContent className="p-4 pt-2">
                   <div className="space-y-4 rounded-md border border-border/50 p-4">
-                    {checklist.items.map(item => (
-                      <div key={item.id} className="flex items-start space-x-3">
-                        <Checkbox
-                          id={`${checklist.id}-${item.id}`}
-                          checked={item.checked}
-                          onCheckedChange={() => handleToggle(checklist.id, item.id)}
-                        />
-                        <Label
-                          htmlFor={`${checklist.id}-${item.id}`}
-                          className={cn(
-                            "text-sm leading-relaxed transition-colors cursor-pointer",
-                            item.checked && "text-muted-foreground line-through"
-                          )}
-                        >
-                          {item.text}
-                        </Label>
-                      </div>
-                    ))}
+                    <TooltipProvider>
+                      {checklist.items.map(item => (
+                        <div key={item.id} className="flex items-start space-x-4">
+                           <RadioGroup
+                            value={item.status}
+                            onValueChange={(value) => handleStatusChange(checklist.id, item.id, value as ChecklistItemStatus)}
+                            className="flex gap-1.5 pt-1"
+                          >
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Label htmlFor={`${item.id}-checked`} className={cn("flex h-6 w-6 cursor-pointer items-center justify-center rounded-sm border text-muted-foreground ring-offset-background transition-colors", item.status === 'checked' && 'bg-green-500/20 border-green-500 text-green-500')}>
+                                  <Check className="h-4 w-4" />
+                                </Label>
+                              </TooltipTrigger>
+                              <TooltipContent><p>Atendido</p></TooltipContent>
+                            </Tooltip>
+                            <RadioGroupItem value="checked" id={`${item.id}-checked`} className="sr-only" />
+                            
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Label htmlFor={`${item.id}-unchecked`} className={cn("flex h-6 w-6 cursor-pointer items-center justify-center rounded-sm border text-muted-foreground ring-offset-background transition-colors", item.status === 'unchecked' && 'bg-red-500/20 border-red-500 text-red-500')}>
+                                  <X className="h-4 w-4" />
+                                </Label>
+                              </TooltipTrigger>
+                              <TooltipContent><p>Não Atendido</p></TooltipContent>
+                            </Tooltip>
+                            <RadioGroupItem value="unchecked" id={`${item.id}-unchecked`} className="sr-only" />
+                            
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Label htmlFor={`${item.id}-na`} className={cn("flex h-6 w-6 cursor-pointer items-center justify-center rounded-sm border text-muted-foreground ring-offset-background transition-colors", item.status === 'not_applicable' && 'bg-slate-500/20 border-slate-500 text-slate-400')}>
+                                  <Minus className="h-4 w-4" />
+                                </Label>
+                              </TooltipTrigger>
+                              <TooltipContent><p>Não se Aplica</p></TooltipContent>
+                            </Tooltip>
+                            <RadioGroupItem value="not_applicable" id={`${item.id}-na`} className="sr-only" />
+                          </RadioGroup>
+                          <p
+                            className={cn(
+                              "text-sm leading-relaxed flex-1 pt-1.5",
+                              getStatusClass(item.status)
+                            )}
+                          >
+                            {item.text}
+                          </p>
+                        </div>
+                      ))}
+                    </TooltipProvider>
                   </div>
                 </AccordionContent>
               </AccordionItem>

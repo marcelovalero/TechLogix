@@ -218,10 +218,12 @@ export type DisciplineInfo = {
   color: string; // HSL color string for the tag
 };
 
+export type ChecklistItemStatus = 'pending' | 'checked' | 'unchecked' | 'not_applicable';
+
 export type ChecklistItem = {
   id: string;
   text: string;
-  checked: boolean;
+  status: ChecklistItemStatus;
 };
 
 export type Checklist = {
