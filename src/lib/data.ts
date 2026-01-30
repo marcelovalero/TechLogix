@@ -545,5 +545,55 @@ export const checklists: Checklist[] = [
       { id: 'EST-06', text: 'Considerar passagem livre de 2.30m (acabado) sob vigas e blocos de transição.', checked: false },
       { id: 'EST-07', text: 'Considerar passagem livre de 2,50m mínimo (acabado) nas rampas de acesso de veículos (verificar portão).', checked: false },
     ]
-  }
+  },
+  {
+    id: 'CHK-ELE',
+    disciplineId: 'ELE',
+    name: 'Checklist de Elétrica',
+    items: [
+      { id: 'ELE-01', text: 'Os quadros elétricos foram representados na planta de arquitetura conforme projeto de elétrica?', checked: false },
+      { id: 'ELE-02', text: 'As paredes dos quadro elétricos possuem espessura mínima de 9cm, caso forem embutidos?', checked: false },
+      { id: 'ELE-03', text: 'Os shafts de elétrica da área comum e das unidades estão de acordo com o dimensionamento do Projetista e estão indicados os usos na Arquitetura?', checked: false },
+      { id: 'ELE-04', text: 'Checar se os quadros elétricos não estão locados sob região de viga.', checked: false },
+    ],
+  },
+  {
+    id: 'CHK-HID',
+    disciplineId: 'HID',
+    name: 'Checklist de Hidráulica',
+    items: [
+      { id: 'HID-01', text: 'Foram representados e cotados os enchimentos para instalações?', checked: false },
+      { id: 'HID-02', text: 'Os sanitários dos aptos PNE atendem as dimensões e características previstas na NBR 9050?', checked: false },
+      { id: 'HID-03', text: 'Todos os eixos dos pontos de hidráulica foram cotados?', checked: false },
+      { id: 'HID-04', text: 'Para empreendimentos com cuba dupla, a locação dos pontos de esgoto das cubas das cozinhas foi confirmada em relação ao modelo especificado devido a possibilidade do eixo da válvula ser deslocado em relação ao eixo da cuba? Foram projetados pontos de esgoto independentes para caso de cuba dupla ?', checked: false },
+      { id: 'HID-05', text: 'Foram representados os aquecedores de passagem e o duto da chaminé (espaçamentos das saídas na fachada conforme NBR)?', checked: false },
+      { id: 'HID-06', text: 'Verificar se as prumadas de gás são grauteadas e com ventilação conforme HID.', checked: false },
+      { id: 'HID-07', text: 'Os shafts de hidráulica da área comum e das unidades estão de acordo com o dimensionamento do Projetista de Hidráulica e estão indicados os usos na Arquitetura?', checked: false },
+      { id: 'HID-08', text: 'Verificar se as dimensões e localização dos reservatórios de consumo, de retardo e reuso estão de acordo com consulta e premissas de hidráulica.', checked: false },
+      { id: 'HID-09', text: 'Considerar passagem livre de 2.30m (acabado) sob tubulações nas vagas e circulações de veículos.', checked: false },
+      { id: 'HID-10', text: 'Dimensionar a mureta de contenção dos barriletes de forma que possa conter um possível vazamento dos reservatórios em fibra.', checked: false },
+    ],
+  },
+  {
+    id: 'CHK-VED',
+    disciplineId: 'VED',
+    name: 'Checklist de Vedações',
+    items: [
+      { id: 'VED-01', text: 'Para projetos com vedações internas em drywall: verificar se as paredes projetadas são de alvenaria na divisão entre unidades e entre as circulações sociais e as unidades.', checked: false },
+      { id: 'VED-02', text: 'As paredes internas em drywall estão revestindo as vigas e pilares ?', checked: false },
+      { id: 'VED-03', text: 'As paredes em drywall com tratamento acústico estão identificadas (paredes que garantem o isolamento dos dormitórios dos aptos) ?', checked: false },
+      { id: 'VED-04', text: 'As paredes em drywall estão representadas em projeto?', checked: false },
+      { id: 'VED-05', text: 'As muretas das cozinhas possuem altura máxima de 1,03m? ( h=1,10m osso).', checked: false },
+    ],
+  },
+  {
+    id: 'CHK-EXA',
+    disciplineId: 'EXA',
+    name: 'Checklist de Exaustão',
+    items: [
+      { id: 'EXA-01', text: 'As áreas a serem climatizadas estão de acordo com o briefing?', checked: false },
+      { id: 'EXA-02', text: 'Evitar locar evaporadora em paredes externas, sobre portas e em região de vigas. Priorizar locação em paredes que dividem com banheiros (saída do dreno).', checked: false },
+      { id: 'EXA-03', text: 'O duto da exaustão em prumada está com as dimensões minimas necessárias conforme projeto específico? O duto está representado até a saída na fachada? A saída do duto PVC deve ser concretdo na forma.', checked: false },
+    ],
+  },
 ];
