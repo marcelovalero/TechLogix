@@ -409,10 +409,8 @@ export const disciplines: DisciplineInfo[] = [
   { id: 'ELE', name: 'Elétrica', color: 'hsl(90 50% 70%)' },
   { id: 'SIST', name: 'Sistema', color: 'hsl(100 40% 70%)' },
   { id: 'FUND', name: 'Fundação', color: 'hsl(30 90% 55%)' },
-  { id: 'PRES', name: 'Pressurização', color: 'hsl(60 100% 70%)' },
-  { id: 'EXA', name: 'Exaustão', color: 'hsl(30 80% 80%)' },
+  { id: 'EXA', name: 'Exaustão, A.C. & Pressurização', color: 'hsl(30 80% 80%)' },
   { id: 'ELEV', name: 'Elevador', color: 'hsl(260 40% 70%)' },
-  { id: 'AC', name: 'Ar Condicionado', color: 'hsl(140 40% 40%)' },
   { id: 'VED', name: 'Vedação', color: 'hsl(200 70% 70%)' },
   { id: 'INC', name: 'Bombeiro', color: 'hsl(25 80% 80%)' },
   { id: 'PAIS', name: 'Paisagismo', color: 'hsl(330 40% 70%)' },
@@ -594,6 +592,21 @@ export const checklists: Checklist[] = [
       { id: 'EXA-01', text: 'As áreas a serem climatizadas estão de acordo com o briefing?', checked: false },
       { id: 'EXA-02', text: 'Evitar locar evaporadora em paredes externas, sobre portas e em região de vigas. Priorizar locação em paredes que dividem com banheiros (saída do dreno).', checked: false },
       { id: 'EXA-03', text: 'O duto da exaustão em prumada está com as dimensões minimas necessárias conforme projeto específico? O duto está representado até a saída na fachada? A saída do duto PVC deve ser concretdo na forma.', checked: false },
+      { id: 'EXA-04', text: 'Os caixilhos de ventilação da ante-câmara estão de acordo com as exigências do Corpo de Bombeiros NBR 9077? (para alvenarias estruturais).', checked: false },
+      { id: 'EXA-05', text: 'As escadas com duto de ventilação natural (entrada/saída) atendem à IT Bombeiros usual da região? (Exemplo: item 5.7.9.3 da IT.11 do Estado de São Paulo) (Na representação em projeto, atentar para esta grelha/caixilho não estar numerada para especificação, as mesmas deverão indicar: "ver detalhe no projeto específico")', checked: false },
+      { id: 'EXA-06', text: 'Para as escadas Pressurizadas, o duto de Pressurização está de acordo com o dimensionamento do Projetista e estão indicados os usos na Arquitetura (largura mínima 35cm)?', checked: false },
+      { id: 'EXA-07', text: 'Nas escadas pressurizadas, está representada a grelha de insuflamento e o damper de alívio, com a cota osso do vão (LxHxP) e indicando: "ver detalhe no projeto específico"?', checked: false },
+      { id: 'EXA-08', text: 'A espessura das paredes que compreendem a caixa de escada de emergência devem ter resistência ao fogo, verificar com IT local qual a espessura de acabamento nas paredes que configure essa resistência. (Exemplo IT Bombeiros  São Paulo, resistência de 120min configuradas por parede mínima de blocos14cm + revestimento de 1,5cm nas duas faces das paredes.', checked: false },
     ],
   },
+  {
+    id: 'CHK-ELEV',
+    disciplineId: 'ELEV',
+    name: 'Checklist de Elevadores',
+    items: [
+      { id: 'ELEV-01', text: 'A prumada do elevador está de acordo com o dimensionamento mais restritivo dos fornecedores (Atlas, Otis, Thyssenkrupp)?', checked: false },
+      { id: 'ELEV-02', text: 'A frente da prumada do elevador está livre de elementos estruturais para possibilitar instalação do equipamento?', checked: false },
+      { id: 'ELEV-03', text: 'Verificar VP na última parada dos elevadores.Considerar 02 VPs como boa prática de projeto.', checked: false },
+    ]
+  }
 ];
