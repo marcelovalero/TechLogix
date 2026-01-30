@@ -15,7 +15,7 @@ const AssigneeSchema = z.object({
   email: z.string().email(),
 });
 
-export const GenerateEmailInputSchema = z.object({
+const GenerateEmailInputSchema = z.object({
   title: z.string().describe('The title of the task.'),
   project: z.string().describe('The project the task belongs to.'),
   description: z.string().describe('A detailed description of the task.'),
@@ -25,7 +25,7 @@ export const GenerateEmailInputSchema = z.object({
 });
 export type GenerateEmailInput = z.infer<typeof GenerateEmailInputSchema>;
 
-export const GenerateEmailOutputSchema = z.object({
+const GenerateEmailOutputSchema = z.object({
   to: z.string().describe('A comma-separated list of recipient email addresses.'),
   subject: z.string().describe('A concise and informative subject line for the email.'),
   body: z.string().describe('The full body of the email, written in a professional and clear tone.'),

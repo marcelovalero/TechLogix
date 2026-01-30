@@ -10,7 +10,7 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
-export const GenerateProposalEmailInputSchema = z.object({
+const GenerateProposalEmailInputSchema = z.object({
   projectName: z.string().describe('The name of the project.'),
   clientName: z.string().describe('The name of the client receiving the proposal.'),
   clientEmail: z.string().email().describe('The email of the client.'),
@@ -20,7 +20,7 @@ export const GenerateProposalEmailInputSchema = z.object({
 });
 export type GenerateProposalEmailInput = z.infer<typeof GenerateProposalEmailInputSchema>;
 
-export const GenerateProposalEmailOutputSchema = z.object({
+const GenerateProposalEmailOutputSchema = z.object({
   to: z.string().describe('The recipient email address.'),
   subject: z.string().describe('A concise and informative subject line for the email.'),
   body: z.string().describe('The full body of the email, written in a professional and clear tone.'),

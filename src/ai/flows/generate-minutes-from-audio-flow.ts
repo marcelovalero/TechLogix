@@ -13,7 +13,7 @@ import { z } from 'genkit';
 import { v4 as uuidv4 } from 'uuid';
 import { format } from 'date-fns';
 
-export const GenerateMinutesInputSchema = z.object({
+const GenerateMinutesInputSchema = z.object({
   audioDataUri: z
     .string()
     .describe(
@@ -25,7 +25,7 @@ export const GenerateMinutesInputSchema = z.object({
 });
 export type GenerateMinutesInput = z.infer<typeof GenerateMinutesInputSchema>;
 
-export const GenerateMinutesOutputSchema = z.object({
+const GenerateMinutesOutputSchema = z.object({
   id: z.string(),
   date: z.string(),
   discipline: z.string(),
