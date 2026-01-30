@@ -90,15 +90,19 @@ export function ChecklistView({ initialChecklists, disciplines }: ChecklistViewP
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <Accordion type="single" collapsible className="w-full" defaultValue={checklists[0]?.id}>
+        <Accordion type="single" collapsible className="w-full space-y-2" defaultValue={checklists[0]?.id}>
           {checklists.map(checklist => {
             const discipline = disciplines.find(d => d.id === checklist.disciplineId);
             const progress = calculateProgress(checklist.items);
+            const bgColor = discipline?.color ? discipline.color.replace('hsl(', 'hsla(').replace(')', ', 0.15)') : undefined;
 
             return (
-              <AccordionItem value={checklist.id} key={checklist.id}>
-                <AccordionTrigger className="hover:no-underline py-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between w-full sm:pr-4">
+              <AccordionItem value={checklist.id} key={checklist.id} className="border-b-0 border border-border/50 rounded-lg overflow-hidden">
+                <AccordionTrigger 
+                  className="hover:no-underline p-4"
+                  style={{ backgroundColor: bgColor }}
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between w-full">
                     <div className="text-left flex items-center gap-3">
                       {discipline && (
                         <span
@@ -106,7 +110,7 @@ export function ChecklistView({ initialChecklists, disciplines }: ChecklistViewP
                           style={{ backgroundColor: discipline.color }}
                         />
                       )}
-                      <h3 className="font-bold text-lg text-foreground/90">{discipline?.name || checklist.name}</h3>
+                      <h3 className="font-bold text-lg text-foreground/90">{(discipline?.name || checklist.name).toUpperCase()}</h3>
                     </div>
                     <div className="flex items-center gap-4 mt-2 sm:mt-0 w-full sm:w-64">
                       <Progress value={progress} className="h-2 w-full" />
@@ -114,12 +118,12 @@ export function ChecklistView({ initialChecklists, disciplines }: ChecklistViewP
                     </div>
                   </div>
                 </AccordionTrigger>
-                <AccordionContent className="p-4 pt-2">
-                  <div className="space-y-4 rounded-md border border-border/50 p-4">
+                <AccordionContent className="p-4 bg-card">
+                  <div className="space-y-4">
                     <TooltipProvider>
                       {checklist.items.map(item => (
                         <div key={item.id} className="flex items-start space-x-4">
-                           <div className="flex gap-1.5 pt-1">
+                          <div className="flex gap-1.5 pt-1">
                             <Tooltip>
                               <TooltipTrigger asChild>
                                 <Label
