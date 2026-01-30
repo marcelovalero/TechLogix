@@ -49,14 +49,14 @@
     --neon-schedule: 195, 100%, 60%; /* Light Blue */
     --neon-team: 300, 100%, 65%;   /* Magenta */
     --neon-minutes: 190, 100%, 50%;/* Cyan */
-    --neon-obra: 45, 100%, 55%;    /* Yellow */
-    --neon-quality: 45, 100%, 55%;    /* Yellow */
+    --neon-obra: 0, 80%, 60%;    /* Red */
+    --neon-quality: 90, 100%, 50%;    /* Lime */
     --neon-history: 260, 100%, 70%;  /* Purple */
     --neon-client: 170, 100%, 50%; /* Teal */
-    --neon-email: 270, 100%, 70%; /* Purple */
+    --neon-email: 330, 100%, 70%; /* Pink */
     --neon-financial: 120, 100%, 60%; /* Green */
     --neon-proposals: 280, 100%, 70%; /* Violet */
-    --neon-ai-management: 260, 100%, 70%; /* Purple */
+    --neon-ai-management: 240, 100%, 70%; /* Indigo */
   }
 
   .dark {
@@ -106,111 +106,141 @@
 
 @layer components {
   .nav-link {
-    @apply text-muted-foreground transition-colors duration-300;
+    @apply text-muted-foreground transition-colors duration-300 border border-transparent;
   }
 
   .nav-link[data-nav-id="dashboard"]:hover,
   .nav-link[data-nav-id="dashboard"].active {
     color: hsl(var(--neon-dashboard));
-    text-shadow: 0 0 4px hsl(var(--neon-dashboard), 0.5);
-    background-color: hsl(var(--neon-dashboard), 0.1);
+    background-color: hsl(var(--neon-dashboard) / 0.1);
+    border-color: hsl(var(--neon-dashboard) / 0.3);
+    box-shadow: 0 0 8px hsl(var(--neon-dashboard) / 0.4);
+    text-shadow: 0 0 5px hsl(var(--neon-dashboard) / 0.7);
   }
 
   .nav-link[data-nav-id="logbook"]:hover,
   .nav-link[data-nav-id="logbook"].active {
     color: hsl(var(--neon-logbook));
-    text-shadow: 0 0 4px hsl(var(--neon-logbook), 0.5);
-    background-color: hsl(var(--neon-logbook), 0.1);
+    background-color: hsl(var(--neon-logbook) / 0.1);
+    border-color: hsl(var(--neon-logbook) / 0.3);
+    box-shadow: 0 0 8px hsl(var(--neon-logbook) / 0.4);
+    text-shadow: 0 0 5px hsl(var(--neon-logbook) / 0.7);
   }
 
   .nav-link[data-nav-id="tasks"]:hover,
   .nav-link[data-nav-id="tasks"].active {
     color: hsl(var(--neon-tasks));
-    text-shadow: 0 0 4px hsl(var(--neon-tasks), 0.5);
-    background-color: hsl(var(--neon-tasks), 0.1);
+    background-color: hsl(var(--neon-tasks) / 0.1);
+    border-color: hsl(var(--neon-tasks) / 0.3);
+    box-shadow: 0 0 8px hsl(var(--neon-tasks) / 0.4);
+    text-shadow: 0 0 5px hsl(var(--neon-tasks) / 0.7);
   }
 
   .nav-link[data-nav-id="checklists"]:hover,
   .nav-link[data-nav-id="checklists"].active {
     color: hsl(var(--neon-checklists));
-    text-shadow: 0 0 4px hsl(var(--neon-checklists), 0.5);
-    background-color: hsl(var(--neon-checklists), 0.1);
+    background-color: hsl(var(--neon-checklists) / 0.1);
+    border-color: hsl(var(--neon-checklists) / 0.3);
+    box-shadow: 0 0 8px hsl(var(--neon-checklists) / 0.4);
+    text-shadow: 0 0 5px hsl(var(--neon-checklists) / 0.7);
   }
 
   .nav-link[data-nav-id="schedule"]:hover,
   .nav-link[data-nav-id="schedule"].active {
     color: hsl(var(--neon-schedule));
-    text-shadow: 0 0 4px hsl(var(--neon-schedule), 0.5);
-    background-color: hsl(var(--neon-schedule), 0.1);
+    background-color: hsl(var(--neon-schedule) / 0.1);
+    border-color: hsl(var(--neon-schedule) / 0.3);
+    box-shadow: 0 0 8px hsl(var(--neon-schedule) / 0.4);
+    text-shadow: 0 0 5px hsl(var(--neon-schedule) / 0.7);
   }
   
   .nav-link[data-nav-id="obra"]:hover,
   .nav-link[data-nav-id="obra"].active {
     color: hsl(var(--neon-obra));
-    text-shadow: 0 0 4px hsl(var(--neon-obra), 0.5);
-    background-color: hsl(var(--neon-obra), 0.1);
+    background-color: hsl(var(--neon-obra) / 0.1);
+    border-color: hsl(var(--neon-obra) / 0.3);
+    box-shadow: 0 0 8px hsl(var(--neon-obra) / 0.4);
+    text-shadow: 0 0 5px hsl(var(--neon-obra) / 0.7);
   }
 
   .nav-link[data-nav-id="team"]:hover,
   .nav-link[data-nav-id="team"].active {
     color: hsl(var(--neon-team));
-    text-shadow: 0 0 4px hsl(var(--neon-team), 0.5);
-    background-color: hsl(var(--neon-team), 0.1);
+    background-color: hsl(var(--neon-team) / 0.1);
+    border-color: hsl(var(--neon-team) / 0.3);
+    box-shadow: 0 0 8px hsl(var(--neon-team) / 0.4);
+    text-shadow: 0 0 5px hsl(var(--neon-team) / 0.7);
   }
 
   .nav-link[data-nav-id="minutes"]:hover,
   .nav-link[data-nav-id="minutes"].active {
     color: hsl(var(--neon-minutes));
-    text-shadow: 0 0 4px hsl(var(--neon-minutes), 0.5);
-    background-color: hsl(var(--neon-minutes), 0.1);
+    background-color: hsl(var(--neon-minutes) / 0.1);
+    border-color: hsl(var(--neon-minutes) / 0.3);
+    box-shadow: 0 0 8px hsl(var(--neon-minutes) / 0.4);
+    text-shadow: 0 0 5px hsl(var(--neon-minutes) / 0.7);
   }
   
   .nav-link[data-nav-id="quality"]:hover,
   .nav-link[data-nav-id="quality"].active {
     color: hsl(var(--neon-quality));
-    text-shadow: 0 0 4px hsl(var(--neon-quality), 0.5);
-    background-color: hsl(var(--neon-quality), 0.1);
+    background-color: hsl(var(--neon-quality) / 0.1);
+    border-color: hsl(var(--neon-quality) / 0.3);
+    box-shadow: 0 0 8px hsl(var(--neon-quality) / 0.4);
+    text-shadow: 0 0 5px hsl(var(--neon-quality) / 0.7);
   }
 
   .nav-link[data-nav-id="history"]:hover,
   .nav-link[data-nav-id="history"].active {
     color: hsl(var(--neon-history));
-    text-shadow: 0 0 4px hsl(var(--neon-history), 0.5);
-    background-color: hsl(var(--neon-history), 0.1);
+    background-color: hsl(var(--neon-history) / 0.1);
+    border-color: hsl(var(--neon-history) / 0.3);
+    box-shadow: 0 0 8px hsl(var(--neon-history) / 0.4);
+    text-shadow: 0 0 5px hsl(var(--neon-history) / 0.7);
   }
 
   .nav-link[data-nav-id="client"]:hover,
   .nav-link[data-nav-id="client"].active {
     color: hsl(var(--neon-client));
-    text-shadow: 0 0 4px hsl(var(--neon-client), 0.5);
-    background-color: hsl(var(--neon-client), 0.1);
+    background-color: hsl(var(--neon-client) / 0.1);
+    border-color: hsl(var(--neon-client) / 0.3);
+    box-shadow: 0 0 8px hsl(var(--neon-client) / 0.4);
+    text-shadow: 0 0 5px hsl(var(--neon-client) / 0.7);
   }
 
   .nav-link[data-nav-id="email"]:hover,
   .nav-link[data-nav-id="email"].active {
     color: hsl(var(--neon-email));
-    text-shadow: 0 0 4px hsl(var(--neon-email), 0.5);
-    background-color: hsl(var(--neon-email), 0.1);
+    background-color: hsl(var(--neon-email) / 0.1);
+    border-color: hsl(var(--neon-email) / 0.3);
+    box-shadow: 0 0 8px hsl(var(--neon-email) / 0.4);
+    text-shadow: 0 0 5px hsl(var(--neon-email) / 0.7);
   }
 
   .nav-link[data-nav-id="financial"]:hover,
   .nav-link[data-nav-id="financial"].active {
     color: hsl(var(--neon-financial));
-    text-shadow: 0 0 4px hsl(var(--neon-financial), 0.5);
-    background-color: hsl(var(--neon-financial), 0.1);
+    background-color: hsl(var(--neon-financial) / 0.1);
+    border-color: hsl(var(--neon-financial) / 0.3);
+    box-shadow: 0 0 8px hsl(var(--neon-financial) / 0.4);
+    text-shadow: 0 0 5px hsl(var(--neon-financial) / 0.7);
   }
 
   .nav-link[data-nav-id="proposals"]:hover,
   .nav-link[data-nav-id="proposals"].active {
     color: hsl(var(--neon-proposals));
-    text-shadow: 0 0 4px hsl(var(--neon-proposals), 0.5);
-    background-color: hsl(var(--neon-proposals), 0.1);
+    background-color: hsl(var(--neon-proposals) / 0.1);
+    border-color: hsl(var(--neon-proposals) / 0.3);
+    box-shadow: 0 0 8px hsl(var(--neon-proposals) / 0.4);
+    text-shadow: 0 0 5px hsl(var(--neon-proposals) / 0.7);
   }
 
   .nav-link[data-nav-id="ai-management"]:hover,
   .nav-link[data-nav-id="ai-management"].active {
     color: hsl(var(--neon-ai-management));
-    text-shadow: 0 0 4px hsl(var(--neon-ai-management), 0.5);
-    background-color: hsl(var(--neon-ai-management), 0.1);
+    background-color: hsl(var(--neon-ai-management) / 0.1);
+    border-color: hsl(var(--neon-ai-management) / 0.3);
+    box-shadow: 0 0 8px hsl(var(--neon-ai-management) / 0.4);
+    text-shadow: 0 0 5px hsl(var(--neon-ai-management) / 0.7);
   }
 }
