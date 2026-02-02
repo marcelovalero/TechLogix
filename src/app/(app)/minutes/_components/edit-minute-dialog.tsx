@@ -23,24 +23,27 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import type { Ata, AtaStatus, AtaType } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
-import { BookCopy } from 'lucide-react';
-
-interface EditMinuteDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  minute: Partial<Ata> | null;
-  onSave: (minute: Ata) => void;
-}
+import { BookCopy, ChevronDown } from 'lucide-react';
+import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Checkbox } from '@/components/ui/checkbox';
 
 const defaultMinute: Omit<Ata, 'id'> = {
   date: new Date().toISOString().split('T')[0],
   project: '',
-  discipline: 'Engenharia',
+  discipline: [],
   responsibles: [],
   type: 'Ação',
   status: 'Aberto',
   subject: '',
 };
+
+const disciplineOptions = [
+  "Hidráulica", "Elétrica", "Exaustão", "Impermeabilização", "Fundação", 
+  "Aquecimento Solar", "Segurança", "Arquitetura", "Estrutura", "Paisagismo", 
+  "Terraplenagem", "Piscinas", "Bombeiros", "Ancoragem", "Aspiração Central", 
+  "Automação", "Decoração", "Vedações"
+];
 
 export function EditMinuteDialog({ open, onOpenChange, minute, onSave }: EditMinuteDialogProps) {
   const { toast } = useToast();
@@ -49,7 +52,12 @@ export function EditMinuteDialog({ open, onOpenChange, minute, onSave }: EditMin
   React.useEffect(() => {
     if (open) {
       if (minute) {
-        setFormData(minute);
+        // Ensure discipline is an array
+        const minuteData = {
+          ...minute,
+          discipline: Array.isArray(minute.discipline) ? minute.discipline : (minute.discipline ? [minute.discipline] : []),
+        };
+        setFormData(minuteData);
       } else {
         setFormData(defaultMinute);
       }
@@ -58,6 +66,14 @@ export function EditMinuteDialog({ open, onOpenChange, minute, onSave }: EditMin
 
   const handleChange = (field: keyof Omit<Ata, 'id'>, value: any) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
+  };
+  
+  const handleDisciplineChange = (discipline: string, checked: boolean) => {
+    const currentDisciplines = formData.discipline || [];
+    const newDisciplines = checked
+      ? [...currentDisciplines, discipline]
+      : currentDisciplines.filter((d) => d !== discipline);
+    handleChange('discipline', newDisciplines);
   };
 
   const handleResponsiblesChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -79,7 +95,7 @@ export function EditMinuteDialog({ open, onOpenChange, minute, onSave }: EditMin
       ...defaultMinute,
       ...formData,
       id: formData.id || `ATA-AI-${Date.now().toString().slice(-4)}`,
-    };
+    } as Ata;
     onSave(newMinute);
     toast({
       title: formData.id ? 'Ata Atualizada' : 'Ata Adicionada',
@@ -135,22 +151,40 @@ export function EditMinuteDialog({ open, onOpenChange, minute, onSave }: EditMin
               placeholder="Nomes, separados por vírgula"
             />
           </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label className="text-right">Disciplina</Label>
-            <Select value={formData.discipline} onValueChange={(value) => handleChange('discipline', value)}>
-              <SelectTrigger className="col-span-3">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="Engenharia">Engenharia</SelectItem>
-                <SelectItem value="Arquitetura">Arquitetura</SelectItem>
-                <SelectItem value="Design">Design</SelectItem>
-                <SelectItem value="Gestão">Gestão</SelectItem>
-                <SelectItem value="Qualidade">Qualidade</SelectItem>
-                <SelectItem value="Coordenação">Coordenação</SelectItem>
-                <SelectItem value="Cliente">Cliente</SelectItem>
-              </SelectContent>
-            </Select>
+          <div className="grid grid-cols-4 items-start gap-4">
+            <Label className="text-right pt-2">Disciplinas</Label>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button variant="outline" className="col-span-3 justify-between font-normal">
+                  <span className='truncate pr-2'>
+                    {formData.discipline && formData.discipline.length > 0
+                      ? formData.discipline.join(', ')
+                      : 'Selecionar disciplinas...'}
+                  </span>
+                  <ChevronDown className="h-4 w-4 opacity-50 flex-shrink-0" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" align="start">
+                <ScrollArea className="h-72">
+                  <div className="p-4 space-y-2">
+                    {disciplineOptions.map((option) => (
+                      <div key={option} className="flex items-center space-x-2">
+                        <Checkbox
+                          id={`discipline-${option}`}
+                          checked={formData.discipline?.includes(option)}
+                          onCheckedChange={(checked) => {
+                            handleDisciplineChange(option, !!checked)
+                          }}
+                        />
+                        <Label htmlFor={`discipline-${option}`} className="font-normal cursor-pointer w-full">
+                          {option}
+                        </Label>
+                      </div>
+                    ))}
+                  </div>
+                </ScrollArea>
+              </PopoverContent>
+            </Popover>
           </div>
           <div className="grid grid-cols-4 items-center gap-4">
             <Label className="text-right">Tipo</Label>

@@ -53,6 +53,7 @@ export function MinutesTable({ data, onView, onEdit, onDelete }: MinutesTablePro
             <TableHead>Data</TableHead>
             <TableHead>Projeto</TableHead>
             <TableHead>Assunto</TableHead>
+            <TableHead>Disciplinas</TableHead>
             <TableHead>Tipo</TableHead>
             <TableHead>Status</TableHead>
             <TableHead className="text-right">Ações</TableHead>
@@ -72,6 +73,9 @@ export function MinutesTable({ data, onView, onEdit, onDelete }: MinutesTablePro
                     {item.isGenerated && <BotIcon className="w-4 h-4 text-primary" />}
                     {item.subject}
                 </div>
+              </TableCell>
+              <TableCell className="text-muted-foreground max-w-[200px] truncate">
+                {item.discipline.join(', ')}
               </TableCell>
               <TableCell className="text-muted-foreground">{item.type}</TableCell>
               <TableCell>

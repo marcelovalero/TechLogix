@@ -34,7 +34,7 @@ Ata de Reunião
 ---------------------------------
 Assunto: ${minute.subject}
 Data: ${minute.date}
-Disciplina: ${minute.discipline}
+Disciplinas: ${minute.discipline.join(', ')}
 Responsáveis: ${minute.responsibles.join(', ')}
 Status: ${minute.status}
 ---------------------------------

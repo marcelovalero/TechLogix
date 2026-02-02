@@ -45,7 +45,7 @@ export type Ata = {
   id: string;
   date: string;
   project: string;
-  discipline: string;
+  discipline: string[];
   subject: string;
   responsibles: string[];
   type: AtaType;
