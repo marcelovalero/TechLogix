@@ -27,13 +27,12 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { Button, buttonVariants } from '@/components/ui/button';
-import { MoreHorizontal, Mail } from 'lucide-react';
+import { MoreHorizontal } from 'lucide-react';
 import type { Task, TaskStatus } from '@/lib/types';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { GenerateEmailDialog } from './generate-email-dialog';
 
 interface TasksTableProps {
   data: Task[];
@@ -43,7 +42,6 @@ interface TasksTableProps {
 
 export function TasksTable({ data, onUpdateTaskStatus, onDeleteTask }: TasksTableProps) {
   const [taskToDelete, setTaskToDelete] = React.useState<Task | null>(null);
-  const [emailTask, setEmailTask] = React.useState<Task | null>(null);
 
   const getStatusVariant = (status: Task['status']) => {
     switch (status) {
@@ -125,10 +123,6 @@ export function TasksTable({ data, onUpdateTaskStatus, onDeleteTask }: TasksTabl
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      <DropdownMenuItem onClick={() => setEmailTask(task)}>
-                        <Mail className="mr-2 h-4 w-4" />
-                        Gerar E-mail
-                      </DropdownMenuItem>
                       <DropdownMenuItem onClick={() => onUpdateTaskStatus(task.id, 'Done')} disabled={task.status === 'Done'}>
                         Marcar como Feito
                       </DropdownMenuItem>
@@ -168,12 +162,6 @@ export function TasksTable({ data, onUpdateTaskStatus, onDeleteTask }: TasksTabl
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-
-      <GenerateEmailDialog 
-        open={!!emailTask} 
-        onOpenChange={(open) => {if(!open) setEmailTask(null)}} 
-        task={emailTask} 
-      />
     </>
   );
 }
