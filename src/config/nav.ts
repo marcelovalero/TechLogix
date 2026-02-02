@@ -11,6 +11,8 @@ import {
   Calculator,
   BrainCircuit,
   ListChecks,
+  Plug,
+  Terminal,
 } from 'lucide-react';
 import type { UserRole } from '@/lib/types';
 
@@ -40,13 +42,22 @@ export const navItems: NavItem[] = [
   { id: 'schedule', href: '/schedule', icon: GanttChartSquare, label: 'Cronograma', color: '10 80% 55%' },
   { id: 'team', href: '/team', icon: Users, label: 'Equipe', color: '320 80% 60%' },
   { id: 'minutes', href: '/minutes', icon: FileText, label: 'Atas', color: '210 80% 60%' },
-  { id: 'ai-management', href: '/ai-management', icon: BrainCircuit, label: 'Gestão de IAs', color: '0 80% 60%' },
+  {
+    id: 'ai-management',
+    icon: BrainCircuit,
+    label: 'Gestão de IAs e Prompts',
+    color: '0 80% 60%',
+    subItems: [
+        { id: 'ai-connectors', href: '/ai-management', icon: Plug, label: 'Conectores' },
+        { id: 'ai-prompts', href: '/ai-management/prompts', icon: Terminal, label: 'Prompts' },
+    ]
+  },
 ];
 
 export const permissions: Record<UserRole, string[]> = {
-    'Admin': ['dashboard', 'proposals', 'obra', 'logbook', 'tasks', 'checklists', 'schedule', 'team', 'minutes', 'ai-management'],
-    'Gestor de Obra': ['dashboard', 'proposals', 'obra', 'logbook', 'tasks', 'checklists', 'schedule', 'minutes'],
-    'Gestor de Projetos': ['dashboard', 'logbook', 'tasks', 'checklists', 'schedule', 'minutes'],
-    'Obra': ['proposals', 'logbook', 'tasks', 'checklists', 'schedule', 'minutes'],
-    'Projetos': ['logbook', 'tasks', 'checklists', 'schedule', 'minutes'],
+    'Admin': ['dashboard', 'proposals', 'obra', 'logbook', 'tasks', 'checklists', 'schedule', 'team', 'minutes', 'ai-management', 'ai-connectors', 'ai-prompts'],
+    'Gestor de Obra': ['dashboard', 'proposals', 'obra', 'logbook', 'tasks', 'checklists', 'schedule', 'minutes', 'ai-management', 'ai-connectors', 'ai-prompts'],
+    'Gestor de Projetos': ['dashboard', 'logbook', 'tasks', 'checklists', 'schedule', 'minutes', 'ai-management', 'ai-connectors', 'ai-prompts'],
+    'Obra': ['proposals', 'logbook', 'tasks', 'checklists', 'schedule', 'minutes', 'ai-management', 'ai-connectors', 'ai-prompts'],
+    'Projetos': ['logbook', 'tasks', 'checklists', 'schedule', 'minutes', 'ai-management', 'ai-connectors', 'ai-prompts'],
 };

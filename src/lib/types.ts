@@ -232,3 +232,12 @@ export type Checklist = {
   name: string;
   items: ChecklistItem[];
 };
+
+export type Prompt = {
+  id: string;
+  title: string;
+  description: string;
+  prompt: string;
+  author: string;
+  tags: string[];
+};

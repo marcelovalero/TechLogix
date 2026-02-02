@@ -38,10 +38,10 @@ export default function AImanagementPage() {
 
   return (
     <>
-      <PageHeader title="Gestão de IAs" navId="ai-management">
+      <PageHeader title="Conectores de IA" navId="ai-management">
         <Button onClick={() => handleOpenDialog()}>
           <PlusCircle className="mr-2" />
-          Adicionar nova IA
+          Adicionar novo Conector
         </Button>
       </PageHeader>
       
