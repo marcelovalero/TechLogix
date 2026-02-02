@@ -91,7 +91,7 @@
 
 @layer components {
   .nav-link {
-    @apply text-muted-foreground transition-colors duration-200;
+    @apply inline-flex items-center text-muted-foreground transition-colors duration-200;
     --nav-color-hsl: 215 16% 55%;
     border: 1px solid transparent;
     position: relative;
@@ -101,15 +101,11 @@
   /* Style for when hovering over a link */
   .nav-link:hover {
     color: hsl(var(--nav-color-hsl));
-    background-color: hsla(var(--nav-color-hsl), 0.1);
-    border-radius: 9999px;
   }
 
   /* Style for when a link is ACTIVE */
   .nav-link.active {
-    color: hsl(var(--nav-color-hsl)); /* Change text color for the active link */
-    background-color: hsla(var(--nav-color-hsl), 0.1);
-    border-radius: 9999px;
+    color: hsl(var(--nav-color-hsl));
   }
 
   /* The oval "stain" pseudo-element for BOTH hover and active states */
