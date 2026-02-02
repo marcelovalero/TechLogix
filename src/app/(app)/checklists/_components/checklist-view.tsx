@@ -1,7 +1,6 @@
 'use client';
 
 import * as React from 'react';
-import Image from 'next/image';
 import {
   Accordion,
   AccordionContent,
@@ -12,7 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import type { Checklist, ChecklistItemStatus, DisciplineInfo } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import { Check, X, Minus, Image as ImageIcon, FileText } from 'lucide-react';
+import { Check, X, Minus } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface ChecklistViewProps {
@@ -98,65 +97,57 @@ export function ChecklistView({ checklists, disciplines, onStatusChange }: Check
                     </span>
                   </div>
                 </AccordionTrigger>
-                <AccordionContent className="p-4 bg-card">
-                  <div className="space-y-4">
+                <AccordionContent className="p-0 bg-card">
+                  <div className="divide-y divide-border/30">
                     <TooltipProvider>
                       {items.map(item => (
-                        <Card key={item.id} className="p-4 bg-background/50">
-                          <div className="flex items-start space-x-4">
-                            <div className="flex gap-1.5 pt-1">
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <Label
-                                    onClick={() => handleToggleStatus(item.id, item.status, 'checked')}
-                                    className={cn("flex h-6 w-6 cursor-pointer items-center justify-center rounded-sm border text-muted-foreground ring-offset-background transition-colors", item.status === 'checked' && 'bg-green-500/20 border-green-500 text-green-500')}
-                                  >
-                                    <Check className="h-4 w-4" />
-                                  </Label>
-                                </TooltipTrigger>
-                                <TooltipContent><p>Atendido</p></TooltipContent>
-                              </Tooltip>
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <Label
-                                    onClick={() => handleToggleStatus(item.id, item.status, 'unchecked')}
-                                    className={cn("flex h-6 w-6 cursor-pointer items-center justify-center rounded-sm border text-muted-foreground ring-offset-background transition-colors", item.status === 'unchecked' && 'bg-red-500/20 border-red-500 text-red-500')}
-                                  >
-                                    <X className="h-4 w-4" />
-                                  </Label>
-                                </TooltipTrigger>
-                                <TooltipContent><p>Não Atendido</p></TooltipContent>
-                              </Tooltip>
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <Label
-                                    onClick={() => handleToggleStatus(item.id, item.status, 'not_applicable')}
-                                    className={cn("flex h-6 w-6 cursor-pointer items-center justify-center rounded-sm border text-muted-foreground ring-offset-background transition-colors", item.status === 'not_applicable' && 'bg-slate-500/20 border-slate-500 text-slate-400')}
-                                  >
-                                    <Minus className="h-4 w-4" />
-                                  </Label>
-                                </TooltipTrigger>
-                                <TooltipContent><p>Não se Aplica</p></TooltipContent>
-                              </Tooltip>
-                            </div>
-                            <div className="flex-1 space-y-2">
-                                <p className={cn("text-sm font-medium leading-relaxed", getStatusClass(item.status))}>
-                                {item.name}
-                                </p>
-                                {item.description && (
-                                <p className="text-xs text-muted-foreground flex items-start gap-2">
-                                    <FileText className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" />
-                                    {item.description}
-                                </p>
-                                )}
-                            </div>
-                            {item.imageUrl && (
-                                <div className="w-32 h-24 relative rounded-md overflow-hidden border border-border/50">
-                                    <Image src={item.imageUrl} alt={item.name} layout="fill" objectFit="cover" />
-                                </div>
+                        <div key={item.id} className="flex items-start space-x-4 p-4">
+                          <div className="flex gap-1.5 pt-1">
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Label
+                                  onClick={() => handleToggleStatus(item.id, item.status, 'checked')}
+                                  className={cn("flex h-6 w-6 cursor-pointer items-center justify-center rounded-sm border text-muted-foreground ring-offset-background transition-colors", item.status === 'checked' && 'bg-green-500/20 border-green-500 text-green-500')}
+                                >
+                                  <Check className="h-4 w-4" />
+                                </Label>
+                              </TooltipTrigger>
+                              <TooltipContent><p>Atendido</p></TooltipContent>
+                            </Tooltip>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Label
+                                  onClick={() => handleToggleStatus(item.id, item.status, 'unchecked')}
+                                  className={cn("flex h-6 w-6 cursor-pointer items-center justify-center rounded-sm border text-muted-foreground ring-offset-background transition-colors", item.status === 'unchecked' && 'bg-red-500/20 border-red-500 text-red-500')}
+                                >
+                                  <X className="h-4 w-4" />
+                                </Label>
+                              </TooltipTrigger>
+                              <TooltipContent><p>Não Atendido</p></TooltipContent>
+                            </Tooltip>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Label
+                                  onClick={() => handleToggleStatus(item.id, item.status, 'not_applicable')}
+                                  className={cn("flex h-6 w-6 cursor-pointer items-center justify-center rounded-sm border text-muted-foreground ring-offset-background transition-colors", item.status === 'not_applicable' && 'bg-slate-500/20 border-slate-500 text-slate-400')}
+                                >
+                                  <Minus className="h-4 w-4" />
+                                </Label>
+                              </TooltipTrigger>
+                              <TooltipContent><p>Não se Aplica</p></TooltipContent>
+                            </Tooltip>
+                          </div>
+                          <div className="flex-1 space-y-1">
+                            <p className={cn("text-sm font-medium leading-none", getStatusClass(item.status))}>
+                              {item.name}
+                            </p>
+                            {item.description && (
+                              <p className="text-xs text-muted-foreground">
+                                {item.description}
+                              </p>
                             )}
                           </div>
-                        </Card>
+                        </div>
                       ))}
                     </TooltipProvider>
                   </div>

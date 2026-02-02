@@ -477,33 +477,24 @@ export const disciplines: DisciplineInfo[] = [
 ];
 
 export const checklists: Checklist[] = [
-    {
-      id: 'RGF-01',
-      disciplineId: 'RGF',
-      name: 'Verificar se a nomenclatura dos arquivos está de acordo com o padrão adotado no projeto.',
-      description: 'Garante a organização e fácil localização dos arquivos do projeto, seguindo a convenção de nomenclatura definida.',
-      status: 'pending' as ChecklistItemStatus,
-    },
-    {
-      id: 'RGF-02',
-      disciplineId: 'RGF',
-      name: 'Conferir se o PDF está completo com todas as informações.',
-      description: 'Verificar se todas as pranchas, detalhes, notas e legendas estão presentes no arquivo PDF final.',
-      status: 'checked' as ChecklistItemStatus,
-    },
-    {
-      id: 'ARQ-01',
-      disciplineId: 'ARQ',
-      name: 'Verificar caderno de diretrizes da Think cadastrado no gerenciador de arquivos.',
-      description: 'Assegurar que o documento com as diretrizes de projeto da construtora está disponível e acessível para toda a equipe.',
-      status: 'pending' as ChecklistItemStatus,
-    },
-    {
-      id: 'EST-01',
-      disciplineId: 'EST',
-      name: 'Verificar viga invertida nas rampas dos subsolos para garantir PD mínimo de 2,30m.',
-      description: 'Analisar o projeto estrutural para confirmar se a solução de viga invertida foi aplicada nas rampas da garagem para atender ao pé-direito mínimo exigido por norma.',
-      status: 'unchecked' as ChecklistItemStatus,
-    },
+  // RGF
+  { id: 'RGF-01', disciplineId: 'RGF', name: 'Verificar se a nomenclatura dos arquivos está de acordo com o padrão adotado no projeto.', description: 'Garante a organização e fácil localização dos arquivos do projeto, seguindo a convenção de nomenclatura definida.', status: 'pending' },
+  { id: 'RGF-02', disciplineId: 'RGF', name: 'Conferir se o PDF está completo com todas as informações.', description: 'Verificar se todas as pranchas, detalhes, notas e legendas estão presentes no arquivo PDF final.', status: 'checked' },
+  { id: 'RGF-03', disciplineId: 'RGF', name: 'Verificar se as pranchas estão na escala correta e com indicação clara.', description: 'Assegura que os desenhos possam ser lidos e interpretados corretamente em obra.', status: 'pending' },
+  // ARQ
+  { id: 'ARQ-01', disciplineId: 'ARQ', name: 'Verificar caderno de diretrizes da Think cadastrado no gerenciador de arquivos.', description: 'Assegurar que o documento com as diretrizes de projeto da construtora está disponível e acessível para toda a equipe.', status: 'pending' },
+  { id: 'ARQ-02', disciplineId: 'ARQ', name: 'Verificar cotas de nível dos ambientes e shafts.', description: 'Garantir que as cotas de piso acabado e pé-direito estejam corretas e compatíveis entre os ambientes.', status: 'checked' },
+  { id: 'ARQ-03', disciplineId: 'ARQ', name: 'Conferir especificação de materiais de acabamento.', description: 'Validar se todos os materiais de acabamento (pisos, tintas, metais) estão definidos e especificados corretamente.', status: 'unchecked' },
+  // EST
+  { id: 'EST-01', disciplineId: 'EST', name: 'Verificar viga invertida nas rampas dos subsolos para garantir PD mínimo de 2,30m.', description: 'Analisar o projeto estrutural para confirmar se a solução de viga invertida foi aplicada nas rampas da garagem para atender ao pé-direito mínimo exigido por norma.', status: 'unchecked' },
+  { id: 'EST-02', disciplineId: 'EST', name: 'Analisar furos previstos em vigas para passagem de instalações.', description: 'Confirmar que os furos necessários para hidráulica e elétrica estão previstos no projeto estrutural para evitar retrabalho.', status: 'pending' },
+  // HID
+  { id: 'HID-01', disciplineId: 'HID', name: 'Analisar posicionamento das prumadas de esgoto e verificar se não há interferência com vigas.', description: 'Garantir que as tubulações verticais não conflitem com elementos estruturais.', status: 'checked' },
+  { id: 'HID-02', disciplineId: 'HID', name: 'Verificar pontos de água fria e quente para todos os aparelhos.', description: 'Conferir se todos os lavatórios, chuveiros e pias possuem os pontos de água conforme o projeto de arquitetura.', status: 'pending' },
+  // ELE
+  { id: 'ELE-01', disciplineId: 'ELE', name: 'Verificar posicionamento das prumadas elétricas e se não há interferência com vigas.', description: 'Garantir que os conduítes verticais não conflitem com elementos estruturais.', status: 'pending' },
+  // IMP
+  { id: 'IMP-01', disciplineId: 'IMP', name: 'Verificar se os ralos e caimento de piso em áreas molhadas estão corretos.', description: 'Garantir o escoamento adequado da água em banheiros, cozinhas e áreas de serviço.', status: 'not_applicable' },
+  // VED
+  { id: 'VED-01', disciplineId: 'VED', name: 'Verificar espessura das paredes de alvenaria e drywall.', description: 'Confirmar que as espessuras das paredes estão de acordo com o projeto, considerando revestimentos.', status: 'checked' },
 ];
-
