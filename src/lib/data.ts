@@ -451,7 +451,6 @@ export const accountEntries: AccountEntry[] = [
 ];
 
 export const disciplines: DisciplineInfo[] = [
-    { id: 'ALV', name: 'Alvenaria', color: 'hsl(30, 40%, 60%)' },
     { id: 'ANC', name: 'Ancoragem', color: 'hsl(300, 50%, 50%)' },
     { id: 'AQS', name: 'Aquecimento Solar', color: 'hsl(45, 100%, 50%)'},
     { id: 'ARQ', name: 'Arquitetura', color: 'hsl(262 82% 57%)' },
@@ -507,3 +506,4 @@ export const checklists: Checklist[] = [
       status: 'unchecked' as ChecklistItemStatus,
     },
 ];
+
