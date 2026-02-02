@@ -13,7 +13,7 @@ import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { v4 as uuidv4 } from 'uuid';
-import type { Task, Ata, TaskStatus } from '@/lib/types';
+import type { Task } from '@/lib/types';
 import { Plus, NotebookPen, Import, PlusCircle, X } from 'lucide-react';
 import { teamMembers } from '@/lib/data'; // for default assignee
 
@@ -29,7 +29,7 @@ interface WeeklyMeetingAgendaProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   tasks: Task[];
-  onSaveAta: (ata: Ata) => void;
+  onSaveAta: (ata: Task) => void;
   onUpdateTasks: (tasks: Task[]) => void;
 }
 
@@ -40,7 +40,7 @@ export function WeeklyMeetingAgenda({ open, onOpenChange, tasks, onSaveAta, onUp
   const [newPautaInput, setNewPautaInput] = React.useState('');
   const [isImporting, setIsImporting] = React.useState(false);
 
-  const activeTasks = tasks.filter(t => t.status !== 'Done');
+  const activeTasks = tasks.filter(t => t.status !== 'Concluído');
 
   const selectedAgendaItem = React.useMemo(() => {
     return agendaItems.find(item => item.id === selectedAgendaItemId);
@@ -75,12 +75,12 @@ export function WeeklyMeetingAgenda({ open, onOpenChange, tasks, onSaveAta, onUp
 
     const newTask: Task = {
         id: `TSK-${uuidv4().substring(0, 8)}`,
-        title: selectedAgendaItem.title,
-        status: 'Open',
+        subject: selectedAgendaItem.title,
+        status: 'Aberto',
         priority: 'Medium',
-        discipline: 'Coordenação',
-        responsible: 'A definir',
-        dueDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0], // 1 week from now
+        discipline: ['Coordenação'],
+        responsibles: ['A definir'],
+        date: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0], // 1 week from now
         project: 'Reunião Semanal',
         assignees: [teamMembers[0]],
         comments: selectedAgendaItem.notes ? [{
@@ -89,7 +89,7 @@ export function WeeklyMeetingAgenda({ open, onOpenChange, tasks, onSaveAta, onUp
             date: new Date().toISOString(),
             text: selectedAgendaItem.notes
         }] : [],
-        description: selectedAgendaItem.notes || `Tarefa criada a partir da pauta da reunião semanal.`,
+        summary: selectedAgendaItem.notes || `Tarefa criada a partir da pauta da reunião semanal.`,
     };
 
     onUpdateTasks([...tasks, newTask]);
@@ -97,15 +97,15 @@ export function WeeklyMeetingAgenda({ open, onOpenChange, tasks, onSaveAta, onUp
     // Update the agenda item to reflect its new task status
     setAgendaItems(prev => prev.map(item => item.id === selectedAgendaItemId ? { ...item, isTask: true, originalTask: newTask } : item));
     
-    toast({ title: "Tarefa Criada!", description: `A tarefa "${newTask.title}" foi adicionada ao Logbook.` });
+    toast({ title: "Tarefa Criada!", description: `A tarefa "${newTask.subject}" foi adicionada ao Logbook.` });
   }
 
   const handleImportTasks = (selectedTaskIds: string[]) => {
       const tasksToImport = tasks.filter(task => selectedTaskIds.includes(task.id));
       const newAgendaItems: AgendaItem[] = tasksToImport.map(task => ({
           id: `pauta-${task.id}`,
-          title: task.title,
-          notes: task.description,
+          title: task.subject,
+          notes: task.summary || '',
           isTask: true,
           originalTask: task
       }));
@@ -137,7 +137,7 @@ export function WeeklyMeetingAgenda({ open, onOpenChange, tasks, onSaveAta, onUp
           return itemSummary;
       }).join('\n\n');
 
-      const newAta: Ata = {
+      const newAta: Task = {
         id: `ATA-AI-${uuidv4().substring(0, 8)}`,
         date: format(today, 'yyyy-MM-dd'),
         project: 'Reunião Semanal',
@@ -147,6 +147,9 @@ export function WeeklyMeetingAgenda({ open, onOpenChange, tasks, onSaveAta, onUp
         responsibles: ['Equipe'],
         status: 'Concluído',
         isGenerated: true,
+        priority: 'Medium',
+        assignees: [],
+        comments: [],
     };
     
     onSaveAta(newAta);
@@ -244,7 +247,7 @@ export function WeeklyMeetingAgenda({ open, onOpenChange, tasks, onSaveAta, onUp
                         <div className="flex gap-4 text-xs text-muted-foreground mt-1">
                             <span>Projeto: {selectedAgendaItem.originalTask.project}</span>
                             <span>Status: <span className="text-foreground font-medium">{selectedAgendaItem.originalTask.status}</span></span>
-                            <span>Prazo: {format(new Date(selectedAgendaItem.originalTask.dueDate), 'dd/MM/yyyy')}</span>
+                            <span>Prazo: {format(new Date(selectedAgendaItem.originalTask.date), 'dd/MM/yyyy')}</span>
                         </div>
                     )}
                 </div>
@@ -306,7 +309,7 @@ function ImportTasksContent({tasks, onImport}: {tasks: Task[], onImport: (taskId
                     <div key={task.id} className="flex items-center p-2 rounded-md hover:bg-muted space-x-3">
                         <Checkbox id={`import-${task.id}`} checked={selectedIds.includes(task.id)} onCheckedChange={() => handleToggle(task.id)}/>
                         <Label htmlFor={`import-${task.id}`} className="flex-1 cursor-pointer">
-                            <p>{task.title}</p>
+                            <p>{task.subject}</p>
                             <p className="text-xs text-muted-foreground">{task.project}</p>
                         </Label>
                     </div>

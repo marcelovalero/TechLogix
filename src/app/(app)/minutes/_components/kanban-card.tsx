@@ -5,7 +5,7 @@ import { useDraggable } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
 import { format } from 'date-fns';
 import { Flag, MessageSquare, Users, Calendar } from 'lucide-react';
-import type { Task } from '@/lib/types';
+import type { Task, TaskPriority } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -38,7 +38,7 @@ export function KanbanCard({ task, isOverlay }: KanbanCardProps) {
     transition: isDragging ? 'none' : undefined,
   };
 
-  const priorityColors = {
+  const priorityColors: Record<TaskPriority, string> = {
     High: 'text-red-500',
     Medium: 'text-yellow-500',
     Low: 'text-green-500',
@@ -64,7 +64,7 @@ export function KanbanCard({ task, isOverlay }: KanbanCardProps) {
       )}
     >
       <div className="flex justify-between items-start">
-        <h4 className="font-medium text-foreground/90 leading-tight pr-2">{task.title}</h4>
+        <h4 className="font-medium text-foreground/90 leading-tight pr-2">{task.subject}</h4>
         <TooltipProvider>
             <Tooltip>
                 <TooltipTrigger>
@@ -76,7 +76,7 @@ export function KanbanCard({ task, isOverlay }: KanbanCardProps) {
             </Tooltip>
         </TooltipProvider>
       </div>
-      <p className="text-xs text-muted-foreground mt-1">{task.discipline} • {task.project}</p>
+      <p className="text-xs text-muted-foreground mt-1">{task.discipline.join(', ')} • {task.project}</p>
 
       <div className="flex items-center justify-between mt-4">
         <div className="flex items-center space-x-2">
@@ -84,7 +84,7 @@ export function KanbanCard({ task, isOverlay }: KanbanCardProps) {
                 <MessageSquare className="h-3.5 w-3.5 mr-1" /> {task.comments.length}
             </div>
             <div className="flex items-center text-muted-foreground text-xs">
-                <Calendar className="h-3.5 w-3.5 mr-1" /> {format(new Date(task.dueDate), 'MMM d')}
+                <Calendar className="h-3.5 w-3.5 mr-1" /> {format(new Date(task.date), 'MMM d')}
             </div>
         </div>
         <div className="flex -space-x-2">

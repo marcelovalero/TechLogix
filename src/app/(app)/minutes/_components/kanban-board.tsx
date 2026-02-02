@@ -31,7 +31,7 @@ export function KanbanBoard({ tasks, onTaskMove }: KanbanBoardProps) {
   const [activeTask, setActiveTask] = React.useState<Task | null>(null);
 
   React.useEffect(() => {
-    const columns: TaskStatus[] = ['Open', 'In Progress', 'Done'];
+    const columns: TaskStatus[] = ['Aberto', 'Em Andamento', 'Concluído'];
     const newContainers = new Map<string, TaskContainer>();
     
     columns.forEach(status => {

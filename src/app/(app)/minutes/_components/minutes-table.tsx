@@ -18,19 +18,19 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 import { MoreHorizontal } from 'lucide-react';
-import type { Ata, AtaStatus } from '@/lib/types';
+import type { Task, TaskStatus } from '@/lib/types';
 import { BotIcon } from '@/components/icons/bot-icon';
 import { cn } from '@/lib/utils';
 
-interface MinutesTableProps {
-  data: Ata[];
-  onView: (minute: Ata) => void;
-  onEdit: (minute: Ata) => void;
-  onDelete: (minuteId: string) => void;
+interface TasksTableProps {
+  data: Task[];
+  onView: (task: Task) => void;
+  onEdit: (task: Task) => void;
+  onDelete: (taskId: string) => void;
 }
 
-export function MinutesTable({ data, onView, onEdit, onDelete }: MinutesTableProps) {
-  const getStatusVariant = (status: AtaStatus) => {
+export function MinutesTable({ data, onView, onEdit, onDelete }: TasksTableProps) {
+  const getStatusVariant = (status: TaskStatus) => {
     switch (status) {
       case 'Concluído':
         return 'secondary';
@@ -94,7 +94,7 @@ export function MinutesTable({ data, onView, onEdit, onDelete }: MinutesTablePro
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem onClick={() => onView(item)}>Ver Detalhes</DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => onEdit(item)}>Editar Ata</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => onEdit(item)}>Editar Tarefa</DropdownMenuItem>
                     <DropdownMenuItem onClick={() => onDelete(item.id)} className="text-destructive">
                       Excluir
                     </DropdownMenuItem>

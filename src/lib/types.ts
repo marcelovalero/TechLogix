@@ -38,20 +38,6 @@ export type TeamMember = {
   developmentPlan?: DevelopmentPoint[];
 };
 
-export type AtaStatus = 'Aberto' | 'Em Andamento' | 'Concluído' | 'Cancelado' | 'Pendente';
-
-export type Ata = {
-  id: string;
-  date: string;
-  project: string;
-  discipline: string[];
-  subject: string;
-  responsibles: string[];
-  status: AtaStatus;
-  summary?: string;
-  isGenerated?: boolean;
-};
-
 export type Comment = {
   id: string;
   author: TeamMember;
@@ -59,20 +45,23 @@ export type Comment = {
   text: string;
 };
 
-export type TaskStatus = 'Open' | 'In Progress' | 'Done';
+export type TaskStatus = 'Aberto' | 'Em Andamento' | 'Concluído' | 'Cancelado' | 'Pendente';
+export type TaskPriority = 'High' | 'Medium' | 'Low' | 'None';
 
 export type Task = {
   id: string;
-  title: string;
-  status: TaskStatus;
-  priority: 'High' | 'Medium' | 'Low' | 'None';
-  discipline: string;
-  responsible: string;
-  dueDate: string;
+  date: string; // Due Date
   project: string;
+  discipline: string[];
+  subject: string; // Title
+  responsibles: string[]; // Main responsible people
+  status: TaskStatus;
+  summary?: string; // Description
+  isGenerated?: boolean;
+  // From old Task
+  priority: TaskPriority;
   assignees: TeamMember[];
   comments: Comment[];
-  description: string;
 };
 
 export type ScheduleTask = {

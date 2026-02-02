@@ -12,7 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import type { Task, Comment } from '@/lib/types';
+import type { Task, Comment, TaskPriority } from '@/lib/types';
 import { teamMembers } from '@/lib/data';
 import { format } from 'date-fns';
 import { Flag, Calendar, Users, MessageSquare } from 'lucide-react';
@@ -32,7 +32,7 @@ export function TaskDialog({ open, onOpenChange, task }: TaskDialogProps) {
     if (newComment.trim() === '') return;
     const newCommentObj: Comment = {
       id: `CM${Date.now()}`,
-      author: teamMembers[0], // Mocking current user as Marcelo Valero
+      author: teamMembers[0], // Mocking current user
       date: new Date().toISOString(),
       text: newComment,
     };
@@ -40,7 +40,7 @@ export function TaskDialog({ open, onOpenChange, task }: TaskDialogProps) {
     setNewComment('');
   };
   
-  const priorityColors = {
+  const priorityColors: Record<TaskPriority, string> = {
     High: 'text-red-500 bg-red-500/10 border-red-500/20',
     Medium: 'text-yellow-500 bg-yellow-500/10 border-yellow-500/20',
     Low: 'text-green-500 bg-green-500/10 border-green-500/20',
@@ -51,9 +51,9 @@ export function TaskDialog({ open, onOpenChange, task }: TaskDialogProps) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle className="text-2xl font-bold font-headline text-primary">{task.title}</DialogTitle>
+          <DialogTitle className="text-2xl font-bold font-headline text-primary">{task.subject}</DialogTitle>
           <DialogDescription>
-            In project <span className="text-foreground">{task.project}</span> • Discipline: <span className="text-foreground">{task.discipline}</span>
+            In project <span className="text-foreground">{task.project}</span> • Discipline: <span className="text-foreground">{task.discipline.join(', ')}</span>
           </DialogDescription>
         </DialogHeader>
 
@@ -61,7 +61,7 @@ export function TaskDialog({ open, onOpenChange, task }: TaskDialogProps) {
             <div className="col-span-2 space-y-6">
                 <div>
                     <h4 className="font-semibold mb-2">Description</h4>
-                    <p className="text-muted-foreground">{task.description}</p>
+                    <p className="text-muted-foreground">{task.summary || 'N/A'}</p>
                 </div>
                 <div>
                     <h4 className="font-semibold mb-4 flex items-center"><MessageSquare className="w-4 h-4 mr-2"/> Comments</h4>
@@ -96,7 +96,7 @@ export function TaskDialog({ open, onOpenChange, task }: TaskDialogProps) {
             <div className="col-span-1 space-y-6">
                 <div>
                     <h4 className="font-semibold mb-2 text-muted-foreground">Status</h4>
-                    <Badge variant={task.status === 'Done' ? 'secondary' : 'default'}>{task.status}</Badge>
+                    <Badge variant={task.status === 'Concluído' ? 'secondary' : 'default'}>{task.status}</Badge>
                 </div>
                 <div>
                     <h4 className="font-semibold mb-2 text-muted-foreground flex items-center"><Flag className="w-4 h-4 mr-2"/> Priority</h4>
@@ -104,7 +104,7 @@ export function TaskDialog({ open, onOpenChange, task }: TaskDialogProps) {
                 </div>
                  <div>
                     <h4 className="font-semibold mb-2 text-muted-foreground flex items-center"><Calendar className="w-4 h-4 mr-2"/> Due Date</h4>
-                    <p className="text-foreground">{format(new Date(task.dueDate), 'MMMM d, yyyy')}</p>
+                    <p className="text-foreground">{format(new Date(task.date), 'MMMM d, yyyy')}</p>
                 </div>
                 <div>
                     <h4 className="font-semibold mb-2 text-muted-foreground flex items-center"><Users className="w-4 h-4 mr-2"/> Assignees</h4>
@@ -125,7 +125,7 @@ export function TaskDialog({ open, onOpenChange, task }: TaskDialogProps) {
                 </div>
                 <div>
                     <h4 className="font-semibold mb-2 text-muted-foreground">Responsible</h4>
-                     <p className="text-foreground">{task.responsible}</p>
+                     <p className="text-foreground">{task.responsibles.join(', ')}</p>
                 </div>
             </div>
         </div>

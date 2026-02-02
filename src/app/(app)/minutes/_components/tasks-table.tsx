@@ -28,33 +28,39 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Button, buttonVariants } from '@/components/ui/button';
 import { MoreHorizontal } from 'lucide-react';
-import type { Task, TaskStatus } from '@/lib/types';
+import type { Task, TaskStatus, TaskPriority } from '@/lib/types';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { TaskDialog } from './task-dialog';
 
 interface TasksTableProps {
   data: Task[];
   onUpdateTaskStatus: (taskId: string, status: TaskStatus) => void;
   onDeleteTask: (taskId: string) => void;
+  onEdit: (task: Task) => void;
 }
 
-export function TasksTable({ data, onUpdateTaskStatus, onDeleteTask }: TasksTableProps) {
+export function TasksTable({ data, onUpdateTaskStatus, onDeleteTask, onEdit }: TasksTableProps) {
   const [taskToDelete, setTaskToDelete] = React.useState<Task | null>(null);
+  const [taskToView, setTaskToView] = React.useState<Task | null>(null);
 
   const getStatusVariant = (status: Task['status']) => {
     switch (status) {
-      case 'Done':
+      case 'Concluído':
         return 'secondary';
-      case 'In Progress':
+      case 'Em Andamento':
         return 'default';
+      case 'Cancelado':
+      case 'Pendente':
+        return 'destructive';
       default:
         return 'outline';
     }
   };
 
-  const priorityClasses = {
+  const priorityClasses: Record<TaskPriority, string> = {
       High: 'text-red-500',
       Medium: 'text-yellow-500',
       Low: 'text-green-500',
@@ -80,11 +86,15 @@ export function TasksTable({ data, onUpdateTaskStatus, onDeleteTask }: TasksTabl
           <TableBody>
             {data.map((task) => (
               <TableRow key={task.id} className="border-b-border/20">
-                <TableCell className="font-medium text-foreground/90">{task.title}</TableCell>
+                <TableCell className="font-medium text-foreground/90 max-w-xs truncate">
+                  <span className="cursor-pointer hover:underline" onClick={() => setTaskToView(task)}>
+                    {task.subject}
+                  </span>
+                </TableCell>
                 <TableCell>
                   <Badge
                     variant={getStatusVariant(task.status)}
-                    className={cn(task.status === 'Open' ? 'bg-accent/20 text-accent border-accent/50' : '')}
+                    className={cn(task.status === 'Aberto' ? 'bg-accent/20 text-accent border-accent/50' : '')}
                   >
                       {task.status}
                   </Badge>
@@ -93,8 +103,8 @@ export function TasksTable({ data, onUpdateTaskStatus, onDeleteTask }: TasksTabl
                   {task.priority}
                 </TableCell>
                 <TableCell className="text-muted-foreground">{task.project}</TableCell>
-                <TableCell className="text-muted-foreground">{task.responsible}</TableCell>
-                <TableCell className="text-muted-foreground">{format(new Date(task.dueDate), 'dd/MM/yyyy')}</TableCell>
+                <TableCell className="text-muted-foreground">{task.responsibles.join(', ')}</TableCell>
+                <TableCell className="text-muted-foreground">{format(new Date(task.date), 'dd/MM/yyyy')}</TableCell>
                 <TableCell>
                   <div className="flex -space-x-2">
                       <TooltipProvider>
@@ -123,8 +133,9 @@ export function TasksTable({ data, onUpdateTaskStatus, onDeleteTask }: TasksTabl
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      <DropdownMenuItem onClick={() => onUpdateTaskStatus(task.id, 'Done')} disabled={task.status === 'Done'}>
-                        Marcar como Feito
+                      <DropdownMenuItem onClick={() => onEdit(task)}>Editar Tarefa</DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => onUpdateTaskStatus(task.id, 'Concluído')} disabled={task.status === 'Concluído'}>
+                        Marcar como Concluído
                       </DropdownMenuItem>
                       <DropdownMenuItem className="text-destructive focus:text-destructive focus:bg-destructive/10" onClick={() => setTaskToDelete(task)}>
                         Excluir Tarefa
@@ -137,13 +148,17 @@ export function TasksTable({ data, onUpdateTaskStatus, onDeleteTask }: TasksTabl
           </TableBody>
         </Table>
       </div>
+      
+      {taskToView && (
+        <TaskDialog open={!!taskToView} onOpenChange={(open) => !open && setTaskToView(null)} task={taskToView} />
+      )}
 
       <AlertDialog open={!!taskToDelete} onOpenChange={(open) => !open && setTaskToDelete(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Você tem certeza?</AlertDialogTitle>
             <AlertDialogDescription>
-              Esta ação não pode ser desfeita e excluirá permanentemente a tarefa: "{taskToDelete?.title}".
+              Esta ação não pode ser desfeita e excluirá permanentemente a tarefa: "{taskToDelete?.subject}".
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

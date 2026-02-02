@@ -16,7 +16,7 @@ import { HealthCard } from './_components/health-card';
 import { ScheduleEvolutionChart } from './_components/project-health-trend-chart';
 import { CriticalProjectsList } from './_components/critical-projects-list';
 import type { ProjectHealth, ProjectHealthStatus, TeamMember } from '@/lib/types';
-import { budgets, tasks, atas, teamMembers } from '@/lib/data';
+import { budgets, tasks, teamMembers } from '@/lib/data';
 
 // Helper to format currency
 const formatCurrency = (value: number) =>
@@ -25,9 +25,9 @@ const formatCurrency = (value: number) =>
 // --- METRIC CALCULATIONS ---
 const activeProjects = budgets.length;
 const totalBudget = budgets.reduce((acc, budget) => acc + budget.total, 0);
-const overdueTasks = tasks.filter(task => new Date(task.dueDate) < new Date() && task.status !== 'Done').length;
-const pendingDecisions = atas.filter(ata => ata.status === 'Pendente').length;
-const openNCRs = atas.filter(entry => entry.type === 'Ocorrência' && entry.status === 'Aberto').length;
+const overdueTasks = tasks.filter(task => new Date(task.date) < new Date() && task.status !== 'Concluído').length;
+const pendingDecisions = tasks.filter(task => task.status === 'Pendente').length;
+const openNCRs = tasks.filter(task => task.subject.toLowerCase().includes('rnc') && task.status === 'Aberto').length;
 const scheduleAdherence = 85; // Mocked for now
 
 // --- STATUS LOGIC ---

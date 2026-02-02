@@ -1,4 +1,4 @@
-import type { Ata, TeamMember, Task, Comment, UserRole, RenovationStage, Budget, AIIntegration, FinancialProject, CashFlowData, CostCategory, AccountEntry, Competency, Objective, DevelopmentPoint, DisciplineInfo, Checklist, ChecklistItemStatus } from './types';
+import type { Task, TeamMember, Comment, RenovationStage, Budget, AIIntegration, FinancialProject, CashFlowData, CostCategory, AccountEntry, Competency, Objective, DevelopmentPoint, DisciplineInfo, Checklist } from './types';
 import { PlaceHolderImages } from './placeholder-images';
 
 const getAvatar = (id: string) => {
@@ -63,90 +63,7 @@ export const comments: Comment[] = [
     { id: 'CM03', author: teamMembers[0], date: '2024-07-29', text: 'I can pick that up. I will create a sub-task for it.' },
 ];
 
-
 export const tasks: Task[] = [
-  { 
-    id: 'TSK01',
-    title: 'Início desenvolvimento Cronograma',
-    status: 'Done',
-    priority: 'High',
-    discipline: 'Coordenação',
-    responsible: 'Berton Engenharia',
-    dueDate: '2025-07-04',
-    project: 'Flórida Magik',
-    assignees: [teamMembers[4]],
-    comments: [],
-    description: 'Detailed description for task TSK01 about starting the schedule development.'
-  },
-  { 
-    id: 'TSK02',
-    title: 'Cronograma validado por CYR PRD',
-    status: 'Done',
-    priority: 'High',
-    discipline: 'Cliente',
-    responsible: 'Cyrela Produto',
-    dueDate: '2025-07-07',
-    project: 'Flórida Magik',
-    assignees: [teamMembers[5]],
-    comments: [],
-    description: 'Detailed description for task TSK02 about schedule validation.'
-  },
-  { 
-    id: 'TSK03',
-    title: 'Desenvolver a tela de autenticação',
-    status: 'In Progress',
-    priority: 'High',
-    discipline: 'Engineering',
-    responsible: 'Marcelo Valero',
-    dueDate: '2024-08-15',
-    project: 'Project Phoenix',
-    assignees: [teamMembers[0], teamMembers[1]],
-    comments: comments,
-    description: 'Criar a interface e a lógica de backend para o login e registro de usuários. Incluir validação de formulário e integração com Firebase Auth.'
-  },
-  { 
-    id: 'TSK04',
-    title: 'Publicado cronograma R00',
-    status: 'Done',
-    priority: 'Medium',
-    discipline: 'Coordenação',
-    responsible: 'Berton Engenharia',
-    dueDate: '2025-07-15',
-    project: 'Flórida Magik',
-    assignees: [teamMembers[4]],
-    comments: [],
-    description: 'Detailed description for task TSK04.'
-  },
-  {
-    id: 'TSK05',
-    title: 'Testar fluxo de checkout',
-    status: 'Open',
-    priority: 'Medium',
-    discipline: 'QA',
-    responsible: 'Diana Prince',
-    dueDate: '2024-08-20',
-    project: 'Project Apollo',
-    assignees: [teamMembers[2]],
-    comments: [],
-    description: 'Realizar testes end-to-end no fluxo de checkout, cobrindo diferentes cenários de pagamento e falha.'
-  },
-  {
-    id: 'TSK06',
-    title: 'Pesquisa de mercado para nova feature',
-    status: 'Open',
-    priority: 'Low',
-    discipline: 'Management',
-    responsible: 'Marcelo Valero',
-    dueDate: '2024-09-01',
-    project: 'Project Phoenix',
-    assignees: [teamMembers[0]],
-    comments: [],
-    description: 'Analisar concorrentes e coletar feedback de usuários para a nova funcionalidade de relatórios.'
-  }
-];
-
-
-export const atas: Ata[] = [
   {
     id: 'ATA01-1',
     date: '2025-07-29',
@@ -155,6 +72,9 @@ export const atas: Ata[] = [
     subject: 'Informada que a emissão ARQ EP R00 de embasamento deve ser mantida em 08/08 pois não poderá ocorrer atraso na entrega do PL (previsto para 20/10/25);',
     responsibles: ['CYRELA PRODUTO'],
     status: 'Concluído',
+    priority: 'Medium',
+    assignees: [],
+    comments: [],
   },
   {
     id: 'ATA01-2',
@@ -164,6 +84,9 @@ export const atas: Ata[] = [
     subject: 'Informado desejo interno de adiantar 1 semana a entrega do Projeto Legal. PRD informou que a data de 20/10 está mantida;',
     responsibles: ['CYRELA PRODUTO'],
     status: 'Concluído',
+    priority: 'Medium',
+    assignees: [],
+    comments: [],
   },
   {
     id: 'ATA01-3',
@@ -173,6 +96,9 @@ export const atas: Ata[] = [
     subject: 'Informado que PRJ contratará o projeto de irrigação após definição das floreiras; Após validação do custo, as floreiras previstas na fachada serão confirmadas;',
     responsibles: ['Berton Engenharia', 'CYRELA PRODUTO'],
     status: 'Pendente',
+    priority: 'Medium',
+    assignees: [],
+    comments: [],
   },
   {
     id: 'ATA01-4',
@@ -182,6 +108,9 @@ export const atas: Ata[] = [
     subject: 'Conforme informação de PRJ, o projeto de caixilho, impermeabilização e acústica está em fase de concorrência;',
     responsibles: ['Berton Engenharia'],
     status: 'Concluído',
+    priority: 'Medium',
+    assignees: [],
+    comments: [],
   },
   {
     id: 'ATA01-5',
@@ -191,54 +120,50 @@ export const atas: Ata[] = [
     subject: 'BERTON acompanhará junto à PRJ a definição do prazo de entrega dos projetos de esquadria, para garantir o atendimento da obra;',
     responsibles: ['Berton Engenharia'],
     status: 'Em Andamento',
+    priority: 'Medium',
+    assignees: [],
+    comments: [],
   },
-  { 
-    id: 'L001', 
-    date: '2024-07-22', 
-    project: 'Project Phoenix', 
-    discipline: ['Engenharia'], 
-    responsibles: ['Marcelo Valero'], 
-    status: 'Concluído', 
-    subject: 'Database schema finalized.' 
+  {
+    id: 'TSK03',
+    date: '2024-08-15',
+    project: 'Project Phoenix',
+    discipline: ['Engineering'],
+    subject: 'Desenvolver a tela de autenticação',
+    responsibles: ['Marcelo Valero'],
+    status: 'Em Andamento',
+    summary: 'Criar a interface e a lógica de backend para o login e registro de usuários. Incluir validação de formulário e integração com Firebase Auth.',
+    priority: 'High',
+    assignees: [teamMembers[0], teamMembers[1]],
+    comments: comments,
   },
-  { 
-    id: 'L002', 
-    date: '2024-07-22', 
-    project: 'Project Phoenix', 
-    discipline: ['Gestão'], 
-    responsibles: ['Marcelo Valero'], 
-    status: 'Concluído', 
-    subject: 'Sprint planning meeting.' 
+  {
+    id: 'TSK05',
+    date: '2024-08-20',
+    project: 'Project Apollo',
+    discipline: ['QA'],
+    subject: 'Testar fluxo de checkout',
+    responsibles: ['Diana Prince'],
+    status: 'Aberto',
+    summary: 'Realizar testes end-to-end no fluxo de checkout, cobrindo diferentes cenários de pagamento e falha.',
+    priority: 'Medium',
+    assignees: [teamMembers[2]],
+    comments: [],
   },
-  { 
-    id: 'L003', 
-    date: '2024-07-23', 
-    project: 'Project Apollo', 
-    discipline: ['Design'], 
-    responsibles: ['Charlie Brown'], 
-    status: 'Em Andamento', 
-    subject: 'Create new wireframes for user dashboard.' 
-  },
-  { 
-    id: 'L004', 
-    date: '2024-07-24', 
-    project: 'Project Phoenix', 
-    discipline: ['Qualidade'], 
-    responsibles: ['Diana Prince'], 
-    status: 'Aberto', 
-    subject: 'Critical bug found in authentication flow.' 
-  },
-  { 
-    id: 'L005', 
-    date: '2024-07-25', 
-    project: 'Project Apollo', 
-    discipline: ['Engenharia'], 
-    responsibles: ['Marcelo Valero'], 
-    status: 'Aberto', 
-    subject: 'Implement new API endpoint for user profiles.' 
-  },
+  {
+    id: 'TSK06',
+    date: '2024-09-01',
+    project: 'Project Phoenix',
+    discipline: ['Management'],
+    subject: 'Pesquisa de mercado para nova feature',
+    responsibles: ['Marcelo Valero'],
+    status: 'Aberto',
+    summary: 'Analisar concorrentes e coletar feedback de usuários para a nova funcionalidade de relatórios.',
+    priority: 'Low',
+    assignees: [teamMembers[0]],
+    comments: [],
+  }
 ];
-
 
 export const renovationStages: RenovationStage[] = [
   {
@@ -371,7 +296,7 @@ export const aiIntegrations: AIIntegration[] = [
     accessMethod: 'sdk',
     status: 'inactive',
     config: { model: 'gemini-2.5-flash' },
-    notes: 'Uses a structured prompt to create email drafts.'
+    notes: 'This flow is deprecated and no longer in use.'
   }
 ];
 
@@ -447,7 +372,7 @@ export const disciplines: DisciplineInfo[] = [
     { id: 'ARM', name: 'Armações', color: 'hsl(220, 15%, 60%)' },
     { id: 'ASP', name: 'Aspiração Central', color: 'hsl(240, 50%, 60%)' },
     { id: 'AUT', name: 'Automação', color: 'hsl(270, 60%, 70%)' },
-    { id: 'INC', name: 'Bombeiros', color: 'hsl(25 80% 80%)' },
+    { id: 'BOM', name: 'Bombeiros', color: 'hsl(25 80% 80%)' },
     { id: 'DEC', name: 'Decoração', color: 'hsl(330, 80%, 70%)' },
     { id: 'ELE', name: 'Elétrica', color: 'hsl(0 80% 50%)' },
     { id: 'ELEV', name: 'Elevador', color: 'hsl(260 40% 70%)' },
