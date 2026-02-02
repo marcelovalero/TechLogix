@@ -26,7 +26,6 @@ export default function LogbookPage() {
 
   // State for Atas (minutes)
   const [minutes, setMinutes] = React.useState<Ata[]>(initialAtas);
-  const [filteredMinutes, setFilteredMinutes] = React.useState<Ata[]>(initialAtas);
   const [selectedMinute, setSelectedMinute] = React.useState<Ata | null>(null);
   const [minuteToEdit, setMinuteToEdit] = React.useState<Partial<Ata> | null>(null);
   const [isEditOpen, setIsEditOpen] = React.useState(false);
@@ -39,25 +38,24 @@ export default function LogbookPage() {
   // State for Dialogs
   const [isWeeklyMeetingOpen, setIsWeeklyMeetingOpen] = React.useState(false);
 
-  // Filter logic for Atas
-  React.useEffect(() => {
-    if (view === 'atas') {
-      let filtered = minutes;
+  // Memoized filter logic for Atas to prevent performance issues
+  const filteredMinutes = React.useMemo(() => {
+    let filtered = minutes;
 
-      if (statusFilter !== 'all') {
-        filtered = filtered.filter(m => m.status === statusFilter);
-      }
-
-      if (searchFilter) {
-        filtered = filtered.filter(m => 
-          m.subject.toLowerCase().includes(searchFilter.toLowerCase()) ||
-          m.project.toLowerCase().includes(searchFilter.toLowerCase())
-        );
-      }
-      
-      setFilteredMinutes(filtered);
+    if (statusFilter !== 'all') {
+      filtered = filtered.filter(m => m.status === statusFilter);
     }
-  }, [statusFilter, searchFilter, minutes, view]);
+
+    if (searchFilter) {
+      const lowercasedFilter = searchFilter.toLowerCase();
+      filtered = filtered.filter(m => 
+        m.subject.toLowerCase().includes(lowercasedFilter) ||
+        m.project.toLowerCase().includes(lowercasedFilter)
+      );
+    }
+    
+    return filtered;
+  }, [statusFilter, searchFilter, minutes]);
 
 
   React.useEffect(() => {
