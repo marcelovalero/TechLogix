@@ -1,4 +1,4 @@
-import type { LogEntry, TeamMember, Task, Comment, UserRole, Ata, RenovationStage, Budget, AIIntegration, FinancialProject, CashFlowData, CostCategory, AccountEntry, Competency, Objective, DevelopmentPoint, DisciplineInfo, Checklist } from './types';
+import type { Ata, TeamMember, Task, Comment, UserRole, RenovationStage, Budget, AIIntegration, FinancialProject, CashFlowData, CostCategory, AccountEntry, Competency, Objective, DevelopmentPoint, DisciplineInfo, Checklist } from './types';
 import { PlaceHolderImages } from './placeholder-images';
 
 const getAvatar = (id: string) => {
@@ -55,17 +55,6 @@ export const teamMembers: TeamMember[] = [
   { id: 'TM08', name: 'MCAA', email: 'contato@mcaa.com.br', avatarUrl: getAvatar('avatar-1').url, avatarHint: getAvatar('avatar-1').hint, function: 'Architect', discipline: 'Arquitetura', company: 'MCAA', status: 'Active', role: 'Projetos' },
   { id: 'TM09', name: 'Julia Oliveira', email: 'julia.o@cyrela.com.br', avatarUrl: getAvatar('avatar-3').url, avatarHint: getAvatar('avatar-3').hint, function: 'Stakeholder', discipline: 'Cliente', company: 'Cyrela Produto', status: 'Active', role: 'Obra', whatsapp: '5511999999905' },
   { id: 'TM10', name: 'Caio Bruzetti', email: 'caio.b@cyrela.com.br', avatarUrl: getAvatar('avatar-4').url, avatarHint: getAvatar('avatar-4').hint, function: 'Stakeholder', discipline: 'Cliente', company: 'Cyrela Projeto', status: 'Active', role: 'Obra', whatsapp: '5511999999906' },
-];
-
-export const logEntries: LogEntry[] = [
-  { id: 'L001', date: '2024-07-22', project: 'Project Phoenix', discipline: 'Engineering', responsible: 'Marcelo Valero', type: 'Decision', status: 'Done', observations: 'Database schema finalized.' },
-  { id: 'L002', date: '2024-07-22', project: 'Project Phoenix', discipline: 'Management', responsible: 'Marcelo Valero', type: 'Meeting', status: 'Done', observations: 'Sprint planning meeting.' },
-  { id: 'L003', date: '2024-07-23', project: 'Project Apollo', discipline: 'Design', responsible: 'Charlie Brown', type: 'Action', status: 'In Progress', observations: 'Create new wireframes for user dashboard.' },
-  { id: 'L004', date: '2024-07-24', project: 'Project Phoenix', discipline: 'QA', responsible: 'Diana Prince', type: 'Occurrence', status: 'Open', observations: 'Critical bug found in authentication flow.' },
-  { id: 'L005', date: '2024-07-25', project: 'Project Apollo', discipline: 'Engineering', responsible: 'Marcelo Valero', type: 'Action', status: 'Open', observations: 'Implement new API endpoint for user profiles.' },
-  { id: 'L006', date: '2024-06-15', project: 'Project Phoenix', discipline: 'Engineering', responsible: 'Marcelo Valero', type: 'Decision', status: 'Done', observations: 'Adopted new caching strategy.' },
-  { id: 'L007', date: '2024-06-20', project: 'Project Apollo', discipline: 'Management', responsible: 'Marcelo Valero', type: 'Meeting', status: 'Done', observations: 'Mid-sprint review.' },
-  { id: 'L008', date: '2024-05-30', project: 'Project Phoenix', discipline: 'Design', responsible: 'Charlie Brown', type: 'Action', status: 'Done', observations: 'Finalized color palette.' },
 ];
 
 export const comments: Comment[] = [
@@ -160,43 +149,103 @@ export const tasks: Task[] = [
 export const atas: Ata[] = [
   {
     id: 'ATA01-1',
-    date: '29/07/25',
-    discipline: 'COORDENAÇÃO',
+    date: '2025-07-29',
+    project: 'Flórida Magik',
+    discipline: 'Coordenação',
     subject: 'Informada que a emissão ARQ EP R00 de embasamento deve ser mantida em 08/08 pois não poderá ocorrer atraso na entrega do PL (previsto para 20/10/25);',
     responsibles: ['CYRELA PRODUTO'],
-    status: 'Informativo',
+    type: 'Informativo',
+    status: 'Concluído',
   },
   {
     id: 'ATA01-2',
-    date: '29/07/25',
-    discipline: 'COORDENAÇÃO',
+    date: '2025-07-29',
+    project: 'Flórida Magik',
+    discipline: 'Coordenação',
     subject: 'Informado desejo interno de adiantar 1 semana a entrega do Projeto Legal. PRD informou que a data de 20/10 está mantida;',
     responsibles: ['CYRELA PRODUTO'],
-    status: 'Informativo',
+    type: 'Informativo',
+    status: 'Concluído',
   },
   {
     id: 'ATA01-3',
-    date: '29/07/25',
-    discipline: 'COORDENAÇÃO',
+    date: '2025-07-29',
+    project: 'Flórida Magik',
+    discipline: 'Coordenação',
     subject: 'Informado que PRJ contratará o projeto de irrigação após definição das floreiras; Após validação do custo, as floreiras previstas na fachada serão confirmadas;',
-    responsibles: ['BERTON ENGENHARIA', 'CYRELA PRODUTO'],
-    status: 'Informativo',
+    responsibles: ['Berton Engenharia', 'CYRELA PRODUTO'],
+    type: 'Decisão',
+    status: 'Pendente',
   },
   {
     id: 'ATA01-4',
-    date: '29/07/25',
-    discipline: 'COORDENAÇÃO',
+    date: '2025-07-29',
+    project: 'Flórida Magik',
+    discipline: 'Coordenação',
     subject: 'Conforme informação de PRJ, o projeto de caixilho, impermeabilização e acústica está em fase de concorrência;',
-    responsibles: ['BERTON ENGENHARIA'],
-    status: 'Informativo',
+    responsibles: ['Berton Engenharia'],
+    type: 'Informativo',
+    status: 'Concluído',
   },
-   {
+  {
     id: 'ATA01-5',
-    date: '29/07/25',
-    discipline: 'COORDENAÇÃO',
+    date: '2025-07-29',
+    project: 'Flórida Magik',
+    discipline: 'Coordenação',
     subject: 'BERTON acompanhará junto à PRJ a definição do prazo de entrega dos projetos de esquadria, para garantir o atendimento da obra;',
-    responsibles: ['BERTON ENGENHARIA'],
-    status: 'Informativo',
+    responsibles: ['Berton Engenharia'],
+    type: 'Ação',
+    status: 'Em Andamento',
+  },
+  { 
+    id: 'L001', 
+    date: '2024-07-22', 
+    project: 'Project Phoenix', 
+    discipline: 'Engenharia', 
+    responsibles: ['Marcelo Valero'], 
+    type: 'Decisão', 
+    status: 'Concluído', 
+    subject: 'Database schema finalized.' 
+  },
+  { 
+    id: 'L002', 
+    date: '2024-07-22', 
+    project: 'Project Phoenix', 
+    discipline: 'Gestão', 
+    responsibles: ['Marcelo Valero'], 
+    type: 'Reunião', 
+    status: 'Concluído', 
+    subject: 'Sprint planning meeting.' 
+  },
+  { 
+    id: 'L003', 
+    date: '2024-07-23', 
+    project: 'Project Apollo', 
+    discipline: 'Design', 
+    responsibles: ['Charlie Brown'], 
+    type: 'Ação', 
+    status: 'Em Andamento', 
+    subject: 'Create new wireframes for user dashboard.' 
+  },
+  { 
+    id: 'L004', 
+    date: '2024-07-24', 
+    project: 'Project Phoenix', 
+    discipline: 'Qualidade', 
+    responsibles: ['Diana Prince'], 
+    type: 'Ocorrência', 
+    status: 'Aberto', 
+    subject: 'Critical bug found in authentication flow.' 
+  },
+  { 
+    id: 'L005', 
+    date: '2024-07-25', 
+    project: 'Project Apollo', 
+    discipline: 'Engenharia', 
+    responsibles: ['Marcelo Valero'], 
+    type: 'Ação', 
+    status: 'Aberto', 
+    subject: 'Implement new API endpoint for user profiles.' 
   },
 ];
 

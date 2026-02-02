@@ -1,16 +1,5 @@
 export type UserRole = 'Admin' | 'Gestor de Projetos' | 'Gestor de Obra' | 'Projetos' | 'Obra';
 
-export type LogEntry = {
-  id: string;
-  date: string;
-  project: string;
-  discipline: 'Engineering' | 'Design' | 'Management' | 'QA';
-  responsible: string;
-  type: 'Meeting' | 'Decision' | 'Occurrence' | 'Action';
-  status: 'Open' | 'In Progress' | 'Done' | 'Canceled';
-  observations: string;
-};
-
 export type Competency = {
   name: string;
   score: number; // e.g., 1-5
@@ -49,14 +38,17 @@ export type TeamMember = {
   developmentPlan?: DevelopmentPoint[];
 };
 
-export type AtaStatus = 'Informativo' | 'Concluído' | 'Pendente';
+export type AtaStatus = 'Aberto' | 'Em Andamento' | 'Concluído' | 'Cancelado' | 'Pendente';
+export type AtaType = 'Reunião' | 'Decisão' | 'Ocorrência' | 'Ação' | 'Informativo';
 
 export type Ata = {
   id: string;
   date: string;
+  project: string;
   discipline: string;
   subject: string;
   responsibles: string[];
+  type: AtaType;
   status: AtaStatus;
   summary?: string;
   isGenerated?: boolean;
