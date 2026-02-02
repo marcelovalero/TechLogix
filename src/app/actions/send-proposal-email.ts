@@ -4,8 +4,6 @@ import * as React from 'react';
 import { Resend } from 'resend';
 import { ProposalEmail } from '@/components/emails/proposal-email';
 
-const resend = new Resend(process.env.RESEND_API_KEY);
-
 interface SendProposalEmailInput {
     clientName: string;
     clientEmail: string;
@@ -23,6 +21,8 @@ export async function sendProposalEmail(input: SendProposalEmailInput) {
       error: 'O serviço de e-mail não está configurado. Por favor, contate o administrador.',
     };
   }
+
+  const resend = new Resend(process.env.RESEND_API_KEY);
 
   try {
     const data = await resend.emails.send({
