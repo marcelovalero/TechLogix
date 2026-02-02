@@ -37,7 +37,7 @@ const currentUser: TeamMember = teamMembers.find(m => m.role === 'Admin') ?? tea
 function Logo() {
   return (
     <Link href="/dashboard" className="flex items-center mr-4">
-      <div className="w-48">
+      <div className="w-56">
         <svg viewBox="0 0 300 62" fill="none" xmlns="http://www.w3.org/2000/svg" className="h-full w-auto">
           <path d="M21.5293 0L38.9915 0C55.4389 0 57.5193 11.2392 51.0425 18.0699C44.5658 24.9005 32.551 29.5 21.5293 29.5H0V0H21.5293Z" fill="hsl(var(--muted-foreground))"/>
           <path d="M0 32.5H21.5293C32.551 32.5 44.5658 37.0995 51.0425 43.9301C57.5193 50.7608 55.4389 62 38.9915 62H0V32.5Z" fill="hsl(var(--logo-red))"/>
@@ -91,6 +91,7 @@ function NavMenu({ isMobile = false }: { isMobile?: boolean }) {
                       'nav-link rounded-md px-4 py-3 flex items-center hover:no-underline',
                       isParentActive && 'active'
                     )} 
+                    style={{ '--nav-color-hsl': item.color } as React.CSSProperties}
                   >
                     <item.icon className="h-5 w-5 mr-4" />
                     <span translate="no">{item.label}</span>
@@ -104,6 +105,7 @@ function NavMenu({ isMobile = false }: { isMobile?: boolean }) {
                             'nav-link rounded-md flex items-center px-4 py-3',
                             pathname === subItem.href && 'active'
                           )}
+                           style={{ '--nav-color-hsl': item.color } as React.CSSProperties}
                         >
                         <subItem.icon className="h-5 w-5 mr-4" />
                         <span translate="no">{subItem.label}</span>
@@ -118,10 +120,11 @@ function NavMenu({ isMobile = false }: { isMobile?: boolean }) {
           return (
             <DropdownMenu key={item.id}>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className={cn(
-                  'nav-link rounded-md px-3 py-2',
-                  isParentActive && 'active'
-                )}>
+                <Button 
+                    variant="ghost" 
+                    className={cn('nav-link', isParentActive && 'active')}
+                    style={{ '--nav-color-hsl': item.color } as React.CSSProperties}
+                >
                   <span translate="no">{item.label}</span>
                   <ChevronDown className="h-4 w-4 ml-1" />
                 </Button>
@@ -149,6 +152,7 @@ function NavMenu({ isMobile = false }: { isMobile?: boolean }) {
               isMobile && 'flex items-center px-4 py-3',
               pathname === item.href && 'active'
             )}
+            style={{ '--nav-color-hsl': item.color } as React.CSSProperties}
           >
             {isMobile && <item.icon className="h-5 w-5 mr-4" />}
             <span translate="no">{item.label}</span>

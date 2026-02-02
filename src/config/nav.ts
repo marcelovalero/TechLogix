@@ -26,20 +26,21 @@ export type NavItem = {
   href?: string;
   icon: LucideIcon;
   label: string;
+  color: string;
   subItems?: NavSubItem[];
 };
 
 export const navItems: NavItem[] = [
-  { id: 'dashboard', href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-  { id: 'proposals', href: '/proposals', icon: Calculator, label: 'Orçamentos' },
-  { id: 'obra', href: '/obra', icon: Hammer, label: 'Obra' },
-  { id: 'logbook', href: '/logbook', icon: BookCopy, label: 'Logbook' },
-  { id: 'tasks', href: '/tasks', icon: KanbanSquare, label: 'Tarefas' },
-  { id: 'checklists', href: '/checklists', icon: ListChecks, label: 'Checklists' },
-  { id: 'schedule', href: '/schedule', icon: GanttChartSquare, label: 'Cronograma' },
-  { id: 'team', href: '/team', icon: Users, label: 'Equipe' },
-  { id: 'minutes', href: '/minutes', icon: FileText, label: 'Atas' },
-  { id: 'ai-management', href: '/ai-management', icon: BrainCircuit, label: 'Gestão de IAs' },
+  { id: 'dashboard', href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard', color: '195 100% 45%' },
+  { id: 'proposals', href: '/proposals', icon: Calculator, label: 'Orçamentos', color: '280 85% 65%' },
+  { id: 'obra', href: '/obra', icon: Hammer, label: 'Obra', color: '30 90% 55%' },
+  { id: 'logbook', href: '/logbook', icon: BookCopy, label: 'Logbook', color: '160 70% 45%' },
+  { id: 'tasks', href: '/tasks', icon: KanbanSquare, label: 'Tarefas', color: '220 85% 65%' },
+  { id: 'checklists', href: '/checklists', icon: ListChecks, label: 'Checklists', color: '45 100% 55%' },
+  { id: 'schedule', href: '/schedule', icon: GanttChartSquare, label: 'Cronograma', color: '10 80% 55%' },
+  { id: 'team', href: '/team', icon: Users, label: 'Equipe', color: '320 80% 60%' },
+  { id: 'minutes', href: '/minutes', icon: FileText, label: 'Atas', color: '210 80% 60%' },
+  { id: 'ai-management', href: '/ai-management', icon: BrainCircuit, label: 'Gestão de IAs', color: '0 80% 60%' },
 ];
 
 export const permissions: Record<UserRole, string[]> = {

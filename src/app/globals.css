@@ -13,7 +13,7 @@
     --popover: 224 71% 4%;
     --popover-foreground: 210 40% 98%;
     
-    --primary: 280 85% 65%; /* Vibrant Purple/Pink */
+    --primary: 280 85% 65%;
     --primary-foreground: 210 40% 98%;
     
     --secondary: 215 28% 15%;
@@ -53,7 +53,7 @@
     --popover: 224 71% 4%;
     --popover-foreground: 210 40% 98%;
     
-    --primary: 280 85% 65%; /* Vibrant Purple/Pink */
+    --primary: 280 85% 65%;
     --primary-foreground: 210 40% 98%;
     
     --secondary: 215 28% 15%;
@@ -83,22 +83,22 @@
   body {
     @apply bg-background text-foreground;
   }
-  .accordion-item-radix:not(:last-child) {
-      border-bottom-width: 1px;
-  }
 }
 
 @layer components {
-  /* Simplified nav-link styles based on the user's image reference */
   .nav-link {
-    @apply text-muted-foreground transition-colors duration-200;
+    @apply text-muted-foreground transition-colors duration-200 rounded-md;
+    --nav-color-hsl: 215 16% 55%;
   }
 
-  .nav-link:hover {
-    @apply text-foreground bg-accent;
+  .nav-link:hover, .nav-link.active {
+    color: hsl(var(--nav-color-hsl));
+    border: 1px solid hsla(var(--nav-color-hsl), 0.4);
+    box-shadow: 0 0 12px 1px hsla(var(--nav-color-hsl), 0.2);
+    background-image: radial-gradient(ellipse at center, hsla(var(--nav-color-hsl), 0.15) 0%, transparent 70%);
   }
   
   .nav-link.active {
-      @apply text-primary-foreground font-semibold bg-primary;
+      font-weight: 600;
   }
 }

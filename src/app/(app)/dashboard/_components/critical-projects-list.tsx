@@ -44,7 +44,7 @@ export function CriticalProjectsList({ projects }: CriticalProjectsListProps) {
                 <TableRow key={project.id}>
                   <TableCell className="font-medium">{project.name}</TableCell>
                   <TableCell>
-                     <Badge className={cn(statusClasses[project.status])}>{project.isp}</Badge>
+                     <Badge className={cn('font-bold', statusClasses[project.status])}>{project.isp}</Badge>
                   </TableCell>
                   <TableCell className="text-muted-foreground">{project.mainRisk}</TableCell>
                   <TableCell className="text-right">

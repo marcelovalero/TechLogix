@@ -17,7 +17,7 @@ const statusClasses: Record<ProjectHealthStatus, string> = {
   good: 'border-t-health-good',
   warning: 'border-t-health-warning',
   danger: 'border-t-health-danger',
-  neutral: 'border-t-muted',
+  neutral: 'border-t-primary',
 };
 
 export function HealthCard({ title, value, description, status, icon: Icon }: HealthCardProps) {
