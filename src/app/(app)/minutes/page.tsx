@@ -7,7 +7,7 @@ import { MinutesTable } from './_components/minutes-table';
 import { atas as initialAtas, tasks as initialTasks } from '@/lib/data';
 import type { Ata, AtaStatus, Task, TaskStatus } from '@/lib/types';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, Filter, List, KanbanSquare, ClipboardList } from 'lucide-react';
+import { PlusCircle, Filter, List, KanbanSquare, NotebookPen } from 'lucide-react';
 import { MinuteDetailsDialog } from './_components/minute-details-dialog';
 import { EditMinuteDialog } from './_components/edit-minute-dialog';
 import { Input } from '@/components/ui/input';
@@ -18,7 +18,7 @@ import { Label } from '@/components/ui/label';
 import { KanbanBoard } from './_components/kanban-board';
 import { TasksTable } from './_components/tasks-table';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { GenerateWeeklyMinuteDialog } from './_components/generate-weekly-minute-dialog';
+import { WeeklyMeetingAgenda } from './_components/weekly-meeting-agenda';
 
 export default function LogbookPage() {
   const { toast } = useToast();
@@ -37,7 +37,7 @@ export default function LogbookPage() {
   const [tasks, setTasks] = React.useState<Task[]>(initialTasks);
   
   // State for Dialogs
-  const [isWeeklyMinuteDialogOpen, setIsWeeklyMinuteDialogOpen] = React.useState(false);
+  const [isWeeklyMeetingOpen, setIsWeeklyMeetingOpen] = React.useState(false);
 
   // Filter logic for Atas
   React.useEffect(() => {
@@ -128,9 +128,9 @@ export default function LogbookPage() {
                 <KanbanSquare className="mr-2" />
                 <span>Quadro de Tarefas</span>
             </Button>
-            <Button variant="outline" size="sm" onClick={() => setIsWeeklyMinuteDialogOpen(true)}>
-              <ClipboardList className="mr-2" />
-              Ata de Reunião Semanal
+            <Button variant="outline" size="sm" onClick={() => setIsWeeklyMeetingOpen(true)}>
+              <NotebookPen className="mr-2" />
+              Iniciar Reunião Semanal
             </Button>
             <Button onClick={() => handleOpenEditDialog()}>
                 <PlusCircle className="mr-2" />
@@ -236,11 +236,12 @@ export default function LogbookPage() {
         onSave={handleSaveMinute}
       />
 
-      <GenerateWeeklyMinuteDialog 
-        open={isWeeklyMinuteDialogOpen}
-        onOpenChange={setIsWeeklyMinuteDialogOpen}
+      <WeeklyMeetingAgenda 
+        open={isWeeklyMeetingOpen}
+        onOpenChange={setIsWeeklyMeetingOpen}
         tasks={tasks}
-        onSave={handleSaveMinute}
+        onSaveAta={handleSaveMinute}
+        onUpdateTasks={setTasks}
       />
     </>
   );
