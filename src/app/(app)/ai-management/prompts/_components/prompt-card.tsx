@@ -32,14 +32,8 @@ export function PromptCard({ prompt, currentUserRole }: PromptCardProps) {
       <CardHeader>
         <CardTitle>{prompt.title}</CardTitle>
         <CardDescription>{prompt.description}</CardDescription>
-        <div className="flex flex-wrap gap-2 pt-2">
-            {prompt.tags.map(tag => (
-                <Badge key={tag} variant="secondary">{tag}</Badge>
-            ))}
-        </div>
       </CardHeader>
       <CardContent className="flex-grow flex flex-col gap-2">
-        <p className="text-xs text-muted-foreground">Autor: {prompt.author}</p>
         <ScrollArea className="h-64 w-full rounded-md border border-border/50 bg-secondary/30 p-4">
           <p className="text-sm font-mono whitespace-pre-wrap">{prompt.prompt}</p>
         </ScrollArea>
