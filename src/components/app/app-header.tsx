@@ -43,7 +43,7 @@ function Logo() {
           <path d="M0 32.5H21.5293C32.551 32.5 44.5658 37.0995 51.0425 43.9301C57.5193 50.7608 55.4389 62 38.9915 62H0V32.5Z" fill="hsl(var(--logo-red))"/>
           <text x="75" y="30" fontFamily="Space Grotesk, sans-serif" fontSize="28" fontWeight="bold" fill="hsl(var(--foreground))">BERTON</text>
           <rect x="75" y="37" width="160" height="2" fill="hsl(var(--foreground))"/>
-          <text x="75" y="55" fontFamily="Space Grotesk, sans-serif" fontSize="12" letterSpacing="4" fill="hsl(var(--foreground))">INGENIERIA</text>
+          <text x="75" y="55" fontFamily="Space Grotesk, sans-serif" fontSize="12" letterSpacing="4" fill="hsl(var(--foreground))">ENGENHARIA</text>
         </svg>
       </div>
     </Link>
