@@ -88,7 +88,7 @@ function NavMenu({ isMobile = false }: { isMobile?: boolean }) {
                 <AccordionItem value={item.id} className="border-b-0">
                   <AccordionTrigger 
                     className={cn(
-                      'nav-link rounded-md px-4 py-3 flex items-center hover:no-underline',
+                      'nav-link px-4 py-3 flex items-center hover:no-underline',
                       isParentActive && 'active'
                     )} 
                     style={{ '--nav-color-hsl': item.color } as React.CSSProperties}
@@ -102,7 +102,7 @@ function NavMenu({ isMobile = false }: { isMobile?: boolean }) {
                           key={subItem.href}
                           href={subItem.href}
                           className={cn(
-                            'nav-link rounded-md flex items-center px-4 py-3',
+                            'nav-link flex items-center px-4 py-3',
                             pathname === subItem.href && 'active'
                           )}
                            style={{ '--nav-color-hsl': item.color } as React.CSSProperties}
@@ -148,7 +148,7 @@ function NavMenu({ isMobile = false }: { isMobile?: boolean }) {
             key={item.href}
             href={item.href!}
             className={cn(
-              'nav-link rounded-md px-3 py-2',
+              'nav-link px-3 py-2',
               isMobile && 'flex items-center px-4 py-3',
               pathname === item.href && 'active'
             )}

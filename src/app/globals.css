@@ -87,7 +87,7 @@
 
 @layer components {
   .nav-link {
-    @apply text-muted-foreground transition-colors duration-200 rounded-md;
+    @apply text-muted-foreground transition-colors duration-200 rounded-lg;
     --nav-color-hsl: 215 16% 55%;
   }
 
