@@ -164,12 +164,6 @@ function NavMenu({ isMobile = false }: { isMobile?: boolean }) {
 }
 
 export function AppHeader() {
-  const [srNavText, setSrNavText] = React.useState('');
-
-  React.useEffect(() => {
-    setSrNavText('Alternar menu de navegação');
-  }, []);
-
   return (
     <header className="sticky top-0 z-50 flex h-16 items-center gap-4 border-b border-border/40 bg-background/95 px-4 md:px-6 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="flex items-center">
@@ -182,7 +176,7 @@ export function AppHeader() {
                 className="shrink-0"
                 >
                 <PanelLeft className="h-5 w-5" />
-                <span className="sr-only">{srNavText}</span>
+                <span className="sr-only">Alternar menu de navegação</span>
                 </Button>
             </SheetTrigger>
             <SheetContent side="left" className="flex flex-col p-0">
