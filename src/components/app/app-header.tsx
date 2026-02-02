@@ -164,25 +164,33 @@ function NavMenu({ isMobile = false }: { isMobile?: boolean }) {
 }
 
 export function AppHeader() {
+  const [isMounted, setIsMounted] = React.useState(false);
+
+  React.useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
   return (
     <header className="sticky top-0 z-50 flex h-16 items-center gap-4 border-b border-border/40 bg-background/95 px-4 md:px-6 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="flex items-center">
         <div className="md:hidden mr-2">
+          {isMounted ? (
             <Sheet>
-            <SheetTrigger asChild>
+              <SheetTrigger asChild>
                 <Button
-                variant="ghost"
-                size="icon"
-                className="shrink-0"
+                  variant="ghost"
+                  size="icon"
+                  className="shrink-0"
                 >
-                <PanelLeft className="h-5 w-5" />
-                <span className="sr-only">Alternar menu de navegação</span>
+                  <PanelLeft className="h-5 w-5" />
+                  <span className="sr-only">Alternar menu de navegação</span>
                 </Button>
-            </SheetTrigger>
-            <SheetContent side="left" className="flex flex-col p-0">
+              </SheetTrigger>
+              <SheetContent side="left" className="flex flex-col p-0">
                 <NavMenu isMobile={true} />
-            </SheetContent>
+              </SheetContent>
             </Sheet>
+          ) : null}
         </div>
         <Logo />
         <NavMenu />
