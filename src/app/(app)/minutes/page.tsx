@@ -87,13 +87,13 @@ export default function MinutesPage() {
     setMinutes(prev => prev.filter(m => m.id !== minuteId));
     toast({
         title: 'Ata Excluída',
-        description: 'O registro foi removido do diário de obra.'
+        description: 'O registro foi removido do logbook.'
     })
   }
 
   return (
     <>
-      <PageHeader title="Diário de Obra" navId="minutes">
+      <PageHeader title="Logbook" navId="minutes">
         <div className="flex items-center gap-2">
             <Button onClick={() => handleOpenEditDialog()}>
                 <PlusCircle className="mr-2" />
@@ -103,9 +103,9 @@ export default function MinutesPage() {
       </PageHeader>
       <Card>
         <CardHeader>
-          <CardTitle>Registros do Diário</CardTitle>
+          <CardTitle>Registros do Logbook</CardTitle>
           <CardDescription>
-            Aqui estão todos os pontos discutidos e registrados nas atas de reunião e diário de obra.
+            Aqui estão todos os pontos discutidos e registrados nas atas de reunião e no logbook.
           </CardDescription>
         </CardHeader>
         <CardContent>

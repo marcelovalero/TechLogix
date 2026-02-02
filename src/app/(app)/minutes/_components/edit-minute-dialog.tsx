@@ -96,7 +96,7 @@ export function EditMinuteDialog({ open, onOpenChange, minute, onSave }: EditMin
             <BookCopy className="w-6 h-6 text-primary" />
             {formData.id ? 'Editar Ata' : 'Adicionar Nova Ata'}
           </DialogTitle>
-          <DialogDescription>Preencha os detalhes da ata no diário de obra.</DialogDescription>
+          <DialogDescription>Preencha os detalhes da ata no logbook.</DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-4">
           <div className="grid grid-cols-4 items-center gap-4">

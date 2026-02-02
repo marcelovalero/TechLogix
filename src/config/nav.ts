@@ -48,7 +48,7 @@ export const navItems: NavItem[] = [
   { id: 'tasks', href: '/tasks', icon: KanbanSquare, label: 'Tarefas', color: '220 85% 65%' },
   { id: 'checklists', href: '/checklists', icon: ListChecks, label: 'Checklists', color: '45 100% 55%' },
   { id: 'team', href: '/team', icon: Users, label: 'Equipe', color: '320 80% 60%' },
-  { id: 'minutes', href: '/minutes', icon: BookCopy, label: 'Diário de Obra', color: '160 70% 45%' },
+  { id: 'minutes', href: '/minutes', icon: BookCopy, label: 'Logbook', color: '160 70% 45%' },
   {
     id: 'ai-management',
     icon: BrainCircuit,
