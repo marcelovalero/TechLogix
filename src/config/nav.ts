@@ -44,7 +44,7 @@ export const navItems: NavItem[] = [
         { id: 'schedule', href: '/schedule', icon: GanttChartSquare, label: 'Cronograma' },
     ]
   },
-  { id: 'minutes', href: '/minutes', icon: BookCopy, label: 'Logbook', color: '160 70% 45%' },
+  { id: 'minutes', href: '/minutes', icon: BookCopy, label: 'Logbook', color: '140 80% 45%' },
   { id: 'checklists', href: '/checklists', icon: ListChecks, label: 'Checklists', color: '45 100% 55%' },
   { id: 'team', href: '/team', icon: Users, label: 'Equipe', color: '320 80% 60%' },
   {
