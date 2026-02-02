@@ -41,6 +41,10 @@
     --chart-3: 160 70% 45%;
     --chart-4: 45 100% 55%;
     --chart-5: 0 80% 60%;
+
+    --health-good: 140 80% 45%;
+    --health-warning: 45 100% 55%;
+    --health-danger: 0 80% 60%;
   }
 
   .dark {
@@ -87,15 +91,15 @@
 
 @layer components {
   .nav-link {
-    @apply text-muted-foreground transition-colors duration-200 rounded-lg;
+    @apply text-muted-foreground transition-colors duration-200 rounded-full;
     --nav-color-hsl: 215 16% 55%;
+    border: 1px solid transparent;
   }
 
   .nav-link:hover, .nav-link.active {
     color: hsl(var(--nav-color-hsl));
-    border: 1px solid hsla(var(--nav-color-hsl), 0.4);
-    box-shadow: 0 0 12px 1px hsla(var(--nav-color-hsl), 0.2);
-    background-image: radial-gradient(ellipse at center, hsla(var(--nav-color-hsl), 0.15) 0%, transparent 70%);
+    background-color: hsla(var(--nav-color-hsl), 0.1);
+    box-shadow: 0 0 14px hsla(var(--nav-color-hsl), 0.3);
   }
   
   .nav-link.active {
