@@ -93,32 +93,31 @@
   .nav-link {
     @apply inline-flex items-center text-muted-foreground transition-colors duration-200;
     --nav-color-hsl: 215 16% 55%;
-    border: 1px solid transparent;
+    /* This makes the link a positioning context for its pseudo-element */
     position: relative;
+    /* This ensures the link's text appears above the pseudo-element */
     z-index: 1;
   }
 
-  /* Style for when hovering over a link */
-  .nav-link:hover {
-    color: hsl(var(--nav-color-hsl));
-  }
-
-  /* Style for when a link is ACTIVE */
+  /* Style for when hovering over a link OR when it is the active page */
+  .nav-link:hover,
   .nav-link.active {
     color: hsl(var(--nav-color-hsl));
   }
 
   /* The oval "stain" pseudo-element for BOTH hover and active states */
-  .nav-link.active::before, .nav-link:hover::before {
+  .nav-link:hover::before,
+  .nav-link.active::before {
     content: '';
     position: absolute;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
     width: 170%;
-    height: 100%;
+    height: 120%; /* Increased height to make it more oval */
     background: radial-gradient(ellipse at center, hsla(var(--nav-color-hsl), 0.25) 0%, transparent 70%);
-    border-radius: 50%;
+    border-radius: 50%; /* This creates the ellipse shape */
+    /* This places the stain behind the link's text */
     z-index: -1;
     filter: blur(5px);
   }
