@@ -15,6 +15,28 @@ export default function AImanagementPage() {
   const [isDialogOpen, setIsDialogOpen] = React.useState(false);
   const [selectedIntegration, setSelectedIntegration] = React.useState<AIIntegration | null>(null);
 
+  // Load state from localStorage on initial render
+  React.useEffect(() => {
+    try {
+      const storedIntegrations = localStorage.getItem('aiIntegrationsData');
+      if (storedIntegrations) {
+        setIntegrations(JSON.parse(storedIntegrations));
+      }
+    } catch (e) {
+      console.error("Failed to load AI integrations from localStorage", e);
+    }
+  }, []);
+
+  // Save state to localStorage whenever it changes
+  React.useEffect(() => {
+    try {
+      localStorage.setItem('aiIntegrationsData', JSON.stringify(integrations));
+    } catch (e) {
+      console.error("Failed to save AI integrations to localStorage", e);
+    }
+  }, [integrations]);
+
+
   const handleOpenDialog = (integration: AIIntegration | null = null) => {
     setSelectedIntegration(integration);
     setIsDialogOpen(true);

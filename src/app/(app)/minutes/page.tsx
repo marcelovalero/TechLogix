@@ -19,24 +19,60 @@ import { KanbanBoard } from './_components/kanban-board';
 import { TasksTable } from './_components/tasks-table';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { WeeklyMeetingAgenda } from './_components/weekly-meeting-agenda';
+import { EditTaskDialog } from './_components/edit-task-dialog';
 
 export default function LogbookPage() {
   const { toast } = useToast();
-  const [view, setView] = React.useState<'registros' | 'lista' | 'quadro'>('registros');
+  const [view, setView] = React.useState<'atas' | 'lista' | 'quadro'>('atas');
 
   // State for Atas (minutes)
   const [minutes, setMinutes] = React.useState<Ata[]>(initialAtas);
   const [selectedMinute, setSelectedMinute] = React.useState<Ata | null>(null);
   const [minuteToEdit, setMinuteToEdit] = React.useState<Partial<Ata> | null>(null);
-  const [isEditOpen, setIsEditOpen] = React.useState(false);
+  const [isEditAtaOpen, setIsEditAtaOpen] = React.useState(false);
   const [statusFilter, setStatusFilter] = React.useState<AtaStatus | 'all'>('all');
   const [searchFilter, setSearchFilter] = React.useState('');
   
   // State for Tasks
   const [tasks, setTasks] = React.useState<Task[]>(initialTasks);
-  
+  const [isEditTaskOpen, setIsEditTaskOpen] = React.useState(false);
+
   // State for Dialogs
   const [isWeeklyMeetingOpen, setIsWeeklyMeetingOpen] = React.useState(false);
+
+  // Load state from localStorage on initial render
+  React.useEffect(() => {
+    try {
+      const storedMinutes = localStorage.getItem('minutesData');
+      if (storedMinutes) {
+        setMinutes(JSON.parse(storedMinutes));
+      }
+      const storedTasks = localStorage.getItem('tasksData');
+      if (storedTasks) {
+        setTasks(JSON.parse(storedTasks));
+      }
+    } catch (e) {
+      console.error("Failed to load data from localStorage", e);
+    }
+  }, []);
+
+  // Save state to localStorage whenever it changes
+  React.useEffect(() => {
+    try {
+      localStorage.setItem('minutesData', JSON.stringify(minutes));
+    } catch (e) {
+      console.error("Failed to save minutes to localStorage", e);
+    }
+  }, [minutes]);
+
+  React.useEffect(() => {
+    try {
+      localStorage.setItem('tasksData', JSON.stringify(tasks));
+    } catch (e) {
+      console.error("Failed to save tasks to localStorage", e);
+    }
+  }, [tasks]);
+
 
   // Memoized filter logic for Atas to prevent performance issues
   const filteredMinutes = React.useMemo(() => {
@@ -57,50 +93,34 @@ export default function LogbookPage() {
     return filtered.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   }, [statusFilter, searchFilter, minutes]);
 
-
-  React.useEffect(() => {
-    try {
-      const storedMinutes = JSON.parse(localStorage.getItem('generatedMinutes') || '[]');
-      const allMinutes = [...initialAtas];
-      const storedIds = new Set(allMinutes.map(m => m.id));
-      for (const stored of storedMinutes) {
-        if (!storedIds.has(stored.id)) {
-          allMinutes.push(stored);
-          storedIds.add(stored.id);
-        }
-      }
-      const sortedMinutes = allMinutes.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-      setMinutes(sortedMinutes);
-    } catch (e) {
-      console.error("Failed to load minutes from localStorage", e);
-      setMinutes(initialAtas);
-    }
-  }, []);
-
-  const handleOpenEditDialog = (minute: Partial<Ata> | null = null) => {
+  const handleOpenEditAtaDialog = (minute: Partial<Ata> | null = null) => {
     setMinuteToEdit(minute);
-    setIsEditOpen(true);
+    setIsEditAtaOpen(true);
   };
   
-  const handleSaveMinute = (minute: Ata) => {
+  const handleSaveAta = (ata: Ata) => {
     setMinutes(prev => {
-      const exists = prev.some(m => m.id === minute.id);
+      const exists = prev.some(m => m.id === ata.id);
       if (exists) {
-        return prev.map(m => m.id === minute.id ? minute : m);
+        return prev.map(m => m.id === ata.id ? ata : m);
       }
-      return [minute, ...prev];
+      return [ata, ...prev];
     });
   }
 
-  const handleDeleteMinute = (minuteId: string) => {
+  const handleDeleteAta = (minuteId: string) => {
     setMinutes(prev => prev.filter(m => m.id !== minuteId));
     toast({
-        title: 'Registro Excluído',
+        title: 'Ata Excluída',
         description: 'O registro foi removido do logbook.'
     })
   }
 
   // --- Task Management Functions ---
+  const handleSaveTask = (task: Task) => {
+      setTasks(prev => [task, ...prev]);
+  };
+  
   const handleUpdateTaskStatus = (taskId: string, status: TaskStatus) => {
     setTasks(prev => prev.map(t => t.id === taskId ? { ...t, status } : t));
   };
@@ -114,9 +134,9 @@ export default function LogbookPage() {
     <>
       <PageHeader title="Logbook" navId="minutes">
         <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={() => setView('registros')} data-active={view === 'registros'}>
+            <Button variant="outline" size="sm" onClick={() => setView('atas')} data-active={view === 'atas'}>
                 <List className="mr-2" />
-                <span>Registros</span>
+                <span>Atas</span>
             </Button>
             <Button variant="outline" size="sm" onClick={() => setView('lista')} data-active={view === 'lista'}>
                 <List className="mr-2" />
@@ -130,17 +150,21 @@ export default function LogbookPage() {
               <NotebookPen className="mr-2" />
               Iniciar Reunião Semanal
             </Button>
-            <Button onClick={() => handleOpenEditDialog()}>
+             <Button variant="outline" size="sm" onClick={() => setIsEditTaskOpen(true)}>
+              <PlusCircle className="mr-2" />
+              Nova Tarefa
+            </Button>
+            <Button onClick={() => handleOpenEditAtaDialog()}>
                 <PlusCircle className="mr-2" />
                 Nova Ata
             </Button>
         </div>
       </PageHeader>
       
-      {view === 'registros' && (
+      {view === 'atas' && (
         <Card>
           <CardHeader>
-            <CardTitle>Lista de Registros</CardTitle>
+            <CardTitle>Lista de Atas</CardTitle>
             <CardDescription>
               Aqui estão todos os pontos discutidos e registrados nas atas de reunião e no logbook.
             </CardDescription>
@@ -195,8 +219,8 @@ export default function LogbookPage() {
             <MinutesTable 
               data={filteredMinutes} 
               onView={setSelectedMinute}
-              onEdit={handleOpenEditDialog}
-              onDelete={handleDeleteMinute}
+              onEdit={handleOpenEditAtaDialog}
+              onDelete={handleDeleteAta}
             />
           </CardContent>
         </Card>
@@ -226,17 +250,23 @@ export default function LogbookPage() {
       />
       
       <EditMinuteDialog
-        open={isEditOpen}
-        onOpenChange={setIsEditOpen}
+        open={isEditAtaOpen}
+        onOpenChange={setIsEditAtaOpen}
         minute={minuteToEdit}
-        onSave={handleSaveMinute}
+        onSave={handleSaveAta}
+      />
+
+      <EditTaskDialog
+        open={isEditTaskOpen}
+        onOpenChange={setIsEditTaskOpen}
+        onSave={handleSaveTask}
       />
 
       <WeeklyMeetingAgenda 
         open={isWeeklyMeetingOpen}
         onOpenChange={setIsWeeklyMeetingOpen}
         tasks={tasks}
-        onSaveAta={handleSaveMinute}
+        onSaveAta={handleSaveAta}
       />
     </>
   );

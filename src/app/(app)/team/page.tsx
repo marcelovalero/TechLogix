@@ -18,6 +18,28 @@ export default function TeamPage() {
   const [memberToEdit, setMemberToEdit] = React.useState<TeamMember | null>(null);
   const { toast } = useToast();
 
+  // Load state from localStorage on initial render
+  React.useEffect(() => {
+    try {
+      const storedMembers = localStorage.getItem('teamMembersData');
+      if (storedMembers) {
+        setTeamMembers(JSON.parse(storedMembers));
+      }
+    } catch (e) {
+      console.error("Failed to load team members from localStorage", e);
+    }
+  }, []);
+
+  // Save state to localStorage whenever it changes
+  React.useEffect(() => {
+    try {
+      localStorage.setItem('teamMembersData', JSON.stringify(teamMembers));
+    } catch (e) {
+      console.error("Failed to save team members to localStorage", e);
+    }
+  }, [teamMembers]);
+
+
   const filteredMembers = React.useMemo(() => {
     if (filter === 'internal') {
       return teamMembers.filter(m => m.company === 'Berton Engenharia');

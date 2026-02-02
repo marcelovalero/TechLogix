@@ -59,11 +59,13 @@ export function TranscribeAudioDialog({
           audioDataUri: base64Audio,
         });
 
+        // This is not ideal, but it's a simple way to communicate between pages without a global state manager.
+        // The Minutes/Logbook page will pick this up on its next render.
         const storedMinutes: Ata[] = JSON.parse(
-          localStorage.getItem('generatedMinutes') || '[]'
+          localStorage.getItem('minutesData') || '[]'
         );
-        storedMinutes.push(newMinute);
-        localStorage.setItem('generatedMinutes', JSON.stringify(storedMinutes));
+        storedMinutes.unshift(newMinute);
+        localStorage.setItem('minutesData', JSON.stringify(storedMinutes));
 
         toast({
           title: 'Transcrição Concluída!',

@@ -23,6 +23,27 @@ export default function PromptsPage() {
     
   const canManage = currentUserRole === 'Admin' || currentUserRole === 'Gestor de Projetos' || currentUserRole === 'Gestor de Obra';
 
+  // Load state from localStorage on initial render
+  React.useEffect(() => {
+    try {
+      const storedPrompts = localStorage.getItem('promptsData');
+      if (storedPrompts) {
+        setPrompts(JSON.parse(storedPrompts));
+      }
+    } catch (e) {
+      console.error("Failed to load prompts from localStorage", e);
+    }
+  }, []);
+
+  // Save state to localStorage whenever it changes
+  React.useEffect(() => {
+    try {
+      localStorage.setItem('promptsData', JSON.stringify(prompts));
+    } catch (e) {
+      console.error("Failed to save prompts to localStorage", e);
+    }
+  }, [prompts]);
+
   const handleOpenEditDialog = (prompt: Prompt | null = null) => {
     setPromptToEdit(prompt);
     setIsEditDialogOpen(true);

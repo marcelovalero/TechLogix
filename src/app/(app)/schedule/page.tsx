@@ -17,6 +17,27 @@ export default function SchedulePage() {
   const [taskToTranscribe, setTaskToTranscribe] =
     React.useState<ScheduleTask | null>(null);
 
+  // Load state from localStorage on initial render
+  React.useEffect(() => {
+    try {
+      const storedTasks = localStorage.getItem('scheduleTasksData');
+      if (storedTasks) {
+        setTasks(JSON.parse(storedTasks));
+      }
+    } catch (e) {
+      console.error("Failed to load schedule tasks from localStorage", e);
+    }
+  }, []);
+
+  // Save state to localStorage whenever it changes
+  React.useEffect(() => {
+    try {
+      localStorage.setItem('scheduleTasksData', JSON.stringify(tasks));
+    } catch (e) {
+      console.error("Failed to save schedule tasks to localStorage", e);
+    }
+  }, [tasks]);
+
   const updateTaskInTree = (
     nodes: ScheduleTask[],
     taskId: number,
