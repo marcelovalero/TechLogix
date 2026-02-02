@@ -100,9 +100,9 @@
 
   /* Style for when hovering over a link */
   .nav-link:hover {
+    color: hsl(var(--nav-color-hsl));
     background-color: hsla(var(--nav-color-hsl), 0.1);
     border-radius: 9999px;
-    /* Text color is NOT changed here, it remains text-muted-foreground */
   }
 
   /* Style for when a link is ACTIVE */
