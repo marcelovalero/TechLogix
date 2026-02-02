@@ -28,6 +28,14 @@ import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Checkbox } from '@/components/ui/checkbox';
 
+interface EditMinuteDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  minute: Partial<Ata> | null;
+  onSave: (minute: Ata) => void;
+}
+
+
 const defaultMinute: Omit<Ata, 'id'> = {
   date: new Date().toISOString().split('T')[0],
   project: '',
@@ -52,12 +60,15 @@ export function EditMinuteDialog({ open, onOpenChange, minute, onSave }: EditMin
   React.useEffect(() => {
     if (open) {
       if (minute) {
-        // Ensure discipline is an array
-        const minuteData = {
-          ...minute,
-          discipline: Array.isArray(minute.discipline) ? minute.discipline : (minute.discipline ? [minute.discipline] : []),
-        };
-        setFormData(minuteData);
+        // Ensure discipline is an array and doesn't contain empty strings
+        const disciplines = Array.isArray(minute.discipline) 
+            ? minute.discipline
+            : (minute.discipline && typeof minute.discipline === 'string' ? [minute.discipline] : []);
+
+        setFormData({
+            ...minute,
+            discipline: disciplines.filter(Boolean)
+        });
       } else {
         setFormData(defaultMinute);
       }
@@ -69,11 +80,13 @@ export function EditMinuteDialog({ open, onOpenChange, minute, onSave }: EditMin
   };
   
   const handleDisciplineChange = (discipline: string, checked: boolean) => {
-    const currentDisciplines = formData.discipline || [];
-    const newDisciplines = checked
-      ? [...currentDisciplines, discipline]
-      : currentDisciplines.filter((d) => d !== discipline);
-    handleChange('discipline', newDisciplines);
+    setFormData(prev => {
+        const currentDisciplines = Array.isArray(prev.discipline) ? prev.discipline : [];
+        const newDisciplines = checked
+        ? [...currentDisciplines, discipline]
+        : currentDisciplines.filter((d) => d !== discipline);
+        return { ...prev, discipline: newDisciplines };
+    });
   };
 
   const handleResponsiblesChange = (e: React.ChangeEvent<HTMLInputElement>) => {
