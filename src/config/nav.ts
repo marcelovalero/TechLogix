@@ -44,11 +44,9 @@ export const navItems: NavItem[] = [
         { id: 'schedule', href: '/schedule', icon: GanttChartSquare, label: 'Cronograma' },
     ]
   },
-  { id: 'obra', href: '/obra', icon: Hammer, label: 'Obra', color: '30 90% 55%' },
-  { id: 'tasks', href: '/tasks', icon: KanbanSquare, label: 'Tarefas', color: '220 85% 65%' },
+  { id: 'minutes', href: '/minutes', icon: BookCopy, label: 'Logbook', color: '160 70% 45%' },
   { id: 'checklists', href: '/checklists', icon: ListChecks, label: 'Checklists', color: '45 100% 55%' },
   { id: 'team', href: '/team', icon: Users, label: 'Equipe', color: '320 80% 60%' },
-  { id: 'minutes', href: '/minutes', icon: BookCopy, label: 'Logbook', color: '160 70% 45%' },
   {
     id: 'ai-management',
     icon: BrainCircuit,
@@ -62,9 +60,9 @@ export const navItems: NavItem[] = [
 ];
 
 export const permissions: Record<UserRole, string[]> = {
-    'Admin': ['dashboard', 'planning-costs', 'proposals', 'schedule', 'obra', 'tasks', 'checklists', 'team', 'minutes', 'ai-management', 'ai-connectors', 'ai-prompts'],
-    'Gestor de Obra': ['dashboard', 'planning-costs', 'proposals', 'schedule', 'obra', 'tasks', 'checklists', 'team', 'minutes', 'ai-management', 'ai-connectors', 'ai-prompts'],
-    'Gestor de Projetos': ['dashboard', 'planning-costs', 'schedule', 'tasks', 'checklists', 'minutes', 'ai-management', 'ai-connectors', 'ai-prompts'],
-    'Obra': ['planning-costs', 'proposals', 'schedule', 'tasks', 'checklists', 'minutes', 'ai-management', 'ai-connectors', 'ai-prompts'],
-    'Projetos': ['planning-costs', 'schedule', 'tasks', 'checklists', 'minutes', 'ai-management', 'ai-connectors', 'ai-prompts'],
+    'Admin': ['dashboard', 'planning-costs', 'proposals', 'schedule', 'minutes', 'checklists', 'team', 'ai-management', 'ai-connectors', 'ai-prompts'],
+    'Gestor de Obra': ['dashboard', 'planning-costs', 'proposals', 'schedule', 'minutes', 'checklists', 'team', 'ai-management', 'ai-connectors', 'ai-prompts'],
+    'Gestor de Projetos': ['dashboard', 'planning-costs', 'schedule', 'minutes', 'checklists', 'ai-management', 'ai-connectors', 'ai-prompts'],
+    'Obra': ['planning-costs', 'proposals', 'schedule', 'minutes', 'checklists', 'ai-management', 'ai-connectors', 'ai-prompts'],
+    'Projetos': ['planning-costs', 'schedule', 'minutes', 'checklists', 'ai-management', 'ai-connectors', 'ai-prompts'],
 };
