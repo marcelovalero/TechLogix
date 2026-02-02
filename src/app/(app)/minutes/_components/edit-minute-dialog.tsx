@@ -27,6 +27,7 @@ import { BookCopy, ChevronDown } from 'lucide-react';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Checkbox } from '@/components/ui/checkbox';
+import { disciplines } from '@/lib/data';
 
 interface EditMinuteDialogProps {
   open: boolean;
@@ -46,12 +47,7 @@ const defaultMinute: Omit<Ata, 'id'> = {
   subject: '',
 };
 
-const disciplineOptions = [
-  "Hidráulica", "Elétrica", "Exaustão", "Impermeabilização", "Fundação", 
-  "Aquecimento Solar", "Segurança", "Arquitetura", "Estrutura", "Paisagismo", 
-  "Terraplenagem", "Piscinas", "Bombeiros", "Ancoragem", "Aspiração Central", 
-  "Automação", "Decoração", "Vedações"
-];
+const disciplineOptions = disciplines.map(d => d.name).sort((a,b) => a.localeCompare(b));
 
 export function EditMinuteDialog({ open, onOpenChange, minute, onSave }: EditMinuteDialogProps) {
   const { toast } = useToast();

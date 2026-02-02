@@ -77,7 +77,7 @@ export function ChecklistView({ checklists, disciplines, onStatusChange }: Check
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <Accordion type="single" collapsible className="w-full space-y-2" defaultValue={checklists[0]?.id}>
+        <Accordion type="single" collapsible className="w-full space-y-2">
           {checklists.map(checklist => {
             const discipline = disciplines.find(d => d.id === checklist.disciplineId);
             const progress = calculateProgress(checklist.items);
