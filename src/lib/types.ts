@@ -39,7 +39,6 @@ export type TeamMember = {
 };
 
 export type AtaStatus = 'Aberto' | 'Em Andamento' | 'Concluído' | 'Cancelado' | 'Pendente';
-export type AtaType = 'Reunião' | 'Decisão' | 'Ocorrência' | 'Ação' | 'Informativo';
 
 export type Ata = {
   id: string;
@@ -48,7 +47,6 @@ export type Ata = {
   discipline: string[];
   subject: string;
   responsibles: string[];
-  type: AtaType;
   status: AtaStatus;
   summary?: string;
   isGenerated?: boolean;

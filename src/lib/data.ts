@@ -154,7 +154,6 @@ export const atas: Ata[] = [
     discipline: ['Coordenação'],
     subject: 'Informada que a emissão ARQ EP R00 de embasamento deve ser mantida em 08/08 pois não poderá ocorrer atraso na entrega do PL (previsto para 20/10/25);',
     responsibles: ['CYRELA PRODUTO'],
-    type: 'Informativo',
     status: 'Concluído',
   },
   {
@@ -164,7 +163,6 @@ export const atas: Ata[] = [
     discipline: ['Coordenação'],
     subject: 'Informado desejo interno de adiantar 1 semana a entrega do Projeto Legal. PRD informou que a data de 20/10 está mantida;',
     responsibles: ['CYRELA PRODUTO'],
-    type: 'Informativo',
     status: 'Concluído',
   },
   {
@@ -174,7 +172,6 @@ export const atas: Ata[] = [
     discipline: ['Coordenação'],
     subject: 'Informado que PRJ contratará o projeto de irrigação após definição das floreiras; Após validação do custo, as floreiras previstas na fachada serão confirmadas;',
     responsibles: ['Berton Engenharia', 'CYRELA PRODUTO'],
-    type: 'Decisão',
     status: 'Pendente',
   },
   {
@@ -184,7 +181,6 @@ export const atas: Ata[] = [
     discipline: ['Coordenação'],
     subject: 'Conforme informação de PRJ, o projeto de caixilho, impermeabilização e acústica está em fase de concorrência;',
     responsibles: ['Berton Engenharia'],
-    type: 'Informativo',
     status: 'Concluído',
   },
   {
@@ -194,7 +190,6 @@ export const atas: Ata[] = [
     discipline: ['Coordenação'],
     subject: 'BERTON acompanhará junto à PRJ a definição do prazo de entrega dos projetos de esquadria, para garantir o atendimento da obra;',
     responsibles: ['Berton Engenharia'],
-    type: 'Ação',
     status: 'Em Andamento',
   },
   { 
@@ -203,7 +198,6 @@ export const atas: Ata[] = [
     project: 'Project Phoenix', 
     discipline: ['Engenharia'], 
     responsibles: ['Marcelo Valero'], 
-    type: 'Decisão', 
     status: 'Concluído', 
     subject: 'Database schema finalized.' 
   },
@@ -213,7 +207,6 @@ export const atas: Ata[] = [
     project: 'Project Phoenix', 
     discipline: ['Gestão'], 
     responsibles: ['Marcelo Valero'], 
-    type: 'Reunião', 
     status: 'Concluído', 
     subject: 'Sprint planning meeting.' 
   },
@@ -223,7 +216,6 @@ export const atas: Ata[] = [
     project: 'Project Apollo', 
     discipline: ['Design'], 
     responsibles: ['Charlie Brown'], 
-    type: 'Ação', 
     status: 'Em Andamento', 
     subject: 'Create new wireframes for user dashboard.' 
   },
@@ -233,7 +225,6 @@ export const atas: Ata[] = [
     project: 'Project Phoenix', 
     discipline: ['Qualidade'], 
     responsibles: ['Diana Prince'], 
-    type: 'Ocorrência', 
     status: 'Aberto', 
     subject: 'Critical bug found in authentication flow.' 
   },
@@ -243,7 +234,6 @@ export const atas: Ata[] = [
     project: 'Project Apollo', 
     discipline: ['Engenharia'], 
     responsibles: ['Marcelo Valero'], 
-    type: 'Ação', 
     status: 'Aberto', 
     subject: 'Implement new API endpoint for user profiles.' 
   },

@@ -145,7 +145,6 @@ export function WeeklyMeetingAgenda({ open, onOpenChange, tasks, onSaveAta, onUp
         subject: `Ata da Reunião Semanal - ${dateFormatted}`,
         summary: summary,
         responsibles: ['Equipe'],
-        type: 'Reunião',
         status: 'Concluído',
         isGenerated: true,
     };

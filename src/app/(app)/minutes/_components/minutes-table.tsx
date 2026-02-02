@@ -54,7 +54,6 @@ export function MinutesTable({ data, onView, onEdit, onDelete }: MinutesTablePro
             <TableHead>Projeto</TableHead>
             <TableHead>Assunto</TableHead>
             <TableHead>Disciplinas</TableHead>
-            <TableHead>Tipo</TableHead>
             <TableHead>Status</TableHead>
             <TableHead className="text-right">Ações</TableHead>
           </TableRow>
@@ -77,7 +76,6 @@ export function MinutesTable({ data, onView, onEdit, onDelete }: MinutesTablePro
               <TableCell className="text-muted-foreground max-w-[200px] truncate">
                 {item.discipline.join(', ')}
               </TableCell>
-              <TableCell className="text-muted-foreground">{item.type}</TableCell>
               <TableCell>
                 <Badge
                   variant={getStatusVariant(item.status)}

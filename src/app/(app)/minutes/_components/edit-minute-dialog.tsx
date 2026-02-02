@@ -21,7 +21,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import type { Ata, AtaStatus, AtaType } from '@/lib/types';
+import type { Ata, AtaStatus } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { BookCopy, ChevronDown } from 'lucide-react';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
@@ -42,7 +42,6 @@ const defaultMinute: Omit<Ata, 'id'> = {
   project: '',
   discipline: [],
   responsibles: [],
-  type: 'Ação',
   status: 'Aberto',
   subject: '',
 };
@@ -194,21 +193,6 @@ export function EditMinuteDialog({ open, onOpenChange, minute, onSave }: EditMin
                 </ScrollArea>
               </PopoverContent>
             </Popover>
-          </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label className="text-right">Tipo</Label>
-            <Select value={formData.type} onValueChange={(value: AtaType) => handleChange('type', value)}>
-              <SelectTrigger className="col-span-3">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="Reunião">Reunião</SelectItem>
-                <SelectItem value="Decisão">Decisão</SelectItem>
-                <SelectItem value="Ocorrência">Ocorrência</SelectItem>
-                <SelectItem value="Ação">Ação</SelectItem>
-                <SelectItem value="Informativo">Informativo</SelectItem>
-              </SelectContent>
-            </Select>
           </div>
           <div className="grid grid-cols-4 items-center gap-4">
             <Label className="text-right">Status</Label>
