@@ -127,16 +127,6 @@ export default function MinutesPage() {
                   </div>
                   <div className="grid gap-2">
                     <div className="grid grid-cols-3 items-center gap-4">
-                      <Label htmlFor="search">Busca</Label>
-                      <Input
-                        id="search"
-                        placeholder="Filtrar por projeto ou assunto..."
-                        value={searchFilter}
-                        onChange={(e) => setSearchFilter(e.target.value)}
-                        className="col-span-2"
-                      />
-                    </div>
-                    <div className="grid grid-cols-3 items-center gap-4">
                       <Label htmlFor="status">Status</Label>
                       <Select value={statusFilter} onValueChange={(value: AtaStatus | 'all') => setStatusFilter(value)}>
                         <SelectTrigger className="col-span-2">
@@ -151,6 +141,16 @@ export default function MinutesPage() {
                           <SelectItem value="Cancelado">Cancelado</SelectItem>
                         </SelectContent>
                       </Select>
+                    </div>
+                    <div className="grid grid-cols-3 items-center gap-4">
+                      <Label htmlFor="search">Busca</Label>
+                      <Input
+                        id="search"
+                        placeholder="Filtrar por projeto ou assunto..."
+                        value={searchFilter}
+                        onChange={(e) => setSearchFilter(e.target.value)}
+                        className="col-span-2"
+                      />
                     </div>
                   </div>
                 </div>
