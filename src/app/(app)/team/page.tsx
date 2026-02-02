@@ -6,17 +6,43 @@ import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { TeamTable } from './_components/team-table';
-import { teamMembers } from '@/lib/data';
+import { teamMembers as initialTeamMembers } from '@/lib/data';
+import type { TeamMember } from '@/lib/types';
+import { EditMemberDialog } from './_components/edit-member-dialog';
+import { useToast } from '@/hooks/use-toast';
 
 export default function TeamPage() {
+  const [teamMembers, setTeamMembers] = React.useState<TeamMember[]>(initialTeamMembers);
   const [filter, setFilter] = React.useState<'all' | 'internal'>('all');
+  const [isDialogOpen, setIsDialogOpen] = React.useState(false);
+  const [memberToEdit, setMemberToEdit] = React.useState<TeamMember | null>(null);
+  const { toast } = useToast();
 
   const filteredMembers = React.useMemo(() => {
     if (filter === 'internal') {
       return teamMembers.filter(m => m.company === 'Berton Engenharia');
     }
     return teamMembers;
-  }, [filter]);
+  }, [filter, teamMembers]);
+
+  const handleOpenDialog = (member: TeamMember | null = null) => {
+    setMemberToEdit(member);
+    setIsDialogOpen(true);
+  };
+
+  const handleSaveMember = (member: TeamMember) => {
+    setTeamMembers(prev => {
+      const exists = prev.some(m => m.id === member.id);
+      if (exists) {
+        return prev.map(m => m.id === member.id ? member : m);
+      }
+      return [...prev, member];
+    });
+    toast({
+        title: memberToEdit ? 'Membro Atualizado' : 'Membro Adicionado',
+        description: `As informações de "${member.name}" foram salvas.`,
+    });
+  };
 
   return (
     <>
@@ -38,9 +64,9 @@ export default function TeamPage() {
                 <Building className="mr-2"/>
                 Equipe Interna
             </Button>
-            <Button size="sm">
+            <Button size="sm" onClick={() => handleOpenDialog()}>
                 <PlusCircle className="mr-2" />
-                Add Member
+                Adicionar Membro
             </Button>
         </div>
       </PageHeader>
@@ -49,9 +75,16 @@ export default function TeamPage() {
           <CardTitle>Membros da Equipe</CardTitle>
         </CardHeader>
         <CardContent>
-          <TeamTable data={filteredMembers} />
+          <TeamTable data={filteredMembers} onEdit={handleOpenDialog} />
         </CardContent>
       </Card>
+
+      <EditMemberDialog
+        open={isDialogOpen}
+        onOpenChange={setIsDialogOpen}
+        member={memberToEdit}
+        onSave={handleSaveMember}
+      />
     </>
   );
 }

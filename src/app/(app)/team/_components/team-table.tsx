@@ -24,9 +24,10 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 
 interface TeamTableProps {
   data: TeamMember[];
+  onEdit: (member: TeamMember) => void;
 }
 
-export function TeamTable({ data }: TeamTableProps) {
+export function TeamTable({ data, onEdit }: TeamTableProps) {
   const router = useRouter();
 
   const handleViewProfile = (memberId: string) => {
@@ -39,12 +40,12 @@ export function TeamTable({ data }: TeamTableProps) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Function</TableHead>
-              <TableHead>Discipline</TableHead>
-              <TableHead>Company</TableHead>
+              <TableHead>Nome</TableHead>
+              <TableHead>Função</TableHead>
+              <TableHead>Disciplina</TableHead>
+              <TableHead>Empresa</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
+              <TableHead className="text-right">Ações</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -106,8 +107,8 @@ export function TeamTable({ data }: TeamTableProps) {
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      <DropdownMenuItem onClick={() => handleViewProfile(member.id)}>View Profile</DropdownMenuItem>
-                      <DropdownMenuItem>Edit Member</DropdownMenuItem>
+                      <DropdownMenuItem onClick={(e) => { e.stopPropagation(); handleViewProfile(member.id); }}>Ver Perfil</DropdownMenuItem>
+                      <DropdownMenuItem onClick={(e) => { e.stopPropagation(); onEdit(member); }}>Editar Membro</DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </TableCell>
