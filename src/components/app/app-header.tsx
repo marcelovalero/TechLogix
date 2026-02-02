@@ -91,7 +91,6 @@ function NavMenu({ isMobile = false }: { isMobile?: boolean }) {
                       'nav-link rounded-md px-4 py-3 flex items-center hover:no-underline',
                       isParentActive && 'active'
                     )} 
-                    data-nav-id={item.id}
                   >
                     <item.icon className="h-5 w-5 mr-4" />
                     <span translate="no">{item.label}</span>
@@ -101,7 +100,6 @@ function NavMenu({ isMobile = false }: { isMobile?: boolean }) {
                        <Link
                           key={subItem.href}
                           href={subItem.href}
-                          data-nav-id={item.id}
                           className={cn(
                             'nav-link rounded-md flex items-center px-4 py-3',
                             pathname === subItem.href && 'active'
@@ -123,7 +121,7 @@ function NavMenu({ isMobile = false }: { isMobile?: boolean }) {
                 <Button variant="ghost" className={cn(
                   'nav-link rounded-md px-3 py-2',
                   isParentActive && 'active'
-                )} data-nav-id={item.id}>
+                )}>
                   <span translate="no">{item.label}</span>
                   <ChevronDown className="h-4 w-4 ml-1" />
                 </Button>
@@ -146,7 +144,6 @@ function NavMenu({ isMobile = false }: { isMobile?: boolean }) {
           <Link
             key={item.href}
             href={item.href!}
-            data-nav-id={item.id}
             className={cn(
               'nav-link rounded-md px-3 py-2',
               isMobile && 'flex items-center px-4 py-3',
