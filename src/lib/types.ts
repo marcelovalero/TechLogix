@@ -45,6 +45,20 @@ export type Comment = {
   text: string;
 };
 
+// Represents the minutes of a meeting or a logbook entry
+export type AtaStatus = 'Informativo' | 'Concluído' | 'Pendente';
+export type Ata = {
+  id: string;
+  date: string;
+  project: string;
+  discipline: string[];
+  subject: string;
+  responsibles: string[];
+  status: AtaStatus;
+  summary?: string;
+  isGenerated?: boolean;
+};
+
 export type TaskStatus = 'Aberto' | 'Em Andamento' | 'Concluído' | 'Cancelado' | 'Pendente';
 export type TaskPriority = 'High' | 'Medium' | 'Low' | 'None';
 
@@ -57,8 +71,6 @@ export type Task = {
   responsibles: string[]; // Main responsible people
   status: TaskStatus;
   summary?: string; // Description
-  isGenerated?: boolean;
-  // From old Task
   priority: TaskPriority;
   assignees: TeamMember[];
   comments: Comment[];

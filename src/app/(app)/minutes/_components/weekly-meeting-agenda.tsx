@@ -13,15 +13,15 @@ import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { v4 as uuidv4 } from 'uuid';
-import type { Task } from '@/lib/types';
+import type { Task, Ata } from '@/lib/types';
 import { Plus, NotebookPen, Import, PlusCircle, X } from 'lucide-react';
-import { teamMembers } from '@/lib/data'; // for default assignee
+import { teamMembers } from '@/lib/data';
 
 type AgendaItem = {
   id: string;
   title: string;
   notes: string;
-  isTask: boolean;
+  isFromTask: boolean;
   originalTask?: Task;
 };
 
@@ -29,11 +29,10 @@ interface WeeklyMeetingAgendaProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   tasks: Task[];
-  onSaveAta: (ata: Task) => void;
-  onUpdateTasks: (tasks: Task[]) => void;
+  onSaveAta: (ata: Ata) => void;
 }
 
-export function WeeklyMeetingAgenda({ open, onOpenChange, tasks, onSaveAta, onUpdateTasks }: WeeklyMeetingAgendaProps) {
+export function WeeklyMeetingAgenda({ open, onOpenChange, tasks, onSaveAta }: WeeklyMeetingAgendaProps) {
   const { toast } = useToast();
   const [agendaItems, setAgendaItems] = React.useState<AgendaItem[]>([]);
   const [selectedAgendaItemId, setSelectedAgendaItemId] = React.useState<string | null>(null);
@@ -52,7 +51,7 @@ export function WeeklyMeetingAgenda({ open, onOpenChange, tasks, onSaveAta, onUp
       id: `pauta-${uuidv4()}`,
       title: newPautaInput,
       notes: '',
-      isTask: false,
+      isFromTask: false,
     };
     setAgendaItems(prev => [...prev, newItem]);
     setNewPautaInput('');
@@ -66,39 +65,6 @@ export function WeeklyMeetingAgenda({ open, onOpenChange, tasks, onSaveAta, onUp
       )
     );
   };
-  
-  const handleCreateTask = () => {
-    if (!selectedAgendaItem || selectedAgendaItem.isTask) {
-        toast({ variant: 'destructive', title: "Isto já é uma tarefa!" });
-        return;
-    }
-
-    const newTask: Task = {
-        id: `TSK-${uuidv4().substring(0, 8)}`,
-        subject: selectedAgendaItem.title,
-        status: 'Aberto',
-        priority: 'Medium',
-        discipline: ['Coordenação'],
-        responsibles: ['A definir'],
-        date: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0], // 1 week from now
-        project: 'Reunião Semanal',
-        assignees: [teamMembers[0]],
-        comments: selectedAgendaItem.notes ? [{
-            id: `CM-${uuidv4()}`,
-            author: teamMembers[0],
-            date: new Date().toISOString(),
-            text: selectedAgendaItem.notes
-        }] : [],
-        summary: selectedAgendaItem.notes || `Tarefa criada a partir da pauta da reunião semanal.`,
-    };
-
-    onUpdateTasks([...tasks, newTask]);
-
-    // Update the agenda item to reflect its new task status
-    setAgendaItems(prev => prev.map(item => item.id === selectedAgendaItemId ? { ...item, isTask: true, originalTask: newTask } : item));
-    
-    toast({ title: "Tarefa Criada!", description: `A tarefa "${newTask.subject}" foi adicionada ao Logbook.` });
-  }
 
   const handleImportTasks = (selectedTaskIds: string[]) => {
       const tasksToImport = tasks.filter(task => selectedTaskIds.includes(task.id));
@@ -106,7 +72,7 @@ export function WeeklyMeetingAgenda({ open, onOpenChange, tasks, onSaveAta, onUp
           id: `pauta-${task.id}`,
           title: task.subject,
           notes: task.summary || '',
-          isTask: true,
+          isFromTask: true,
           originalTask: task
       }));
       
@@ -137,7 +103,7 @@ export function WeeklyMeetingAgenda({ open, onOpenChange, tasks, onSaveAta, onUp
           return itemSummary;
       }).join('\n\n');
 
-      const newAta: Task = {
+      const newAta: Ata = {
         id: `ATA-AI-${uuidv4().substring(0, 8)}`,
         date: format(today, 'yyyy-MM-dd'),
         project: 'Reunião Semanal',
@@ -147,9 +113,6 @@ export function WeeklyMeetingAgenda({ open, onOpenChange, tasks, onSaveAta, onUp
         responsibles: ['Equipe'],
         status: 'Concluído',
         isGenerated: true,
-        priority: 'Medium',
-        assignees: [],
-        comments: [],
     };
     
     onSaveAta(newAta);
@@ -207,7 +170,7 @@ export function WeeklyMeetingAgenda({ open, onOpenChange, tasks, onSaveAta, onUp
                                 <X className="h-4 w-4"/>
                             </Button>
                         </div>
-                        {item.isTask && item.originalTask && <p className="text-xs text-muted-foreground">{item.originalTask.project}</p>}
+                        {item.isFromTask && item.originalTask && <p className="text-xs text-muted-foreground">{item.originalTask.project}</p>}
                     </Card>
                 ))}
                 </div>
@@ -236,12 +199,6 @@ export function WeeklyMeetingAgenda({ open, onOpenChange, tasks, onSaveAta, onUp
                 <div className="p-4 border-b">
                     <div className="flex justify-between items-center">
                         <h3 className="font-semibold text-lg">{selectedAgendaItem.title}</h3>
-                        {!selectedAgendaItem.isTask && (
-                             <Button size="sm" onClick={handleCreateTask}>
-                                <PlusCircle className="mr-2" />
-                                Criar Tarefa no Logbook
-                            </Button>
-                        )}
                     </div>
                      {selectedAgendaItem.originalTask && (
                         <div className="flex gap-4 text-xs text-muted-foreground mt-1">

@@ -1,4 +1,4 @@
-import type { Task, TeamMember, Comment, RenovationStage, Budget, AIIntegration, FinancialProject, CashFlowData, CostCategory, AccountEntry, Competency, Objective, DevelopmentPoint, DisciplineInfo, Checklist } from './types';
+import type { Task, TeamMember, Comment, RenovationStage, Budget, AIIntegration, FinancialProject, CashFlowData, CostCategory, AccountEntry, Competency, Objective, DevelopmentPoint, DisciplineInfo, Checklist, Ata } from './types';
 import { PlaceHolderImages } from './placeholder-images';
 
 const getAvatar = (id: string) => {
@@ -63,7 +63,7 @@ export const comments: Comment[] = [
     { id: 'CM03', author: teamMembers[0], date: '2024-07-29', text: 'I can pick that up. I will create a sub-task for it.' },
 ];
 
-export const tasks: Task[] = [
+export const atas: Ata[] = [
   {
     id: 'ATA01-1',
     date: '2025-07-29',
@@ -72,9 +72,6 @@ export const tasks: Task[] = [
     subject: 'Informada que a emissão ARQ EP R00 de embasamento deve ser mantida em 08/08 pois não poderá ocorrer atraso na entrega do PL (previsto para 20/10/25);',
     responsibles: ['CYRELA PRODUTO'],
     status: 'Concluído',
-    priority: 'Medium',
-    assignees: [],
-    comments: [],
   },
   {
     id: 'ATA01-2',
@@ -84,9 +81,6 @@ export const tasks: Task[] = [
     subject: 'Informado desejo interno de adiantar 1 semana a entrega do Projeto Legal. PRD informou que a data de 20/10 está mantida;',
     responsibles: ['CYRELA PRODUTO'],
     status: 'Concluído',
-    priority: 'Medium',
-    assignees: [],
-    comments: [],
   },
   {
     id: 'ATA01-3',
@@ -96,9 +90,6 @@ export const tasks: Task[] = [
     subject: 'Informado que PRJ contratará o projeto de irrigação após definição das floreiras; Após validação do custo, as floreiras previstas na fachada serão confirmadas;',
     responsibles: ['Berton Engenharia', 'CYRELA PRODUTO'],
     status: 'Pendente',
-    priority: 'Medium',
-    assignees: [],
-    comments: [],
   },
   {
     id: 'ATA01-4',
@@ -108,9 +99,6 @@ export const tasks: Task[] = [
     subject: 'Conforme informação de PRJ, o projeto de caixilho, impermeabilização e acústica está em fase de concorrência;',
     responsibles: ['Berton Engenharia'],
     status: 'Concluído',
-    priority: 'Medium',
-    assignees: [],
-    comments: [],
   },
   {
     id: 'ATA01-5',
@@ -120,10 +108,10 @@ export const tasks: Task[] = [
     subject: 'BERTON acompanhará junto à PRJ a definição do prazo de entrega dos projetos de esquadria, para garantir o atendimento da obra;',
     responsibles: ['Berton Engenharia'],
     status: 'Em Andamento',
-    priority: 'Medium',
-    assignees: [],
-    comments: [],
   },
+];
+
+export const tasks: Task[] = [
   {
     id: 'TSK03',
     date: '2024-08-15',
@@ -372,7 +360,7 @@ export const disciplines: DisciplineInfo[] = [
     { id: 'ARM', name: 'Armações', color: 'hsl(220, 15%, 60%)' },
     { id: 'ASP', name: 'Aspiração Central', color: 'hsl(240, 50%, 60%)' },
     { id: 'AUT', name: 'Automação', color: 'hsl(270, 60%, 70%)' },
-    { id: 'BOM', name: 'Bombeiros', color: 'hsl(25 80% 80%)' },
+    { id: 'BOM', name: 'Bombeiros', color: 'hsl(0, 70%, 50%)' },
     { id: 'DEC', name: 'Decoração', color: 'hsl(330, 80%, 70%)' },
     { id: 'ELE', name: 'Elétrica', color: 'hsl(0 80% 50%)' },
     { id: 'ELEV', name: 'Elevador', color: 'hsl(260 40% 70%)' },

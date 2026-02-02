@@ -39,10 +39,9 @@ interface TasksTableProps {
   data: Task[];
   onUpdateTaskStatus: (taskId: string, status: TaskStatus) => void;
   onDeleteTask: (taskId: string) => void;
-  onEdit: (task: Task) => void;
 }
 
-export function TasksTable({ data, onUpdateTaskStatus, onDeleteTask, onEdit }: TasksTableProps) {
+export function TasksTable({ data, onUpdateTaskStatus, onDeleteTask }: TasksTableProps) {
   const [taskToDelete, setTaskToDelete] = React.useState<Task | null>(null);
   const [taskToView, setTaskToView] = React.useState<Task | null>(null);
 
@@ -133,7 +132,6 @@ export function TasksTable({ data, onUpdateTaskStatus, onDeleteTask, onEdit }: T
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      <DropdownMenuItem onClick={() => onEdit(task)}>Editar Tarefa</DropdownMenuItem>
                       <DropdownMenuItem onClick={() => onUpdateTaskStatus(task.id, 'Concluído')} disabled={task.status === 'Concluído'}>
                         Marcar como Concluído
                       </DropdownMenuItem>

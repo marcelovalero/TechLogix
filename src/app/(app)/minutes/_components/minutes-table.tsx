@@ -18,26 +18,25 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 import { MoreHorizontal } from 'lucide-react';
-import type { Task, TaskStatus } from '@/lib/types';
+import type { Ata, AtaStatus } from '@/lib/types';
 import { BotIcon } from '@/components/icons/bot-icon';
 import { cn } from '@/lib/utils';
 
-interface TasksTableProps {
-  data: Task[];
-  onView: (task: Task) => void;
-  onEdit: (task: Task) => void;
+interface MinutesTableProps {
+  data: Ata[];
+  onView: (task: Ata) => void;
+  onEdit: (task: Ata) => void;
   onDelete: (taskId: string) => void;
 }
 
-export function MinutesTable({ data, onView, onEdit, onDelete }: TasksTableProps) {
-  const getStatusVariant = (status: TaskStatus) => {
+export function MinutesTable({ data, onView, onEdit, onDelete }: MinutesTableProps) {
+  const getStatusVariant = (status: AtaStatus) => {
     switch (status) {
       case 'Concluído':
         return 'secondary';
-      case 'Cancelado':
       case 'Pendente':
         return 'destructive';
-      case 'Em Andamento':
+      case 'Informativo':
         return 'default';
       default:
         return 'outline';
@@ -79,7 +78,6 @@ export function MinutesTable({ data, onView, onEdit, onDelete }: TasksTableProps
               <TableCell>
                 <Badge
                   variant={getStatusVariant(item.status)}
-                  className={cn(item.status === 'Aberto' ? 'bg-accent/20 text-accent border-accent/50' : '')}
                 >
                   {item.status}
                 </Badge>
@@ -94,7 +92,7 @@ export function MinutesTable({ data, onView, onEdit, onDelete }: TasksTableProps
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem onClick={() => onView(item)}>Ver Detalhes</DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => onEdit(item)}>Editar Tarefa</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => onEdit(item)}>Editar Ata</DropdownMenuItem>
                     <DropdownMenuItem onClick={() => onDelete(item.id)} className="text-destructive">
                       Excluir
                     </DropdownMenuItem>

@@ -3,22 +3,22 @@
 import * as React from 'react';
 import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { MinutesTable } from './_components/minutes-table';
+import { MinutesTable } from './minutes-table';
 import { atas as initialAtas, tasks as initialTasks } from '@/lib/data';
 import type { Ata, AtaStatus, Task, TaskStatus } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { PlusCircle, Filter, List, KanbanSquare, NotebookPen } from 'lucide-react';
-import { MinuteDetailsDialog } from './_components/minute-details-dialog';
-import { EditMinuteDialog } from './_components/edit-minute-dialog';
+import { MinuteDetailsDialog } from './minute-details-dialog';
+import { EditMinuteDialog } from './edit-minute-dialog';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Label } from '@/components/ui/label';
-import { KanbanBoard } from './_components/kanban-board';
-import { TasksTable } from './_components/tasks-table';
+import { KanbanBoard } from './kanban-board';
+import { TasksTable } from './tasks-table';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { WeeklyMeetingAgenda } from './_components/weekly-meeting-agenda';
+import { WeeklyMeetingAgenda } from './weekly-meeting-agenda';
 
 export default function LogbookPage() {
   const { toast } = useToast();
@@ -173,11 +173,9 @@ export default function LogbookPage() {
                           </SelectTrigger>
                           <SelectContent>
                             <SelectItem value="all">Todos os Status</SelectItem>
-                            <SelectItem value="Aberto">Aberto</SelectItem>
-                            <SelectItem value="Em Andamento">Em Andamento</SelectItem>
-                            <SelectItem value="Pendente">Pendente</SelectItem>
+                            <SelectItem value="Informativo">Informativo</SelectItem>
                             <SelectItem value="Concluído">Concluído</SelectItem>
-                            <SelectItem value="Cancelado">Cancelado</SelectItem>
+                            <SelectItem value="Pendente">Pendente</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
@@ -241,7 +239,6 @@ export default function LogbookPage() {
         onOpenChange={setIsWeeklyMeetingOpen}
         tasks={tasks}
         onSaveAta={handleSaveMinute}
-        onUpdateTasks={setTasks}
       />
     </>
   );

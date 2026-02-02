@@ -21,69 +21,57 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import type { Task, TaskStatus, TaskPriority, TeamMember } from '@/lib/types';
+import type { Ata, AtaStatus } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { BookCopy, ChevronDown } from 'lucide-react';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Checkbox } from '@/components/ui/checkbox';
-import { disciplines, teamMembers } from '@/lib/data';
+import { disciplines } from '@/lib/data';
 
-interface EditTaskDialogProps {
+interface EditMinuteDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  minute: Partial<Task> | null;
-  onSave: (task: Task) => void;
+  minute: Partial<Ata> | null;
+  onSave: (minute: Ata) => void;
 }
 
-const defaultTask: Omit<Task, 'id'> = {
+const defaultMinute: Omit<Ata, 'id'> = {
   date: new Date().toISOString().split('T')[0],
   project: '',
   discipline: [],
   responsibles: [],
-  status: 'Aberto',
+  status: 'Informativo',
   subject: '',
-  priority: 'Medium',
-  assignees: [],
-  comments: [],
 };
 
 const disciplineOptions = disciplines.map(d => d.name).sort((a,b) => a.localeCompare(b));
-const priorityOptions: TaskPriority[] = ['High', 'Medium', 'Low', 'None'];
 
-export function EditMinuteDialog({ open, onOpenChange, minute: task, onSave }: EditTaskDialogProps) {
+export function EditMinuteDialog({ open, onOpenChange, minute, onSave }: EditMinuteDialogProps) {
   const { toast } = useToast();
-  const [formData, setFormData] = React.useState<Partial<Task>>(defaultTask);
+  const [formData, setFormData] = React.useState<Partial<Ata>>(defaultMinute);
 
   React.useEffect(() => {
     if (open) {
-      if (task) {
-        setFormData(task);
+      if (minute) {
+        setFormData(minute);
       } else {
-        setFormData(defaultTask);
+        setFormData(defaultMinute);
       }
     }
-  }, [task, open]);
+  }, [minute, open]);
 
-  const handleChange = (field: keyof Omit<Task, 'id'>, value: any) => {
+  const handleChange = (field: keyof Omit<Ata, 'id'>, value: any) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
   
-  const handleMultiSelectChange = (field: 'discipline' | 'responsibles' | 'assignees', value: string, checked: boolean) => {
+  const handleMultiSelectChange = (field: 'discipline' | 'responsibles', value: string, checked: boolean) => {
     setFormData(prev => {
-        const currentValues = (prev[field] as string[] | TeamMember[]) || [];
-        
-        if (field === 'assignees') {
-            const newAssignees = checked
-                ? [...(currentValues as TeamMember[]), teamMembers.find(m => m.id === value)!]
-                : (currentValues as TeamMember[]).filter((m) => m.id !== value);
-            return { ...prev, [field]: newAssignees };
-        } else {
-            const newValues = checked
-                ? [...currentValues, value]
-                : currentValues.filter((v) => v !== value);
-            return { ...prev, [field]: newValues };
-        }
+        const currentValues = (prev[field] as string[]) || [];
+        const newValues = checked
+            ? [...currentValues, value]
+            : currentValues.filter((v) => v !== value);
+        return { ...prev, [field]: newValues };
     });
   };
 
@@ -97,16 +85,16 @@ export function EditMinuteDialog({ open, onOpenChange, minute: task, onSave }: E
       return;
     }
 
-    const newTask: Task = {
-      ...defaultTask,
+    const newMinute: Ata = {
+      ...defaultMinute,
       ...formData,
-      id: formData.id || `TSK-AI-${Date.now().toString().slice(-4)}`,
-    } as Task;
+      id: formData.id || `ATA-MANUAL-${Date.now().toString().slice(-6)}`,
+    } as Ata;
 
-    onSave(newTask);
+    onSave(newMinute);
     toast({
-      title: formData.id ? 'Tarefa Atualizada' : 'Tarefa Adicionada',
-      description: `A tarefa no projeto "${newTask.project}" foi salva.`,
+      title: formData.id ? 'Ata Atualizada' : 'Ata Adicionada',
+      description: `A ata no projeto "${newMinute.project}" foi salva.`,
     });
     onOpenChange(false);
   };
@@ -117,9 +105,9 @@ export function EditMinuteDialog({ open, onOpenChange, minute: task, onSave }: E
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <BookCopy className="w-6 h-6 text-primary" />
-            {formData.id ? 'Editar Tarefa' : 'Adicionar Nova Tarefa'}
+            {formData.id ? 'Editar Ata' : 'Adicionar Nova Ata'}
           </DialogTitle>
-          <DialogDescription>Preencha os detalhes da tarefa.</DialogDescription>
+          <DialogDescription>Preencha os detalhes da ata.</DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-4">
           {/* Project, Date */}
@@ -129,39 +117,26 @@ export function EditMinuteDialog({ open, onOpenChange, minute: task, onSave }: E
                 <Input id="project" value={formData.project || ''} onChange={(e) => handleChange('project', e.target.value)} placeholder="Nome do Projeto"/>
             </div>
             <div className="space-y-2">
-                <Label htmlFor="date">Prazo</Label>
+                <Label htmlFor="date">Data</Label>
                 <Input id="date" type="date" value={formData.date || ''} onChange={(e) => handleChange('date', e.target.value)} />
             </div>
           </div>
           {/* Subject */}
           <div className="space-y-2">
-             <Label htmlFor="subject">Assunto (Título da Tarefa)</Label>
-             <Input id="subject" value={formData.subject || ''} onChange={(e) => handleChange('subject', e.target.value)} placeholder="O que precisa ser feito?"/>
+             <Label htmlFor="subject">Assunto (Título da Ata)</Label>
+             <Input id="subject" value={formData.subject || ''} onChange={(e) => handleChange('subject', e.target.value)} placeholder="Do que se trata a ata?"/>
           </div>
-          {/* Status, Priority */}
-          <div className="grid grid-cols-2 gap-4">
-             <div className="space-y-2">
-                <Label>Status</Label>
-                <Select value={formData.status} onValueChange={(value: TaskStatus) => handleChange('status', value)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="Aberto">Aberto</SelectItem>
-                        <SelectItem value="Em Andamento">Em Andamento</SelectItem>
-                        <SelectItem value="Pendente">Pendente</SelectItem>
-                        <SelectItem value="Concluído">Concluído</SelectItem>
-                        <SelectItem value="Cancelado">Cancelado</SelectItem>
-                    </SelectContent>
-                </Select>
-            </div>
-             <div className="space-y-2">
-                <Label>Prioridade</Label>
-                <Select value={formData.priority} onValueChange={(value: TaskPriority) => handleChange('priority', value)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                        {priorityOptions.map(p => <SelectItem key={p} value={p}>{p}</SelectItem>)}
-                    </SelectContent>
-                </Select>
-            </div>
+          {/* Status */}
+          <div className="space-y-2">
+            <Label>Status</Label>
+            <Select value={formData.status} onValueChange={(value: AtaStatus) => handleChange('status', value)}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="Informativo">Informativo</SelectItem>
+                    <SelectItem value="Concluído">Concluído</SelectItem>
+                    <SelectItem value="Pendente">Pendente</SelectItem>
+                </SelectContent>
+            </Select>
           </div>
           {/* Disciplines */}
            <div className="space-y-2">
@@ -191,45 +166,17 @@ export function EditMinuteDialog({ open, onOpenChange, minute: task, onSave }: E
               </PopoverContent>
             </Popover>
           </div>
-           {/* Assignees */}
-           <div className="space-y-2">
-            <Label>Designados</Label>
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button variant="outline" className="w-full justify-between font-normal">
-                  <span className='truncate pr-2'>
-                    {formData.assignees && formData.assignees.length > 0
-                      ? formData.assignees.map(m => m.name).join(', ')
-                      : 'Selecionar membros...'}
-                  </span>
-                  <ChevronDown className="h-4 w-4 opacity-50 flex-shrink-0" />
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" align="start">
-                <ScrollArea className="h-60">
-                  <div className="p-4 space-y-2">
-                    {teamMembers.map((member) => (
-                      <div key={member.id} className="flex items-center space-x-2">
-                        <Checkbox id={`m-${member.id}`} checked={formData.assignees?.some(m => m.id === member.id)} onCheckedChange={(c) => handleMultiSelectChange('assignees', member.id, !!c)}/>
-                        <Label htmlFor={`m-${member.id}`} className="font-normal cursor-pointer w-full">{member.name}</Label>
-                      </div>
-                    ))}
-                  </div>
-                </ScrollArea>
-              </PopoverContent>
-            </Popover>
-          </div>
           {/* Summary / Description */}
           <div className="space-y-2">
-            <Label htmlFor="summary">Resumo (Descrição da Tarefa)</Label>
-            <Textarea id="summary" value={formData.summary || ''} onChange={(e) => handleChange('summary', e.target.value)} placeholder="Descreva com mais detalhes o que precisa ser feito..."/>
+            <Label htmlFor="summary">Resumo (Conteúdo da Ata)</Label>
+            <Textarea id="summary" value={formData.summary || ''} onChange={(e) => handleChange('summary', e.target.value)} placeholder="Descreva o conteúdo da ata..."/>
           </div>
         </div>
         <DialogFooter>
           <DialogClose asChild>
             <Button type="button" variant="outline">Cancelar</Button>
           </DialogClose>
-          <Button type="button" onClick={handleSave}>Salvar Tarefa</Button>
+          <Button type="button" onClick={handleSave}>Salvar Ata</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
