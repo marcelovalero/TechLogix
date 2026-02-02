@@ -9,8 +9,10 @@ import { PlusCircle } from 'lucide-react';
 import type { Checklist, DisciplineInfo, ChecklistItemStatus } from '@/lib/types';
 import { EditDisciplineDialog } from './_components/edit-discipline-dialog';
 import { EditChecklistDialog } from './_components/edit-checklist-dialog';
+import { useToast } from '@/hooks/use-toast';
 
 export default function ChecklistsPage() {
+  const { toast } = useToast();
   const [checklists, setChecklists] = React.useState<Checklist[]>(initialChecklists);
   const [disciplines, setDisciplines] = React.useState<DisciplineInfo[]>(initialDisciplines);
 
@@ -23,19 +25,17 @@ export default function ChecklistsPage() {
 
   const handleSaveChecklist = (newChecklist: Checklist) => {
     setChecklists(prev => [newChecklist, ...prev]);
+     toast({
+      title: 'Item de Checklist Adicionado',
+      description: `O item "${newChecklist.name}" foi criado com sucesso.`,
+    });
   };
   
-  const handleStatusChange = (checklistId: string, itemId: string, newStatus: ChecklistItemStatus) => {
+  const handleStatusChange = (checklistId: string, newStatus: ChecklistItemStatus) => {
     setChecklists(prevChecklists =>
       prevChecklists.map(list => {
         if (list.id === checklistId) {
-          const newItems = list.items.map(item => {
-            if (item.id === itemId) {
-              return { ...item, status: newStatus };
-            }
-            return item;
-          });
-          return { ...list, items: newItems };
+          return { ...list, status: newStatus };
         }
         return list;
       })

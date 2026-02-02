@@ -212,18 +212,15 @@ export type DisciplineInfo = {
 
 export type ChecklistItemStatus = 'pending' | 'checked' | 'unchecked' | 'not_applicable';
 
-export type ChecklistItem = {
+export type Checklist = {
   id: string;
-  text: string;
+  disciplineId: string;
+  name: string; // This is the "Item" from user's request
+  description: string;
+  imageUrl?: string;
   status: ChecklistItemStatus;
 };
 
-export type Checklist = {
-  id: string;
-  disciplineId: string; // e.g., 'ARQ'
-  name: string;
-  items: ChecklistItem[];
-};
 
 export type Prompt = {
   id: string;

@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { v4 as uuidv4 } from 'uuid';
+import Image from 'next/image';
 import {
   Dialog,
   DialogContent,
@@ -23,8 +24,8 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import type { Checklist, DisciplineInfo, ChecklistItem } from '@/lib/types';
-import { PlusCircle } from 'lucide-react';
+import type { Checklist, DisciplineInfo } from '@/lib/types';
+import { PlusCircle, Upload, X } from 'lucide-react';
 
 interface EditChecklistDialogProps {
   open: boolean;
@@ -37,48 +38,49 @@ export function EditChecklistDialog({ open, onOpenChange, onSave, disciplines }:
   const { toast } = useToast();
   const [name, setName] = React.useState('');
   const [disciplineId, setDisciplineId] = React.useState('');
-  const [items, setItems] = React.useState('');
+  const [description, setDescription] = React.useState('');
+  const [imagePreview, setImagePreview] = React.useState<string | null>(null);
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
+
+  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      if (!file.type.startsWith('image/')) {
+        toast({
+          variant: 'destructive',
+          title: 'Arquivo inválido',
+          description: 'Por favor, selecione um arquivo de imagem.',
+        });
+        return;
+      }
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
   const handleSave = () => {
-    if (!name || !disciplineId || !items) {
+    if (!name || !disciplineId) {
       toast({
         variant: 'destructive',
         title: 'Campos obrigatórios',
-        description: 'Preencha todos os campos para criar o checklist.',
+        description: 'Preencha os campos "Item" e "Disciplina" para criar o checklist.',
       });
       return;
     }
 
-    const newItems: ChecklistItem[] = items
-      .split('\n')
-      .filter(line => line.trim() !== '')
-      .map(line => ({
-        id: uuidv4(),
-        text: line.trim(),
-        status: 'pending',
-      }));
-    
-    if (newItems.length === 0) {
-        toast({
-            variant: 'destructive',
-            title: 'Itens de verificação',
-            description: 'Adicione pelo menos um item de verificação.',
-        });
-        return;
-    }
-
     const newChecklist: Checklist = {
-      id: `CHK-${disciplineId}-${Date.now()}`,
+      id: `CHK-ITEM-${Date.now()}`,
       disciplineId,
       name,
-      items: newItems,
+      description,
+      status: 'pending',
+      imageUrl: imagePreview || undefined,
     };
 
     onSave(newChecklist);
-    toast({
-      title: 'Checklist Adicionado',
-      description: `O checklist "${name}" foi criado com sucesso.`,
-    });
     onOpenChange(false);
   };
   
@@ -86,7 +88,11 @@ export function EditChecklistDialog({ open, onOpenChange, onSave, disciplines }:
     if (!open) {
       setName('');
       setDisciplineId('');
-      setItems('');
+      setDescription('');
+      setImagePreview(null);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
     }
   }, [open]);
 
@@ -96,23 +102,23 @@ export function EditChecklistDialog({ open, onOpenChange, onSave, disciplines }:
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <PlusCircle className="w-6 h-6 text-primary" />
-            Adicionar Novo Checklist
+            Adicionar Item de Checklist
           </DialogTitle>
           <DialogDescription>
-            Preencha os detalhes do novo checklist de verificação.
+            Preencha os detalhes do novo item de verificação.
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-4">
           <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="checklist-name" className="text-right">
-              Nome
+            <Label htmlFor="item-name" className="text-right">
+              Item
             </Label>
             <Input
-              id="checklist-name"
+              id="item-name"
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="col-span-3"
-              placeholder="Ex: Verificação de Alvenaria Estrutural"
+              placeholder="Ex: Verificar pé-direito mínimo sob vigas"
             />
           </div>
           <div className="grid grid-cols-4 items-center gap-4">
@@ -131,16 +137,58 @@ export function EditChecklistDialog({ open, onOpenChange, onSave, disciplines }:
             </Select>
           </div>
           <div className="grid grid-cols-4 items-start gap-4">
-            <Label htmlFor="items" className="text-right pt-2">
-              Itens
+            <Label htmlFor="description" className="text-right pt-2">
+              Descrição
             </Label>
             <Textarea
-              id="items"
-              value={items}
-              onChange={(e) => setItems(e.target.value)}
-              className="col-span-3 h-40"
-              placeholder="Adicione um item de verificação por linha..."
+              id="description"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className="col-span-3 h-24"
+              placeholder="Descreva com mais detalhes o que deve ser verificado..."
             />
+          </div>
+          <div className="grid grid-cols-4 items-start gap-4">
+            <Label htmlFor="image" className="text-right pt-2">
+              Imagem
+            </Label>
+            <div className="col-span-3">
+              <Input
+                id="image-upload"
+                type="file"
+                accept="image/*"
+                onChange={handleImageChange}
+                className="hidden"
+                ref={fileInputRef}
+              />
+              {imagePreview ? (
+                <div className="relative w-full h-40 border rounded-md">
+                   <Image src={imagePreview} alt="Preview" layout="fill" objectFit="contain" className="rounded-md" />
+                   <Button 
+                    variant="destructive" 
+                    size="icon" 
+                    className="absolute top-2 right-2 h-6 w-6"
+                    onClick={() => {
+                      setImagePreview(null);
+                      if (fileInputRef.current) fileInputRef.current.value = '';
+                    }}
+                   >
+                     <X className="h-4 w-4" />
+                   </Button>
+                </div>
+              ) : (
+                <Button
+                  variant="outline"
+                  className="w-full h-40 border-dashed"
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  <div className="flex flex-col items-center gap-2 text-muted-foreground">
+                    <Upload className="w-8 h-8" />
+                    <span>Adicionar Imagem</span>
+                  </div>
+                </Button>
+              )}
+            </div>
           </div>
         </div>
         <DialogFooter>
@@ -150,7 +198,7 @@ export function EditChecklistDialog({ open, onOpenChange, onSave, disciplines }:
             </Button>
           </DialogClose>
           <Button type="button" onClick={handleSave}>
-            Salvar Checklist
+            Salvar Item
           </Button>
         </DialogFooter>
       </DialogContent>
