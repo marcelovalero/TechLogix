@@ -94,30 +94,34 @@
     @apply text-muted-foreground transition-colors duration-200;
     --nav-color-hsl: 215 16% 55%;
     border: 1px solid transparent;
-  }
-
-  .nav-link:hover, .nav-link.active {
-    color: hsl(var(--nav-color-hsl));
-    background-color: hsla(var(--nav-color-hsl), 0.1);
-    border-radius: 9999px;
-    box-shadow:
-        0 0 5px hsla(var(--nav-color-hsl), 0.7),
-        0 0 10px hsla(var(--nav-color-hsl), 0.5),
-        0 0 20px hsla(var(--nav-color-hsl), 0.3);
-    
     position: relative;
     z-index: 1;
   }
 
+  /* Style for when hovering over a link */
+  .nav-link:hover {
+    background-color: hsla(var(--nav-color-hsl), 0.1);
+    border-radius: 9999px;
+    /* Text color is NOT changed here, it remains text-muted-foreground */
+  }
+
+  /* Style for when a link is ACTIVE */
+  .nav-link.active {
+    color: hsl(var(--nav-color-hsl)); /* Change text color for the active link */
+    background-color: hsla(var(--nav-color-hsl), 0.1);
+    border-radius: 9999px;
+  }
+
+  /* The oval "stain" pseudo-element for BOTH hover and active states */
   .nav-link.active::before, .nav-link:hover::before {
     content: '';
     position: absolute;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: 150%;
-    height: 110%;
-    background: radial-gradient(ellipse at center, hsla(var(--nav-color-hsl), 0.2) 0%, transparent 70%);
+    width: 170%;
+    height: 100%;
+    background: radial-gradient(ellipse at center, hsla(var(--nav-color-hsl), 0.25) 0%, transparent 70%);
     border-radius: 50%;
     z-index: -1;
     filter: blur(5px);
