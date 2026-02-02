@@ -23,7 +23,7 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import type { Ata, AtaStatus } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
-import { BookCopy, ChevronDown } from 'lucide-react';
+import { BookCopy, ChevronDown, PlusCircle, Trash2 } from 'lucide-react';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -36,32 +36,35 @@ interface EditMinuteDialogProps {
   onSave: (minute: Ata) => void;
 }
 
-const defaultMinute: Omit<Ata, 'id'> = {
+const defaultMinute: Omit<Ata, 'id' | 'subject'> = {
   date: new Date().toISOString().split('T')[0],
   project: '',
   discipline: [],
   responsibles: [],
   status: 'Informativo',
-  subject: '',
+  summary: '',
 };
 
 const disciplineOptions = disciplines.map(d => d.name).sort((a,b) => a.localeCompare(b));
 
 export function EditMinuteDialog({ open, onOpenChange, minute, onSave }: EditMinuteDialogProps) {
   const { toast } = useToast();
-  const [formData, setFormData] = React.useState<Partial<Ata>>(defaultMinute);
+  const [formData, setFormData] = React.useState<Partial<Omit<Ata, 'subject'>>>({});
+  const [subjects, setSubjects] = React.useState<string[]>(['']);
 
   React.useEffect(() => {
     if (open) {
-      if (minute) {
+      if (minute) { // Editing mode
         setFormData(minute);
-      } else {
+        setSubjects(minute.subject ? [minute.subject] : ['']);
+      } else { // Creating mode
         setFormData(defaultMinute);
+        setSubjects(['']);
       }
     }
   }, [minute, open]);
 
-  const handleChange = (field: keyof Omit<Ata, 'id'>, value: any) => {
+  const handleChange = (field: keyof Omit<Ata, 'id' | 'subject'>, value: any) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
   
@@ -74,30 +77,77 @@ export function EditMinuteDialog({ open, onOpenChange, minute, onSave }: EditMin
         return { ...prev, [field]: newValues };
     });
   };
+  
+  const handleSubjectChange = (index: number, value: string) => {
+    const newSubjects = [...subjects];
+    newSubjects[index] = value;
+    setSubjects(newSubjects);
+  };
+
+  const addSubjectInput = () => {
+      setSubjects([...subjects, '']);
+  };
+
+  const removeSubjectInput = (index: number) => {
+      if (subjects.length > 1) {
+          const newSubjects = subjects.filter((_, i) => i !== index);
+          setSubjects(newSubjects);
+      }
+  };
 
   const handleSave = () => {
-    if (!formData.project || !formData.subject) {
+    if (!formData.project) {
       toast({
         variant: 'destructive',
-        title: 'Campos obrigatórios',
-        description: 'Por favor, preencha os campos de projeto e assunto.',
+        title: 'Campo obrigatório',
+        description: 'Por favor, preencha o campo de projeto.',
       });
       return;
     }
+    
+    const validSubjects = subjects.filter(s => s.trim() !== '');
 
-    const newMinute: Ata = {
-      ...defaultMinute,
-      ...formData,
-      id: formData.id || `ATA-MANUAL-${Date.now().toString().slice(-6)}`,
-    } as Ata;
+    if (validSubjects.length === 0) {
+        toast({
+            variant: 'destructive',
+            title: 'Nenhum registro preenchido',
+            description: 'Por favor, adicione pelo menos um assunto para o registro.',
+        });
+        return;
+    }
 
-    onSave(newMinute);
-    toast({
-      title: formData.id ? 'Ata Atualizada' : 'Ata Adicionada',
-      description: `A ata no projeto "${newMinute.project}" foi salva.`,
-    });
+    if (minute) { // Editing existing minute
+         const updatedMinute: Ata = {
+            ...defaultMinute,
+            ...formData,
+            id: minute.id!,
+            subject: validSubjects[0], // Only one subject when editing
+        } as Ata;
+        onSave(updatedMinute);
+        toast({
+            title: 'Registro Atualizado',
+            description: `O registro no projeto "${updatedMinute.project}" foi salvo.`,
+        });
+    } else { // Creating new minutes
+        validSubjects.forEach((subject, index) => {
+            const newMinute: Ata = {
+                ...defaultMinute,
+                ...formData,
+                id: `ATA-MANUAL-${Date.now().toString().slice(-6)}-${index}`,
+                subject: subject,
+            } as Ata;
+            onSave(newMinute);
+        });
+        toast({
+            title: 'Registros Adicionados',
+            description: `${validSubjects.length} registro(s) foram salvos com sucesso.`,
+        });
+    }
+
     onOpenChange(false);
   };
+
+  const isEditing = !!minute;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -105,9 +155,9 @@ export function EditMinuteDialog({ open, onOpenChange, minute, onSave }: EditMin
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <BookCopy className="w-6 h-6 text-primary" />
-            {formData.id ? 'Editar Ata' : 'Adicionar Nova Ata'}
+            {isEditing ? 'Editar Registro' : 'Adicionar Novos Registros'}
           </DialogTitle>
-          <DialogDescription>Preencha os detalhes da ata.</DialogDescription>
+          <DialogDescription>Preencha os detalhes do(s) registro(s).</DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-4">
           {/* Project, Date */}
@@ -122,10 +172,28 @@ export function EditMinuteDialog({ open, onOpenChange, minute, onSave }: EditMin
             </div>
           </div>
           {/* Subject */}
-          <div className="space-y-2">
-             <Label htmlFor="subject">Assunto (Título da Ata)</Label>
-             <Input id="subject" value={formData.subject || ''} onChange={(e) => handleChange('subject', e.target.value)} placeholder="Do que se trata a ata?"/>
-          </div>
+           <div className="space-y-2">
+                <Label htmlFor="subject">Assunto (Título do Registro)</Label>
+                {isEditing ? (
+                     <Input id="subject" value={subjects[0] || ''} onChange={(e) => handleSubjectChange(0, e.target.value)} placeholder="Do que se trata o registro?"/>
+                ) : (
+                    <div className="space-y-3">
+                        {subjects.map((subject, index) => (
+                            <div key={index} className="flex items-center gap-2">
+                                <Input value={subject} onChange={(e) => handleSubjectChange(index, e.target.value)} placeholder={`Assunto do registro #${index + 1}`}/>
+                                {subjects.length > 1 && (
+                                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => removeSubjectInput(index)}>
+                                        <Trash2 className="w-4 h-4 text-destructive"/>
+                                    </Button>
+                                )}
+                            </div>
+                        ))}
+                        <Button variant="outline" size="sm" onClick={addSubjectInput}>
+                            <PlusCircle className="mr-2 h-4 w-4"/> Adicionar outro registro
+                        </Button>
+                    </div>
+                )}
+            </div>
           {/* Status */}
           <div className="space-y-2">
             <Label>Status</Label>
@@ -168,15 +236,15 @@ export function EditMinuteDialog({ open, onOpenChange, minute, onSave }: EditMin
           </div>
           {/* Summary / Description */}
           <div className="space-y-2">
-            <Label htmlFor="summary">Resumo (Conteúdo da Ata)</Label>
-            <Textarea id="summary" value={formData.summary || ''} onChange={(e) => handleChange('summary', e.target.value)} placeholder="Descreva o conteúdo da ata..."/>
+            <Label htmlFor="summary">Resumo (Conteúdo do Registro)</Label>
+            <Textarea id="summary" value={formData.summary || ''} onChange={(e) => handleChange('summary', e.target.value)} placeholder="Descreva o conteúdo do registro..."/>
           </div>
         </div>
         <DialogFooter>
           <DialogClose asChild>
             <Button type="button" variant="outline">Cancelar</Button>
           </DialogClose>
-          <Button type="button" onClick={handleSave}>Salvar Ata</Button>
+          <Button type="button" onClick={handleSave}>Salvar</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

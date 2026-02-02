@@ -22,7 +22,7 @@ import { WeeklyMeetingAgenda } from './_components/weekly-meeting-agenda';
 
 export default function LogbookPage() {
   const { toast } = useToast();
-  const [view, setView] = React.useState<'atas' | 'lista' | 'quadro'>('atas');
+  const [view, setView] = React.useState<'registros' | 'lista' | 'quadro'>('registros');
 
   // State for Atas (minutes)
   const [minutes, setMinutes] = React.useState<Ata[]>(initialAtas);
@@ -54,7 +54,7 @@ export default function LogbookPage() {
       );
     }
     
-    return filtered;
+    return filtered.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   }, [statusFilter, searchFilter, minutes]);
 
 
@@ -88,14 +88,14 @@ export default function LogbookPage() {
       if (exists) {
         return prev.map(m => m.id === minute.id ? minute : m);
       }
-      return [minute, ...prev].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+      return [minute, ...prev];
     });
   }
 
   const handleDeleteMinute = (minuteId: string) => {
     setMinutes(prev => prev.filter(m => m.id !== minuteId));
     toast({
-        title: 'Ata Excluída',
+        title: 'Registro Excluído',
         description: 'O registro foi removido do logbook.'
     })
   }
@@ -114,9 +114,9 @@ export default function LogbookPage() {
     <>
       <PageHeader title="Logbook" navId="minutes">
         <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={() => setView('atas')} data-active={view === 'atas'}>
+            <Button variant="outline" size="sm" onClick={() => setView('registros')} data-active={view === 'registros'}>
                 <List className="mr-2" />
-                <span>Atas</span>
+                <span>Registros</span>
             </Button>
             <Button variant="outline" size="sm" onClick={() => setView('lista')} data-active={view === 'lista'}>
                 <List className="mr-2" />
@@ -137,10 +137,10 @@ export default function LogbookPage() {
         </div>
       </PageHeader>
       
-      {view === 'atas' && (
+      {view === 'registros' && (
         <Card>
           <CardHeader>
-            <CardTitle>Registros do Logbook</CardTitle>
+            <CardTitle>Lista de Registros</CardTitle>
             <CardDescription>
               Aqui estão todos os pontos discutidos e registrados nas atas de reunião e no logbook.
             </CardDescription>

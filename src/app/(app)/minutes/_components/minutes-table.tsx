@@ -24,9 +24,9 @@ import { cn } from '@/lib/utils';
 
 interface MinutesTableProps {
   data: Ata[];
-  onView: (task: Ata) => void;
-  onEdit: (task: Ata) => void;
-  onDelete: (taskId: string) => void;
+  onView: (item: Ata) => void;
+  onEdit: (item: Ata) => void;
+  onDelete: (itemId: string) => void;
 }
 
 export function MinutesTable({ data, onView, onEdit, onDelete }: MinutesTableProps) {
@@ -92,9 +92,9 @@ export function MinutesTable({ data, onView, onEdit, onDelete }: MinutesTablePro
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem onClick={() => onView(item)}>Ver Detalhes</DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => onEdit(item)}>Editar Ata</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => onEdit(item)}>Editar Registro</DropdownMenuItem>
                     <DropdownMenuItem onClick={() => onDelete(item.id)} className="text-destructive">
-                      Excluir
+                      Excluir Registro
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
