@@ -74,7 +74,7 @@ function NavMenu({ isMobile = false }: { isMobile?: boolean }) {
       className={cn(
         isMobile
           ? 'grid gap-2 text-lg font-medium'
-          : 'hidden md:flex items-center gap-1 text-sm font-medium'
+          : 'hidden md:flex items-center gap-4 text-sm font-medium'
       )}
     >
       {isMobile && <Logo />}
