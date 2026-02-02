@@ -1,60 +1,30 @@
 'use client';
 
 import * as React from 'react';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { useToast } from '@/hooks/use-toast';
-import type { Prompt, UserRole } from '@/lib/types';
-import { Badge } from '@/components/ui/badge';
-import { Copy, Edit, Trash2 } from 'lucide-react';
+import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import type { Prompt } from '@/lib/types';
+import { Terminal } from 'lucide-react';
 
 interface PromptCardProps {
   prompt: Prompt;
-  currentUserRole: UserRole;
+  onSelect: (prompt: Prompt) => void;
 }
 
-export function PromptCard({ prompt, currentUserRole }: PromptCardProps) {
-  const { toast } = useToast();
-
-  const handleCopy = () => {
-    navigator.clipboard.writeText(prompt.prompt);
-    toast({
-      title: 'Prompt Copiado!',
-      description: 'O conteúdo do prompt foi copiado para a área de transferência.',
-    });
-  };
-
-  const canManage = currentUserRole === 'Admin' || currentUserRole === 'Gestor de Projetos' || currentUserRole === 'Gestor de Obra';
-
+export function PromptCard({ prompt, onSelect }: PromptCardProps) {
   return (
-    <Card className="flex flex-col">
+    <Card 
+      className="flex flex-col cursor-pointer hover:border-primary/50 transition-colors"
+      onClick={() => onSelect(prompt)}
+    >
       <CardHeader>
-        <CardTitle>{prompt.title}</CardTitle>
+        <div className="flex items-center gap-3 mb-2">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                <Terminal className="h-6 w-6 text-primary" />
+            </div>
+            <CardTitle>{prompt.title}</CardTitle>
+        </div>
         <CardDescription>{prompt.description}</CardDescription>
       </CardHeader>
-      <CardContent className="flex-grow flex flex-col gap-2">
-        <ScrollArea className="h-64 w-full rounded-md border border-border/50 bg-secondary/30 p-4">
-          <p className="text-sm font-mono whitespace-pre-wrap">{prompt.prompt}</p>
-        </ScrollArea>
-      </CardContent>
-      <CardFooter className="flex justify-between items-center">
-        <div>
-          {canManage && (
-            <div className="flex gap-2">
-              <Button variant="ghost" size="sm">
-                <Edit className="mr-2" /> Editar
-              </Button>
-              <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive">
-                <Trash2 className="mr-2" /> Excluir
-              </Button>
-            </div>
-          )}
-        </div>
-        <Button onClick={handleCopy}>
-          <Copy className="mr-2" /> Copiar Prompt
-        </Button>
-      </CardFooter>
     </Card>
   );
 }

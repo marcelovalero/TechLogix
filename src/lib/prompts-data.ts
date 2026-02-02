@@ -95,7 +95,5 @@ Sem células mescladas ou linhas vazias
 RESULTADO ESPERADO
 
 UM RELATÓRIO DE COMPATIBILIZAÇÃO CLARO, EXECUTIVO E UTILIZÁVEL EM REUNIÃO DE COORDENAÇÃO, SEM NECESSIDADE DE INTERPRETAÇÃO ADICIONAL.`,
-    author: 'Marcelo Valero',
-    tags: ['Compatibilização', 'Auditoria', 'Engenharia', 'Arquitetura']
   }
 ];

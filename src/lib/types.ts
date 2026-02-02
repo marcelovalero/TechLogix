@@ -230,6 +230,4 @@ export type Prompt = {
   title: string;
   description: string;
   prompt: string;
-  author: string;
-  tags: string[];
 };
