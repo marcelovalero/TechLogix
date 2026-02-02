@@ -16,31 +16,13 @@ import { Check, X, Minus } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface ChecklistViewProps {
-  initialChecklists: Checklist[];
+  checklists: Checklist[];
   disciplines: DisciplineInfo[];
+  onStatusChange: (checklistId: string, itemId: string, newStatus: ChecklistItemStatus) => void;
 }
 
-export function ChecklistView({ initialChecklists, disciplines }: ChecklistViewProps) {
-  const [checklists, setChecklists] = React.useState(initialChecklists);
-
-  const handleStatusChange = (checklistId: string, itemId: string, newStatus: ChecklistItemStatus) => {
-    setChecklists(prevChecklists =>
-      prevChecklists.map(list => {
-        if (list.id === checklistId) {
-          const newItems = list.items.map(item => {
-            if (item.id === itemId) {
-              const finalStatus = item.status === newStatus ? 'pending' : newStatus;
-              return { ...item, status: finalStatus };
-            }
-            return item;
-          });
-          return { ...list, items: newItems };
-        }
-        return list;
-      })
-    );
-  };
-
+export function ChecklistView({ checklists, disciplines, onStatusChange }: ChecklistViewProps) {
+  
   const calculateProgress = (items: ChecklistItem[]) => {
     const relevantItems = items.filter(item => item.status === 'checked' || item.status === 'unchecked');
     if (relevantItems.length === 0) return 0;
@@ -60,6 +42,11 @@ export function ChecklistView({ initialChecklists, disciplines }: ChecklistViewP
         return 'text-foreground';
     }
   };
+  
+  const handleToggleStatus = (checklistId: string, itemId: string, currentStatus: ChecklistItemStatus, newStatus: ChecklistItemStatus) => {
+    const finalStatus = currentStatus === newStatus ? 'pending' : newStatus;
+    onStatusChange(checklistId, itemId, finalStatus);
+  };
 
 
   if (checklists.length === 0) {
@@ -74,7 +61,7 @@ export function ChecklistView({ initialChecklists, disciplines }: ChecklistViewP
         <CardContent>
           <div className="flex flex-col items-center justify-center h-64 text-center text-muted-foreground border-2 border-dashed border-border rounded-lg">
             <h3 className="text-xl font-semibold">Nenhum checklist encontrado.</h3>
-            <p>Adicione dados de checklist para começar a usar esta funcionalidade.</p>
+            <p>Adicione um novo checklist para começar.</p>
           </div>
         </CardContent>
       </Card>
@@ -127,7 +114,7 @@ export function ChecklistView({ initialChecklists, disciplines }: ChecklistViewP
                             <Tooltip>
                               <TooltipTrigger asChild>
                                 <Label
-                                  onClick={() => handleStatusChange(checklist.id, item.id, 'checked')}
+                                  onClick={() => handleToggleStatus(checklist.id, item.id, item.status, 'checked')}
                                   className={cn("flex h-6 w-6 cursor-pointer items-center justify-center rounded-sm border text-muted-foreground ring-offset-background transition-colors", item.status === 'checked' && 'bg-green-500/20 border-green-500 text-green-500')}
                                 >
                                   <Check className="h-4 w-4" />
@@ -139,7 +126,7 @@ export function ChecklistView({ initialChecklists, disciplines }: ChecklistViewP
                             <Tooltip>
                               <TooltipTrigger asChild>
                                 <Label
-                                  onClick={() => handleStatusChange(checklist.id, item.id, 'unchecked')}
+                                  onClick={() => handleToggleStatus(checklist.id, item.id, item.status, 'unchecked')}
                                   className={cn("flex h-6 w-6 cursor-pointer items-center justify-center rounded-sm border text-muted-foreground ring-offset-background transition-colors", item.status === 'unchecked' && 'bg-red-500/20 border-red-500 text-red-500')}
                                 >
                                   <X className="h-4 w-4" />
@@ -151,7 +138,7 @@ export function ChecklistView({ initialChecklists, disciplines }: ChecklistViewP
                             <Tooltip>
                               <TooltipTrigger asChild>
                                 <Label
-                                  onClick={() => handleStatusChange(checklist.id, item.id, 'not_applicable')}
+                                  onClick={() => handleToggleStatus(checklist.id, item.id, item.status, 'not_applicable')}
                                   className={cn("flex h-6 w-6 cursor-pointer items-center justify-center rounded-sm border text-muted-foreground ring-offset-background transition-colors", item.status === 'not_applicable' && 'bg-slate-500/20 border-slate-500 text-slate-400')}
                                 >
                                   <Minus className="h-4 w-4" />
