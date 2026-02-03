@@ -124,7 +124,7 @@ function NavMenu({ isMobile = false }: { isMobile?: boolean }) {
               <DropdownMenuTrigger asChild>
                 <Button 
                     variant="ghost" 
-                    className={cn('nav-link p-6', isParentActive && 'active')}
+                    className={cn('nav-link p-6 text-base', isParentActive && 'active')}
                     style={{ '--nav-color-hsl': item.color } as React.CSSProperties}
                 >
                   <span translate="no">{item.label}</span>
@@ -150,7 +150,7 @@ function NavMenu({ isMobile = false }: { isMobile?: boolean }) {
             key={item.href}
             href={item.href!}
             className={cn(
-              'nav-link px-3 py-2',
+              'nav-link px-3 py-2 text-base',
               isMobile && 'flex items-center px-4 py-3',
               pathname === item.href && 'active'
             )}
