@@ -173,10 +173,10 @@ export default function LogbookPage() {
         </div>
       </PageHeader>
       
-      <Tabs defaultValue="quadro" className="flex-1 flex flex-col">
+      <Tabs defaultValue="atas" className="flex-1 flex flex-col">
         <TabsList>
-          <TabsTrigger value="quadro">Quadro de Tarefas</TabsTrigger>
           <TabsTrigger value="atas">Registro de Tarefas</TabsTrigger>
+          <TabsTrigger value="quadro">Quadro de Tarefas</TabsTrigger>
         </TabsList>
         <TabsContent value="quadro" className="flex-1 -mx-4">
             <ScrollArea className="h-full">
