@@ -9,9 +9,9 @@ function Logo() {
     <div className="flex items-center justify-center mb-4">
       <div className="w-56">
         <svg viewBox="0 0 250 80" fill="none" xmlns="http://www.w3.org/2000/svg" className="h-full w-auto">
-            <g transform="translate(0, 5)">
-                <path d="M0 27.5C10.1 6.5 35.4 -3.5 54 2.5C51.5 19 33.7 30.7 0 27.5Z" fill="#9d9d9c"/>
-                <path d="M0 32.5C33.7 29.3 51.5 41 54 57.5C35.4 63.5 10.1 53.5 0 32.5Z" fill="#a4202c"/>
+            <g transform="translate(5, 5)">
+                <path d="M0 28 C 55 28, 55 60, 0 60 Z" fill="#a4202c"/>
+                <path d="M0 0 C 45 0, 45 32, 0 32 Z" fill="#9d9d9c"/>
             </g>
             <g transform="translate(70, 0)">
                 <text
