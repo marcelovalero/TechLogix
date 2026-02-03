@@ -105,13 +105,15 @@ export function TaskDialog({ open, onOpenChange, task, onEdit, onDelete }: TaskD
                 </div>
             </div>
             <div className="col-span-1 space-y-6">
-                <div>
-                    <h4 className="font-semibold mb-2 text-muted-foreground">Status</h4>
-                    <Badge variant={task.status === 'Concluído' ? 'secondary' : 'default'}>{task.status}</Badge>
-                </div>
-                <div>
-                    <h4 className="font-semibold mb-2 text-muted-foreground flex items-center"><Flag className="w-4 h-4 mr-2"/> Prioridade</h4>
-                    <Badge variant="outline" className={cn("font-medium", priorityColors[task.priority])}>{task.priority}</Badge>
+                <div className="grid grid-cols-2 gap-4">
+                    <div>
+                        <h4 className="font-semibold mb-2 text-muted-foreground">Status</h4>
+                        <Badge variant={task.status === 'Concluído' ? 'secondary' : 'default'}>{task.status}</Badge>
+                    </div>
+                    <div>
+                        <h4 className="font-semibold mb-2 text-muted-foreground flex items-center gap-1"><Flag className="w-4 h-4"/> Prioridade</h4>
+                        <Badge variant="outline" className={cn("font-medium", priorityColors[task.priority])}>{task.priority}</Badge>
+                    </div>
                 </div>
                  <div>
                     <h4 className="font-semibold mb-2 text-muted-foreground flex items-center"><Calendar className="w-4 h-4 mr-2"/> Prazo</h4>

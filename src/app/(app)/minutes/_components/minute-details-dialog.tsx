@@ -35,7 +35,7 @@ export function MinuteDetailsDialog({ open, onOpenChange, minute }: MinuteDetail
         </DialogHeader>
 
         <div className="grid grid-cols-3 gap-6 mt-4 text-sm">
-            <div className="col-span-3 space-y-6">
+            <div className="col-span-2 space-y-6">
                 {minute.summary && (
                     <div>
                         <h4 className="font-semibold mb-2">Resumo</h4>
