@@ -121,6 +121,10 @@ export default function LogbookPage() {
       setTasks(prev => [task, ...prev]);
   };
   
+  const handleSaveTasksFromAgenda = (newTasks: Task[]) => {
+    setTasks(prev => [...newTasks, ...prev]);
+  };
+  
   const handleUpdateTaskStatus = (taskId: string, status: TaskStatus) => {
     setTasks(prev => prev.map(t => t.id === taskId ? { ...t, status } : t));
   };
@@ -148,7 +152,7 @@ export default function LogbookPage() {
             </Button>
             <Button variant="outline" size="sm" onClick={() => setIsWeeklyMeetingOpen(true)}>
               <NotebookPen className="mr-2" />
-              Iniciar Reunião Semanal
+              Pauta Reunião Semanal
             </Button>
              <Button variant="outline" size="sm" onClick={() => setIsEditTaskOpen(true)}>
               <PlusCircle className="mr-2" />
@@ -267,6 +271,7 @@ export default function LogbookPage() {
         onOpenChange={setIsWeeklyMeetingOpen}
         tasks={tasks}
         onSaveAta={handleSaveAta}
+        onSaveTasks={handleSaveTasksFromAgenda}
       />
     </>
   );

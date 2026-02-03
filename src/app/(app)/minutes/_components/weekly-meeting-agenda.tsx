@@ -8,14 +8,13 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { v4 as uuidv4 } from 'uuid';
 import type { Task, Ata } from '@/lib/types';
-import { Plus, NotebookPen, Import, PlusCircle, X } from 'lucide-react';
-import { teamMembers } from '@/lib/data';
+import { Plus, NotebookPen, Import, X } from 'lucide-react';
 
 type AgendaItem = {
   id: string;
@@ -30,20 +29,53 @@ interface WeeklyMeetingAgendaProps {
   onOpenChange: (open: boolean) => void;
   tasks: Task[];
   onSaveAta: (ata: Ata) => void;
+  onSaveTasks: (tasks: Task[]) => void;
 }
 
-export function WeeklyMeetingAgenda({ open, onOpenChange, tasks, onSaveAta }: WeeklyMeetingAgendaProps) {
+export function WeeklyMeetingAgenda({ open, onOpenChange, tasks, onSaveAta, onSaveTasks }: WeeklyMeetingAgendaProps) {
   const { toast } = useToast();
   const [agendaItems, setAgendaItems] = React.useState<AgendaItem[]>([]);
   const [selectedAgendaItemId, setSelectedAgendaItemId] = React.useState<string | null>(null);
   const [newPautaInput, setNewPautaInput] = React.useState('');
   const [isImporting, setIsImporting] = React.useState(false);
+  const [meetingProject, setMeetingProject] = React.useState('Reunião Semanal');
 
   const activeTasks = tasks.filter(t => t.status !== 'Concluído');
 
   const selectedAgendaItem = React.useMemo(() => {
     return agendaItems.find(item => item.id === selectedAgendaItemId);
   }, [selectedAgendaItemId, agendaItems]);
+
+  // Load draft from localStorage when dialog opens
+  React.useEffect(() => {
+    if (open) {
+      try {
+        const draft = localStorage.getItem('weeklyAgendaDraft');
+        if (draft) {
+          const { items, project } = JSON.parse(draft);
+          setAgendaItems(items || []);
+          setMeetingProject(project || 'Reunião Semanal');
+        }
+      } catch (e) {
+        console.error("Failed to load draft", e);
+        setAgendaItems([]);
+        setMeetingProject('Reunião Semanal');
+      }
+    }
+  }, [open]);
+
+  // Save draft to localStorage whenever it changes
+  React.useEffect(() => {
+    if (open) {
+      try {
+        const draft = JSON.stringify({ items: agendaItems, project: meetingProject });
+        localStorage.setItem('weeklyAgendaDraft', draft);
+      } catch (e) {
+        console.error("Failed to save draft", e);
+      }
+    }
+  }, [agendaItems, meetingProject, open]);
+
 
   const handleAddPautaItem = () => {
     if (newPautaInput.trim() === '') return;
@@ -83,17 +115,17 @@ export function WeeklyMeetingAgenda({ open, onOpenChange, tasks, onSaveAta }: We
       setIsImporting(false);
   }
 
-  const handleFinalizeMeeting = () => {
+  const handleSaveAtaAndTasks = () => {
       if (agendaItems.length === 0) {
-          toast({ variant: "destructive", title: "Pauta vazia", description: "Adicione itens à pauta antes de salvar a ata."});
+          toast({ variant: "destructive", title: "Pauta vazia", description: "Adicione itens à pauta antes de salvar."});
           return;
       }
       
       const today = new Date();
+      
+      // 1. Create and save the meeting minute (Ata)
       const dateFormatted = format(today, "dd 'de' MMMM 'de' yyyy", { locale: ptBR });
-      let summary = `Ata de Reunião Semanal - ${dateFormatted}\n\n`;
-
-      summary += '--- PAUTA E ANOTAÇÕES ---\n';
+      let summary = `Ata de Reunião Semanal - ${dateFormatted}\n\nProjeto: ${meetingProject}\n\n--- PAUTA E ANOTAÇÕES ---\n`;
       summary += agendaItems.map(item => {
           const taskStatus = item.originalTask ? `[${item.originalTask.status}] ` : '';
           let itemSummary = `• ${taskStatus}${item.title}`;
@@ -106,29 +138,42 @@ export function WeeklyMeetingAgenda({ open, onOpenChange, tasks, onSaveAta }: We
       const newAta: Ata = {
         id: `ATA-AI-${uuidv4().substring(0, 8)}`,
         date: format(today, 'yyyy-MM-dd'),
-        project: 'Reunião Semanal',
+        project: meetingProject,
         discipline: ['Coordenação'],
         subject: `Ata da Reunião Semanal - ${dateFormatted}`,
         summary: summary,
         responsibles: ['Equipe'],
         status: 'Concluído',
         isGenerated: true,
-    };
+      };
+      onSaveAta(newAta);
+
+      // 2. Create tasks from agenda items with notes
+      const tasksToCreate: Task[] = agendaItems
+        .filter(item => item.notes.trim() !== '')
+        .map(item => ({
+            id: `TSK-AGENDA-${Date.now().toString().slice(-6)}-${Math.random().toString(36).substring(2, 6)}`,
+            subject: `[Ata] ${item.title}`,
+            summary: item.notes,
+            status: 'Aberto',
+            date: new Date(new Date().setDate(today.getDate() + 7)).toISOString().split('T')[0], // Due in 7 days
+            project: item.originalTask?.project || meetingProject,
+            discipline: item.originalTask?.discipline || ['Coordenação'],
+            responsibles: item.originalTask?.responsibles || ['Equipe'],
+            assignees: item.originalTask?.assignees || [],
+            priority: 'Medium',
+            comments: [],
+        }));
+
+    if (tasksToCreate.length > 0) {
+        onSaveTasks(tasksToCreate);
+    }
     
-    onSaveAta(newAta);
-    toast({ title: 'Reunião Finalizada', description: 'A ata foi salva com sucesso no Logbook.' });
+    // 3. Show confirmation and clean up
+    toast({ title: 'Reunião Salva', description: `Ata da reunião e ${tasksToCreate.length} tarefa(s) foram criadas.` });
+    localStorage.removeItem('weeklyAgendaDraft');
     onOpenChange(false);
   }
-
-  React.useEffect(() => {
-    if (!open) {
-      // Reset state when closing
-      setAgendaItems([]);
-      setSelectedAgendaItemId(null);
-      setNewPautaInput('');
-      setIsImporting(false);
-    }
-  }, [open]);
   
   React.useEffect(() => {
     if (agendaItems.length > 0 && !selectedAgendaItemId) {
@@ -147,7 +192,13 @@ export function WeeklyMeetingAgenda({ open, onOpenChange, tasks, onSaveAta }: We
             <NotebookPen className="w-6 h-6" />
             Pauta da Reunião Semanal
           </DialogTitle>
-          <DialogDescription>{format(new Date(), "EEEE, dd 'de' MMMM 'de' yyyy", { locale: ptBR })}</DialogDescription>
+          <div className="flex items-center gap-4 pt-1">
+            <DialogDescription>{format(new Date(), "EEEE, dd 'de' MMMM 'de' yyyy", { locale: ptBR })}</DialogDescription>
+            <div className="flex items-center gap-2">
+                <Label htmlFor="meeting-project" className="text-sm text-muted-foreground">Projeto:</Label>
+                <Input id="meeting-project" value={meetingProject} onChange={(e) => setMeetingProject(e.target.value)} className="h-8 w-48 bg-card/50" />
+            </div>
+          </div>
         </DialogHeader>
         
         <div className="flex-1 grid grid-cols-3 gap-0 overflow-hidden">
@@ -231,9 +282,9 @@ export function WeeklyMeetingAgenda({ open, onOpenChange, tasks, onSaveAta }: We
 
         <DialogFooter className="p-4 border-t">
           <DialogClose asChild>
-            <Button variant="outline">Cancelar</Button>
+            <Button variant="outline">Fechar</Button>
           </DialogClose>
-          <Button onClick={handleFinalizeMeeting}>Finalizar e Salvar Ata</Button>
+          <Button onClick={handleSaveAtaAndTasks}>Salvar como Ata</Button>
         </DialogFooter>
 
          <Dialog open={isImporting} onOpenChange={setIsImporting}>
