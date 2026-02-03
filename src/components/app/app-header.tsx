@@ -39,11 +39,13 @@ function Logo() {
     <Link href="/dashboard" className="flex items-center mr-4">
       <div className="w-56">
         <svg viewBox="0 0 300 62" fill="none" xmlns="http://www.w3.org/2000/svg" className="h-full w-auto">
-          <path d="M21.5293 0L38.9915 0C55.4389 0 57.5193 11.2392 51.0425 18.0699C44.5658 24.9005 32.551 29.5 21.5293 29.5H0V0H21.5293Z" fill="hsl(var(--muted-foreground))"/>
-          <path d="M0 32.5H21.5293C32.551 32.5 44.5658 37.0995 51.0425 43.9301C57.5193 50.7608 55.4389 62 38.9915 62H0V32.5Z" fill="hsl(var(--logo-red))"/>
-          <text x="75" y="30" fontFamily="Space Grotesk, sans-serif" fontSize="28" fontWeight="bold" fill="hsl(var(--foreground))">BERTON</text>
-          <rect x="75" y="37" width="160" height="2" fill="hsl(var(--foreground))"/>
-          <text x="75" y="55" fontFamily="Space Grotesk, sans-serif" fontSize="12" letterSpacing="4" fill="hsl(var(--foreground))">ENGENHARIA</text>
+          <g>
+            <path d="M22.6,0 L43.1,0 L20.5,29.5 L0,29.5 Z" fill="hsl(var(--muted-foreground))"/>
+            <path d="M0,32.5 L22.6,32.5 L61.9,62 L39.3,62 Z" fill="hsl(var(--logo-red))"/>
+          </g>
+          <text x="75" y="30" fontFamily="Space Grotesk, sans-serif" fontSize="28" fontWeight="bold" fill="hsl(var(--foreground))" fontStyle="italic">BERTON</text>
+          <rect x="75" y="37" width="160" height="2" fill="hsl(var(--logo-red))"/>
+          <text x="75" y="55" fontFamily="Space Grotesk, sans-serif" fontSize="12" letterSpacing="4" fill="hsl(var(--muted-foreground))">ENGENHARIA</text>
         </svg>
       </div>
     </Link>
@@ -122,7 +124,7 @@ function NavMenu({ isMobile = false }: { isMobile?: boolean }) {
               <DropdownMenuTrigger asChild>
                 <Button 
                     variant="ghost" 
-                    className={cn('nav-link', isParentActive && 'active')}
+                    className={cn('nav-link text-lg p-6', isParentActive && 'active')}
                     style={{ '--nav-color-hsl': item.color } as React.CSSProperties}
                 >
                   <span translate="no">{item.label}</span>
@@ -148,7 +150,7 @@ function NavMenu({ isMobile = false }: { isMobile?: boolean }) {
             key={item.href}
             href={item.href!}
             className={cn(
-              'nav-link px-3 py-2',
+              'nav-link px-3 py-2 text-lg',
               isMobile && 'flex items-center px-4 py-3',
               pathname === item.href && 'active'
             )}
