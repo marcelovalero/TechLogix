@@ -38,14 +38,34 @@ function Logo() {
   return (
     <Link href="/dashboard" className="flex items-center mr-4">
       <div className="w-56">
-        <svg viewBox="0 0 300 62" fill="none" xmlns="http://www.w3.org/2000/svg" className="h-full w-auto">
-          <g>
-            <path d="M21.5 29.5C21.5 13.2 31 0 45.6 0H25.4C13 0 0 16.5 0 29.5H21.5Z" fill="hsl(var(--logo-gray))" />
-            <path d="M0 32.5C0 45.5 13 62 25.4 62H45.6C31 62 21.5 48.8 21.5 32.5H0Z" fill="hsl(var(--logo-red))" />
+        <svg viewBox="0 0 250 80" fill="none" xmlns="http://www.w3.org/2000/svg" className="h-full w-auto">
+          <g transform="translate(0, 5)">
+            <path d="M0 27.5C10.1 6.5 35.4 -3.5 54 2.5C51.5 19 33.7 30.7 0 27.5Z" fill="hsl(var(--logo-gray))"/>
+            <path d="M0 32.5C33.7 29.3 51.5 41 54 57.5C35.4 63.5 10.1 53.5 0 32.5Z" fill="hsl(var(--logo-red))"/>
           </g>
-          <text x="75" y="30" fontFamily="Space Grotesk, sans-serif" fontSize="28" fontWeight="bold" fill="hsl(var(--foreground))">BERTON</text>
-          <rect x="75" y="37" width="160" height="2" fill="hsl(var(--logo-red))"/>
-          <text x="75" y="55" fontFamily="Space Grotesk, sans-serif" fontSize="12" letterSpacing="4" fill="hsl(var(--logo-gray))">ENGENHARIA</text>
+          <g transform="translate(70, 0)">
+            <text 
+              x="0" y="45" 
+              fontFamily="Space Grotesk, sans-serif" 
+              fontSize="38" 
+              fontWeight="bold" 
+              fill="hsl(var(--foreground))" 
+              stroke="hsl(var(--background))" 
+              strokeWidth="2.5" 
+              paintOrder="stroke"
+            >
+              BERTON
+            </text>
+            <text 
+              x="0" y="68" 
+              fontFamily="Space Grotesk, sans-serif" 
+              fontSize="14" 
+              fill="hsl(var(--foreground))" 
+              letterSpacing="2.5"
+            >
+              ENGENHARIA
+            </text>
+          </g>
         </svg>
       </div>
     </Link>
