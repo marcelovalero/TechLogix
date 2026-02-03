@@ -176,7 +176,7 @@ export default function LogbookPage() {
       <Tabs defaultValue="quadro" className="flex-1 flex flex-col">
         <TabsList>
           <TabsTrigger value="quadro">Quadro de Tarefas</TabsTrigger>
-          <TabsTrigger value="atas">Registro de Atas</TabsTrigger>
+          <TabsTrigger value="atas">Registro de Tarefas</TabsTrigger>
         </TabsList>
         <TabsContent value="quadro" className="flex-1 -mx-4">
             <ScrollArea className="h-full">
@@ -188,9 +188,9 @@ export default function LogbookPage() {
         <TabsContent value="atas">
              <Card>
                 <CardHeader>
-                    <CardTitle>Lista de Atas</CardTitle>
+                    <CardTitle>Lista de Tarefas</CardTitle>
                     <CardDescription>
-                    Aqui estão todos os pontos discutidos e registrados nas atas de reunião e no logbook.
+                    Aqui estão todos os pontos e tarefas registrados nas atas de reunião e no logbook.
                     </CardDescription>
                 </CardHeader>
                 <CardContent>

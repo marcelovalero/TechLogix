@@ -68,12 +68,12 @@ export function EditMinuteDialog({ open, onOpenChange, minute, onSave }: EditMin
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
   
-  const handleMultiSelectChange = (field: 'discipline' | 'responsibles', value: string, checked: boolean) => {
+  const handleMultiSelectChange = (field: 'discipline' | 'responsibles', value: string) => {
     setFormData(prev => {
         const currentValues = (prev[field] as string[]) || [];
-        const newValues = checked
-            ? [...currentValues, value]
-            : currentValues.filter((v) => v !== value);
+        const newValues = currentValues.includes(value)
+            ? currentValues.filter((v) => v !== value)
+            : [...currentValues, value];
         return { ...prev, [field]: newValues };
     });
   };
@@ -225,7 +225,7 @@ export function EditMinuteDialog({ open, onOpenChange, minute, onSave }: EditMin
                   <div className="p-4 space-y-2">
                     {disciplineOptions.map((option) => (
                       <div key={option} className="flex items-center space-x-2">
-                        <Checkbox id={`d-${option}`} checked={formData.discipline?.includes(option)} onCheckedChange={(c) => handleMultiSelectChange('discipline', option, !!c)}/>
+                        <Checkbox id={`d-${option}`} checked={formData.discipline?.includes(option)} onCheckedChange={() => handleMultiSelectChange('discipline', option)}/>
                         <Label htmlFor={`d-${option}`} className="font-normal cursor-pointer w-full">{option}</Label>
                       </div>
                     ))}
