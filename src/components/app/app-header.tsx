@@ -43,7 +43,7 @@ function Logo() {
             <path d="M22.6,0 L43.1,0 L20.5,29.5 L0,29.5 Z" fill="hsl(var(--muted-foreground))"/>
             <path d="M0,32.5 L22.6,32.5 L61.9,62 L39.3,62 Z" fill="hsl(var(--logo-red))"/>
           </g>
-          <text x="75" y="30" fontFamily="Space Grotesk, sans-serif" fontSize="28" fontWeight="bold" fill="hsl(var(--foreground))" fontStyle="italic">BERTON</text>
+          <text x="75" y="30" fontFamily="Space Grotesk, sans-serif" fontSize="28" fontWeight="bold" fill="hsl(var(--foreground))">BERTON</text>
           <rect x="75" y="37" width="160" height="2" fill="hsl(var(--logo-red))"/>
           <text x="75" y="55" fontFamily="Space Grotesk, sans-serif" fontSize="12" letterSpacing="4" fill="hsl(var(--muted-foreground))">ENGENHARIA</text>
         </svg>
@@ -76,7 +76,7 @@ function NavMenu({ isMobile = false }: { isMobile?: boolean }) {
       className={cn(
         isMobile
           ? 'grid gap-2 text-lg font-medium'
-          : 'hidden md:flex items-center gap-8 text-base font-medium'
+          : 'hidden md:flex items-center gap-8 text-lg font-medium'
       )}
     >
       {isMobile && <Logo />}
@@ -124,7 +124,7 @@ function NavMenu({ isMobile = false }: { isMobile?: boolean }) {
               <DropdownMenuTrigger asChild>
                 <Button 
                     variant="ghost" 
-                    className={cn('nav-link text-lg p-6', isParentActive && 'active')}
+                    className={cn('nav-link p-6', isParentActive && 'active')}
                     style={{ '--nav-color-hsl': item.color } as React.CSSProperties}
                 >
                   <span translate="no">{item.label}</span>
@@ -150,7 +150,7 @@ function NavMenu({ isMobile = false }: { isMobile?: boolean }) {
             key={item.href}
             href={item.href!}
             className={cn(
-              'nav-link px-3 py-2 text-lg',
+              'nav-link px-3 py-2',
               isMobile && 'flex items-center px-4 py-3',
               pathname === item.href && 'active'
             )}
