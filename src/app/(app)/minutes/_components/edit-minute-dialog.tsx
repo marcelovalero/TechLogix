@@ -110,8 +110,8 @@ export function EditMinuteDialog({ open, onOpenChange, minute, onSave }: EditMin
     if (validSubjects.length === 0) {
         toast({
             variant: 'destructive',
-            title: 'Nenhum registro preenchido',
-            description: 'Por favor, adicione pelo menos um assunto para o registro.',
+            title: 'Nenhuma ata preenchida',
+            description: 'Por favor, adicione pelo menos um assunto para a ata.',
         });
         return;
     }
@@ -125,8 +125,8 @@ export function EditMinuteDialog({ open, onOpenChange, minute, onSave }: EditMin
         } as Ata;
         onSave(updatedMinute);
         toast({
-            title: 'Registro Atualizado',
-            description: `O registro no projeto "${updatedMinute.project}" foi salvo.`,
+            title: 'Ata Atualizada',
+            description: `A ata no projeto "${updatedMinute.project}" foi salva.`,
         });
     } else { // Creating new minutes
         validSubjects.forEach((subject, index) => {
@@ -139,8 +139,8 @@ export function EditMinuteDialog({ open, onOpenChange, minute, onSave }: EditMin
             onSave(newMinute);
         });
         toast({
-            title: 'Registros Adicionados',
-            description: `${validSubjects.length} registro(s) foram salvos com sucesso.`,
+            title: 'Atas Adicionadas',
+            description: `${validSubjects.length} ata(s) foram salvas com sucesso.`,
         });
     }
 
@@ -155,9 +155,9 @@ export function EditMinuteDialog({ open, onOpenChange, minute, onSave }: EditMin
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <BookCopy className="w-6 h-6 text-primary" />
-            {isEditing ? 'Editar Registro' : 'Adicionar Novos Registros'}
+            {isEditing ? 'Editar Ata' : 'Adicionar Novas Atas'}
           </DialogTitle>
-          <DialogDescription>Preencha os detalhes do(s) registro(s).</DialogDescription>
+          <DialogDescription>Preencha os detalhes da(s) ata(s).</DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-4">
           {/* Project, Date */}
@@ -173,14 +173,14 @@ export function EditMinuteDialog({ open, onOpenChange, minute, onSave }: EditMin
           </div>
           {/* Subject */}
            <div className="space-y-2">
-                <Label htmlFor="subject">Assunto (Título do Registro)</Label>
+                <Label htmlFor="subject">Assunto (Título da Ata)</Label>
                 {isEditing ? (
-                     <Input id="subject" value={subjects[0] || ''} onChange={(e) => handleSubjectChange(0, e.target.value)} placeholder="Do que se trata o registro?"/>
+                     <Input id="subject" value={subjects[0] || ''} onChange={(e) => handleSubjectChange(0, e.target.value)} placeholder="Do que se trata a ata?"/>
                 ) : (
                     <div className="space-y-3">
                         {subjects.map((subject, index) => (
                             <div key={index} className="flex items-center gap-2">
-                                <Input value={subject} onChange={(e) => handleSubjectChange(index, e.target.value)} placeholder={`Assunto do registro #${index + 1}`}/>
+                                <Input value={subject} onChange={(e) => handleSubjectChange(index, e.target.value)} placeholder={`Assunto da ata #${index + 1}`}/>
                                 {subjects.length > 1 && (
                                     <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => removeSubjectInput(index)}>
                                         <Trash2 className="w-4 h-4 text-destructive"/>
@@ -189,7 +189,7 @@ export function EditMinuteDialog({ open, onOpenChange, minute, onSave }: EditMin
                             </div>
                         ))}
                         <Button variant="outline" size="sm" onClick={addSubjectInput}>
-                            <PlusCircle className="mr-2 h-4 w-4"/> Adicionar outro registro
+                            <PlusCircle className="mr-2 h-4 w-4"/> Adicionar outra ata
                         </Button>
                     </div>
                 )}
@@ -236,8 +236,8 @@ export function EditMinuteDialog({ open, onOpenChange, minute, onSave }: EditMin
           </div>
           {/* Summary / Description */}
           <div className="space-y-2">
-            <Label htmlFor="summary">Resumo (Conteúdo do Registro)</Label>
-            <Textarea id="summary" value={formData.summary || ''} onChange={(e) => handleChange('summary', e.target.value)} placeholder="Descreva o conteúdo do registro..."/>
+            <Label htmlFor="summary">Resumo (Conteúdo da Ata)</Label>
+            <Textarea id="summary" value={formData.summary || ''} onChange={(e) => handleChange('summary', e.target.value)} placeholder="Descreva o conteúdo da ata..."/>
           </div>
         </div>
         <DialogFooter>
