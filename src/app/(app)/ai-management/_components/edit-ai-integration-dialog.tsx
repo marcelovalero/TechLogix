@@ -21,7 +21,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import type { AIIntegration, AIType, AIAccessMethod } from '@/lib/types';
+import type { AIIntegration, AIType, AIAccessMethod, AICategory, AIIntegrationStatus } from '@/lib/types';
 import { BrainCircuit } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
@@ -35,9 +35,10 @@ interface EditAIIntegrationDialogProps {
 const defaultIntegration: Omit<AIIntegration, 'id'> = {
   name: '',
   description: '',
-  type: 'other',
+  type: 'IA Generativa',
+  category: 'Outro',
   accessMethod: 'api',
-  status: 'inactive',
+  status: 'Inativa',
   config: {},
   notes: '',
 };
@@ -57,6 +58,16 @@ export function EditAIIntegrationDialog({ open, onOpenChange, integration, onSav
   const handleChange = (field: keyof Omit<AIIntegration, 'id'>, value: any) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
+  
+  const handleConfigChange = (field: keyof AIIntegration['config'], value: string) => {
+      setFormData(prev => ({
+          ...prev,
+          config: {
+              ...prev.config,
+              [field]: value,
+          }
+      }))
+  }
 
   const handleSave = () => {
     const newIntegration: AIIntegration = {
@@ -65,8 +76,8 @@ export function EditAIIntegrationDialog({ open, onOpenChange, integration, onSav
     };
     onSave(newIntegration);
     toast({
-        title: integration ? 'Integration Updated' : 'Integration Added',
-        description: `The configuration for "${newIntegration.name}" has been saved.`
+        title: integration ? 'Integração Atualizada' : 'Integração Adicionada',
+        description: `A configuração para "${newIntegration.name}" foi salva.`
     })
     onOpenChange(false);
   };
@@ -77,46 +88,61 @@ export function EditAIIntegrationDialog({ open, onOpenChange, integration, onSav
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <BrainCircuit className="w-6 h-6 text-primary" />
-            {integration ? 'Edit AI Integration' : 'Add New AI Integration'}
+            {integration ? 'Editar Conector de IA' : 'Adicionar Novo Conector'}
           </DialogTitle>
           <DialogDescription>
-            Configure the details for the external AI service. No real integration will be made at this point.
+            Configure os detalhes do serviço externo. Nenhuma chave de API real é necessária neste momento.
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-4">
           <div className="grid grid-cols-4 items-center gap-4">
             <Label htmlFor="name" className="text-right">
-              Name
+              Nome
             </Label>
             <Input id="name" value={formData.name} onChange={(e) => handleChange('name', e.target.value)} className="col-span-3" placeholder="e.g., Genkit Transcription" />
           </div>
           <div className="grid grid-cols-4 items-center gap-4">
             <Label htmlFor="description" className="text-right">
-              Description
+              Descrição
             </Label>
-            <Input id="description" value={formData.description} onChange={(e) => handleChange('description', e.target.value)} className="col-span-3" placeholder="Briefly describe what this AI does"/>
+            <Input id="description" value={formData.description} onChange={(e) => handleChange('description', e.target.value)} className="col-span-3" placeholder="Breve descrição da função deste conector"/>
           </div>
           <div className="grid grid-cols-4 items-center gap-4">
             <Label htmlFor="type" className="text-right">
-              Type
+              Tipo
             </Label>
             <Select value={formData.type} onValueChange={(value: AIType) => handleChange('type', value)}>
               <SelectTrigger className="col-span-3">
-                <SelectValue placeholder="Select a type" />
+                <SelectValue placeholder="Selecione um tipo" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="transcription">Transcription</SelectItem>
-                <SelectItem value="summary">Summary</SelectItem>
-                <SelectItem value="analysis">Analysis</SelectItem>
-                <SelectItem value="chatbot">Chatbot</SelectItem>
-                <SelectItem value="image_generation">Image Generation</SelectItem>
-                <SelectItem value="other">Other</SelectItem>
+                <SelectItem value="IA Generativa">IA Generativa</SelectItem>
+                <SelectItem value="IA Analítica">IA Analítica</SelectItem>
+                <SelectItem value="API Externa">API Externa</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+           <div className="grid grid-cols-4 items-center gap-4">
+            <Label htmlFor="category" className="text-right">
+              Categoria
+            </Label>
+            <Select value={formData.category} onValueChange={(value: AICategory) => handleChange('category', value)}>
+              <SelectTrigger className="col-span-3">
+                <SelectValue placeholder="Selecione uma categoria" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="Geração de texto">Geração de Texto</SelectItem>
+                <SelectItem value="Análise">Análise</SelectItem>
+                <SelectItem value="Classificação">Classificação</SelectItem>
+                <SelectItem value="Validação">Validação</SelectItem>
+                <SelectItem value="Orquestração">Orquestração</SelectItem>
+                <SelectItem value="Outro">Outro</SelectItem>
               </SelectContent>
             </Select>
           </div>
           <div className="grid grid-cols-4 items-center gap-4">
             <Label htmlFor="accessMethod" className="text-right">
-              Access Method
+              Método de Acesso
             </Label>
             <Select value={formData.accessMethod} onValueChange={(value: AIAccessMethod) => handleChange('accessMethod', value)}>
               <SelectTrigger className="col-span-3">
@@ -129,20 +155,47 @@ export function EditAIIntegrationDialog({ open, onOpenChange, integration, onSav
               </SelectContent>
             </Select>
           </div>
+           <div className="grid grid-cols-4 items-center gap-4">
+            <Label htmlFor="status" className="text-right">
+              Status
+            </Label>
+            <Select value={formData.status} onValueChange={(value: AIIntegrationStatus) => handleChange('status', value)}>
+              <SelectTrigger className="col-span-3">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="Inativa">Inativa (Sem chave)</SelectItem>
+                <SelectItem value="Configurada">Configurada (Estrutura pronta)</SelectItem>
+                <SelectItem value="Ativa">Ativa (Chave inserida)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+           <div className="grid grid-cols-4 items-center gap-4">
+            <Label htmlFor="apiKey" className="text-right">
+              API Key (Opcional)
+            </Label>
+            <Input id="apiKey" value={formData.config.apiKey || ''} onChange={(e) => handleConfigChange('apiKey', e.target.value)} className="col-span-3" placeholder="Nenhuma chave necessária agora" />
+          </div>
+           <div className="grid grid-cols-4 items-center gap-4">
+            <Label htmlFor="endpoint" className="text-right">
+              Endpoint (Opcional)
+            </Label>
+            <Input id="endpoint" value={formData.config.endpoint || ''} onChange={(e) => handleConfigChange('endpoint', e.target.value)} className="col-span-3" placeholder="URL da API, se aplicável" />
+          </div>
            <div className="grid grid-cols-4 items-start gap-4">
             <Label htmlFor="notes" className="text-right pt-2">
-              Technical Notes
+              Observações Técnicas
             </Label>
-             <Textarea id="notes" value={formData.notes} onChange={(e) => handleChange('notes', e.target.value)} className="col-span-3" placeholder="e.g., API endpoint, required headers, version..." />
+             <Textarea id="notes" value={formData.notes} onChange={(e) => handleChange('notes', e.target.value)} className="col-span-3" placeholder="e.g., Modelo específico, cabeçalhos necessários, versão..." />
           </div>
         </div>
         <DialogFooter>
           <DialogClose asChild>
             <Button type="button" variant="outline">
-              Cancel
+              Cancelar
             </Button>
           </DialogClose>
-          <Button type="button" onClick={handleSave}>Save Configuration</Button>
+          <Button type="button" onClick={handleSave}>Salvar Configuração</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

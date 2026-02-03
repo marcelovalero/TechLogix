@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import type { ScheduleTask, Ata } from '@/lib/types';
+import type { ScheduleTask, Ata, AIIntegration } from '@/lib/types';
 import { generateMinutesFromAudio } from '@/ai/flows/generate-minutes-from-audio-flow';
 import { BotIcon } from '@/components/icons/bot-icon';
 import { Loader2, Upload } from 'lucide-react';
@@ -45,6 +45,30 @@ export function TranscribeAudioDialog({
   const handleGenerate = async () => {
     if (!task || !audioFile) return;
 
+    // Defensive check for AI integration status
+    try {
+      const storedIntegrations = localStorage.getItem('aiIntegrationsData');
+      const integrations: AIIntegration[] = storedIntegrations ? JSON.parse(storedIntegrations) : [];
+      const transcriptionIntegration = integrations.find(i => i.name === 'Genkit Transcription');
+
+      if (!transcriptionIntegration || transcriptionIntegration.status !== 'Ativa') {
+        toast({
+          variant: 'destructive',
+          title: 'IA não configurada',
+          description: 'O serviço de transcrição não está ativo. Por favor, ative-o na Gestão de IA.',
+        });
+        return;
+      }
+    } catch (e) {
+      console.error("Could not verify AI integration status:", e);
+      toast({
+          variant: 'destructive',
+          title: 'Erro de Configuração',
+          description: 'Não foi possível verificar a configuração da IA. Contate o suporte.',
+      });
+      return;
+    }
+
     setLoading(true);
 
     const reader = new FileReader();
@@ -59,8 +83,6 @@ export function TranscribeAudioDialog({
           audioDataUri: base64Audio,
         });
 
-        // This is not ideal, but it's a simple way to communicate between pages without a global state manager.
-        // The Minutes/Logbook page will pick this up on its next render.
         const storedMinutes: Ata[] = JSON.parse(
           localStorage.getItem('minutesData') || '[]'
         );

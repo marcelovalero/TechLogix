@@ -29,6 +29,10 @@ const defaultPrompt: Omit<Prompt, 'id'> = {
   title: '',
   description: '',
   prompt: '',
+  version: '1.0',
+  purpose: '',
+  preferredAIId: '',
+  fallbackAIId: '',
 };
 
 export function EditPromptDialog({ open, onOpenChange, prompt, onSave }: EditPromptDialogProps) {
@@ -90,6 +94,26 @@ export function EditPromptDialog({ open, onOpenChange, prompt, onSave }: EditPro
               placeholder="Ex: Auditoria de Compatibilização de Projetos"
             />
           </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="purpose">Finalidade</Label>
+              <Input
+                id="purpose"
+                value={formData.purpose}
+                onChange={(e) => handleChange('purpose', e.target.value)}
+                placeholder="Ex: Análise de conflitos"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="version">Versão</Label>
+              <Input
+                id="version"
+                value={formData.version}
+                onChange={(e) => handleChange('version', e.target.value)}
+                placeholder="Ex: 1.0"
+              />
+            </div>
+          </div>
           <div className="space-y-2">
             <Label htmlFor="description">Descrição</Label>
             <Textarea
@@ -109,6 +133,26 @@ export function EditPromptDialog({ open, onOpenChange, prompt, onSave }: EditPro
               className="h-64 font-mono text-xs"
               placeholder="ATUE COMO..."
             />
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="preferredAIId">IA Preferencial (ID do Conector)</Label>
+              <Input
+                id="preferredAIId"
+                value={formData.preferredAIId || ''}
+                onChange={(e) => handleChange('preferredAIId', e.target.value)}
+                placeholder="Ex: ai-01"
+              />
+            </div>
+             <div className="space-y-2">
+              <Label htmlFor="fallbackAIId">IA de Fallback (ID do Conector)</Label>
+              <Input
+                id="fallbackAIId"
+                value={formData.fallbackAIId || ''}
+                onChange={(e) => handleChange('fallbackAIId', e.target.value)}
+                placeholder="Ex: ai-02"
+              />
+            </div>
           </div>
         </div>
         <DialogFooter>

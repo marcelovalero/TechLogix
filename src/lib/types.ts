@@ -46,7 +46,7 @@ export type Comment = {
 };
 
 // Represents the minutes of a meeting or a logbook entry
-export type AtaStatus = 'Informativo' | 'Concluído' | 'Pendente';
+export type AtaStatus = 'Informativo' | 'Concluído' | 'Pendente' | 'Em Andamento' | 'Cancelado' | 'Aberto';
 export type Ata = {
   id: string;
   date: string;
@@ -144,18 +144,24 @@ export type Budget = {
   total: number;
 };
 
-export type AIIntegrationStatus = 'active' | 'inactive';
-export type AIType = 'transcription' | 'summary' | 'analysis' | 'chatbot' | 'image_generation' | 'other';
+export type AIIntegrationStatus = 'Inativa' | 'Configurada' | 'Ativa';
+export type AIType = 'IA Generativa' | 'IA Analítica' | 'API Externa';
+export type AICategory = 'Análise' | 'Classificação' | 'Geração de texto' | 'Validação' | 'Orquestração' | 'Outro';
 export type AIAccessMethod = 'api' | 'webhook' | 'sdk';
 
 export type AIIntegration = {
   id: string;
   name: string;
   type: AIType;
+  category: AICategory;
   accessMethod: AIAccessMethod;
   status: AIIntegrationStatus;
   description: string;
-  config: Record<string, string>;
+  config: {
+    apiKey?: string;
+    endpoint?: string;
+    model?: string;
+  };
   notes?: string;
 };
 
@@ -220,10 +226,13 @@ export type Checklist = {
   status: ChecklistItemStatus;
 };
 
-
 export type Prompt = {
   id: string;
   title: string;
   description: string;
   prompt: string;
+  version: string;
+  purpose: string;
+  preferredAIId?: string;
+  fallbackAIId?: string;
 };

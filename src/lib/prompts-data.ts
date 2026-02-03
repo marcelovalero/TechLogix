@@ -95,5 +95,9 @@ Sem células mescladas ou linhas vazias
 RESULTADO ESPERADO
 
 UM RELATÓRIO DE COMPATIBILIZAÇÃO CLARO, EXECUTIVO E UTILIZÁVEL EM REUNIÃO DE COORDENAÇÃO, SEM NECESSIDADE DE INTERPRETAÇÃO ADICIONAL.`,
+    version: '1.0',
+    purpose: 'Auditoria técnica multidisciplinar para identificar conflitos em projetos.',
+    preferredAIId: 'ai-02',
+    fallbackAIId: 'ai-01',
   }
 ];

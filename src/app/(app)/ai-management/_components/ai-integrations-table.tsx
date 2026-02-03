@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import type { AIIntegration, AIIntegrationStatus } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
 
 interface AIIntegrationsTableProps {
   integrations: AIIntegration[];
@@ -31,29 +32,36 @@ interface AIIntegrationsTableProps {
 export function AIIntegrationsTable({ integrations, onEdit, onStatusChange }: AIIntegrationsTableProps) {
   const { toast } = useToast();
 
-  const handleStatusChange = (id: string, checked: boolean) => {
-    const newStatus = checked ? 'active' : 'inactive';
+  const handleStatusToggle = (id: string, currentStatus: AIIntegrationStatus) => {
+    let newStatus: AIIntegrationStatus = 'Inativa';
+    if (currentStatus === 'Inativa') newStatus = 'Configurada';
+    if (currentStatus === 'Configurada') newStatus = 'Ativa';
+    if (currentStatus === 'Ativa') newStatus = 'Inativa';
+    
     onStatusChange(id, newStatus);
     toast({
-      title: 'Status Updated',
-      description: `Integration status has been set to ${newStatus}.`,
+      title: 'Status Atualizado',
+      description: `Status da integração alterado para ${newStatus}.`,
     });
   };
   
-  const getStatusVariant = (status: AIIntegrationStatus) => {
-    return status === 'active' ? 'secondary' : 'outline';
-  }
+  const statusClasses: Record<AIIntegrationStatus, string> = {
+    'Ativa': 'bg-health-good/20 text-health-good-foreground border-health-good/30',
+    'Configurada': 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30',
+    'Inativa': 'bg-muted/50 text-muted-foreground border-border',
+  };
 
   return (
     <div className="rounded-md border border-border/50">
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Name</TableHead>
-            <TableHead>Type</TableHead>
-            <TableHead>Access Method</TableHead>
+            <TableHead>Nome</TableHead>
+            <TableHead>Tipo</TableHead>
+            <TableHead>Categoria</TableHead>
+            <TableHead>Método</TableHead>
             <TableHead>Status</TableHead>
-            <TableHead className="text-right">Actions</TableHead>
+            <TableHead className="text-right">Ações</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -61,17 +69,16 @@ export function AIIntegrationsTable({ integrations, onEdit, onStatusChange }: AI
             <TableRow key={integration.id}>
               <TableCell className="font-medium">{integration.name}</TableCell>
               <TableCell className="text-muted-foreground">{integration.type}</TableCell>
+              <TableCell className="text-muted-foreground">{integration.category}</TableCell>
               <TableCell className="text-muted-foreground">
                 <Badge variant="outline">{integration.accessMethod.toUpperCase()}</Badge>
               </TableCell>
               <TableCell>
-                <div className="flex items-center gap-2">
-                   <Switch
-                    checked={integration.status === 'active'}
-                    onCheckedChange={(checked) => handleStatusChange(integration.id, checked)}
-                    aria-label={`Toggle status for ${integration.name}`}
-                  />
-                  <Badge variant={getStatusVariant(integration.status)}>
+                 <div 
+                    onClick={() => handleStatusToggle(integration.id, integration.status)} 
+                    className="cursor-pointer"
+                  >
+                  <Badge className={cn('capitalize', statusClasses[integration.status])}>
                     {integration.status}
                   </Badge>
                 </div>
@@ -85,10 +92,10 @@ export function AIIntegrationsTable({ integrations, onEdit, onStatusChange }: AI
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem onClick={() => onEdit(integration)}>
-                      Edit Configuration
+                      Editar Configuração
                     </DropdownMenuItem>
                     <DropdownMenuItem className="text-destructive focus:text-destructive">
-                      Remove Integration
+                      Remover Integração
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>

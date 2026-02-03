@@ -26,6 +26,7 @@ import { teamMembers } from '@/lib/data';
 import { cn } from '@/lib/utils';
 import { ScreenSelector } from './screen-selector';
 import { BertaIcon } from '../icons/berta-icon';
+import type { AIIntegration } from '@/lib/types';
 
 type Message = {
   role: 'user' | 'model';
@@ -65,6 +66,30 @@ export function BertaAssistant() {
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!input.trim() && !screenshot) return;
+    
+    // Defensive check for AI integration status
+    try {
+      const storedIntegrations = localStorage.getItem('aiIntegrationsData');
+      const integrations: AIIntegration[] = storedIntegrations ? JSON.parse(storedIntegrations) : [];
+      const bertaIntegration = integrations.find(i => i.name === 'Berta Chatbot');
+
+      if (!bertaIntegration || bertaIntegration.status !== 'Ativa') {
+        toast({
+          variant: 'destructive',
+          title: 'IA não configurada',
+          description: 'A Berta não está ativa. Por favor, ative o conector na Gestão de IA.',
+        });
+        return;
+      }
+    } catch (e) {
+      console.error("Could not verify AI integration status:", e);
+      toast({
+          variant: 'destructive',
+          title: 'Erro de Configuração',
+          description: 'Não foi possível verificar a configuração da IA. Contate o suporte.',
+      });
+      return;
+    }
 
     const userMessage: Message = { role: 'user', content: input, screenshot: screenshot || undefined };
     setMessages((prev) => [...prev, userMessage]);
@@ -145,11 +170,11 @@ export function BertaAssistant() {
           <div className="flex flex-col gap-1">
             <Button variant="ghost" className="justify-start" onClick={() => { openChat(); setPopoverOpen(false); }}>
               <MessageSquare className="mr-2 h-4 w-4"/>
-              General Chat
+              Conversar com Berta
             </Button>
             <Button variant="ghost" className="justify-start" onClick={() => { setIsSelecting(true); setPopoverOpen(false); }}>
               <Camera className="mr-2 h-4 w-4"/>
-              Ask about Screen
+              Perguntar sobre a tela
             </Button>
           </div>
         </PopoverContent>
@@ -208,7 +233,7 @@ export function BertaAssistant() {
                  {screenshot && !loading && (
                     <div className="flex justify-end">
                        <div className="max-w-[75%] rounded-lg p-3 text-sm bg-primary/90 text-primary-foreground">
-                         <p className="text-xs text-primary-foreground/80 mb-2">Screenshot attached:</p>
+                         <p className="text-xs text-primary-foreground/80 mb-2">Screenshot anexado:</p>
                          <Image src={screenshot} alt="screenshot" width={300} height={200} className="rounded-md border border-primary-foreground/30" />
                        </div>
                     </div>
@@ -219,7 +244,7 @@ export function BertaAssistant() {
           <DialogFooter className="p-6 pt-2 border-t border-border/50">
             <form onSubmit={handleSendMessage} className="w-full flex items-center gap-2">
                 <Textarea
-                    placeholder={screenshot ? "Ask a question about the screenshot..." : "Pergunte algo à Berta..."}
+                    placeholder={screenshot ? "Perguntar sobre o screenshot..." : "Pergunte algo à Berta..."}
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     onKeyDown={(e) => {

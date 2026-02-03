@@ -257,34 +257,37 @@ export const budgets: Budget[] = [
 
 export const aiIntegrations: AIIntegration[] = [
   {
-    id: 'ai-01',
-    name: 'Genkit Transcription',
-    description: 'Handles audio transcription via Genkit and Google AI.',
-    type: 'transcription',
-    accessMethod: 'sdk',
-    status: 'active',
-    config: { model: 'gemini-2.5-flash-preview-tts' },
-    notes: 'Internal SDK call, no external API key needed in this UI.'
-  },
-  {
     id: 'ai-02',
     name: 'Berta Chatbot',
     description: 'The main conversational AI for the Berton system.',
-    type: 'chatbot',
+    type: 'IA Generativa',
+    category: 'Geração de texto',
     accessMethod: 'sdk',
-    status: 'active',
+    status: 'Ativa',
     config: { model: 'gemini-2.5-flash' },
     notes: 'Handles general chat and contextual questions about screenshots.'
   },
   {
-    id: 'ai-03',
-    name: 'Email Generation',
-    description: 'Generates professional emails from task descriptions.',
-    type: 'summary',
+    id: 'ai-01',
+    name: 'Genkit Transcription',
+    description: 'Handles audio transcription via Genkit and Google AI.',
+    type: 'IA Analítica',
+    category: 'Análise',
     accessMethod: 'sdk',
-    status: 'inactive',
-    config: { model: 'gemini-2.5-flash' },
-    notes: 'This flow is deprecated and no longer in use.'
+    status: 'Configurada',
+    config: { model: 'gemini-2.5-flash-preview-tts' },
+    notes: 'Internal SDK call, no external API key needed in this UI.'
+  },
+  {
+    id: 'ai-03',
+    name: 'Resend Email Service',
+    description: 'External API for sending transactional emails.',
+    type: 'API Externa',
+    category: 'Orquestração',
+    accessMethod: 'api',
+    status: 'Inativa',
+    config: { endpoint: 'https://api.resend.com' },
+    notes: 'Used for sending proposal emails to clients.'
   }
 ];
 

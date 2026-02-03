@@ -69,9 +69,9 @@ export default function AImanagementPage() {
       
       <Card>
         <CardHeader>
-          <CardTitle>Conectores de Inteligência Artificial</CardTitle>
+          <CardTitle>Conectores de Inteligência Artificial e APIs</CardTitle>
           <CardDescription>
-            Gerencie e configure as integrações com serviços de IA externos. As alterações aqui não afetarão o sistema em tempo real.
+            Gerencie e configure as integrações com serviços de IA e APIs externas. As alterações aqui preparam o sistema para uso futuro. Nenhuma chamada real será feita sem um conector "Ativo".
           </CardDescription>
         </CardHeader>
         <CardContent>
