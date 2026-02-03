@@ -9,16 +9,14 @@ import type { Task, TaskPriority } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { TaskDialog } from './task-dialog';
 
 interface KanbanCardProps {
   task: Task;
+  onView: (task: Task) => void;
   isOverlay?: boolean;
 }
 
-export function KanbanCard({ task, isOverlay }: KanbanCardProps) {
-  const [isDialogOpen, setIsDialogOpen] = React.useState(false);
-
+export function KanbanCard({ task, onView, isOverlay }: KanbanCardProps) {
   const {
     attributes,
     listeners,
@@ -45,16 +43,15 @@ export function KanbanCard({ task, isOverlay }: KanbanCardProps) {
     None: 'text-muted-foreground',
   };
 
-  const card = (
+  return (
     <div
       ref={setNodeRef}
       style={style}
       {...attributes}
       {...listeners}
       onClick={() => {
-        // Prevent dialog from opening when dragging starts
         if (!isDragging) {
-            setIsDialogOpen(true);
+            onView(task);
         }
       }}
       className={cn(
@@ -106,12 +103,5 @@ export function KanbanCard({ task, isOverlay }: KanbanCardProps) {
         </div>
       </div>
     </div>
-  );
-
-  return (
-    <>
-      {card}
-      <TaskDialog open={isDialogOpen} onOpenChange={setIsDialogOpen} task={task} />
-    </>
   );
 }

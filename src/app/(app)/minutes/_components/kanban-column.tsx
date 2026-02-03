@@ -10,9 +10,10 @@ interface KanbanColumnProps {
   id: string;
   title: string;
   tasks: Task[];
+  onViewTask: (task: Task) => void;
 }
 
-export function KanbanColumn({ id, title, tasks }: KanbanColumnProps) {
+export function KanbanColumn({ id, title, tasks, onViewTask }: KanbanColumnProps) {
   const { setNodeRef, isOver } = useDroppable({
     id: id,
   });
@@ -32,7 +33,7 @@ export function KanbanColumn({ id, title, tasks }: KanbanColumnProps) {
         </div>
         <div ref={setNodeRef} className="p-2 space-y-2 min-h-[60px]">
           {tasks.map(task => (
-            <KanbanCard key={task.id} task={task} />
+            <KanbanCard key={task.id} task={task} onView={onViewTask} />
           ))}
         </div>
       </div>

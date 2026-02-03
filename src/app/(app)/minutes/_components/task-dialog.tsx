@@ -7,6 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogDescription,
+  DialogFooter,
 } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -15,18 +16,26 @@ import { Textarea } from '@/components/ui/textarea';
 import type { Task, Comment, TaskPriority } from '@/lib/types';
 import { teamMembers } from '@/lib/data';
 import { format } from 'date-fns';
-import { Flag, Calendar, Users, MessageSquare } from 'lucide-react';
+import { Flag, Calendar, Users, MessageSquare, Edit, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface TaskDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  task: Task;
+  task: Task | null;
+  onEdit: (task: Task) => void;
+  onDelete: (task: Task) => void;
 }
 
-export function TaskDialog({ open, onOpenChange, task }: TaskDialogProps) {
-  const [comments, setComments] = React.useState<Comment[]>(task.comments);
+export function TaskDialog({ open, onOpenChange, task, onEdit, onDelete }: TaskDialogProps) {
+  const [comments, setComments] = React.useState<Comment[]>(task?.comments || []);
   const [newComment, setNewComment] = React.useState('');
+
+  React.useEffect(() => {
+    if (task) {
+      setComments(task.comments);
+    }
+  }, [task]);
 
   const handleAddComment = () => {
     if (newComment.trim() === '') return;
@@ -47,24 +56,26 @@ export function TaskDialog({ open, onOpenChange, task }: TaskDialogProps) {
     None: 'text-muted-foreground bg-muted/50 border-border/50',
   };
 
+  if (!task) return null;
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold font-headline text-primary">{task.subject}</DialogTitle>
           <DialogDescription>
-            In project <span className="text-foreground">{task.project}</span> • Discipline: <span className="text-foreground">{task.discipline.join(', ')}</span>
+            No projeto <span className="text-foreground">{task.project}</span> • Disciplina: <span className="text-foreground">{task.discipline.join(', ')}</span>
           </DialogDescription>
         </DialogHeader>
 
         <div className="grid grid-cols-3 gap-6 mt-4 text-sm">
             <div className="col-span-2 space-y-6">
                 <div>
-                    <h4 className="font-semibold mb-2">Description</h4>
+                    <h4 className="font-semibold mb-2">Descrição</h4>
                     <p className="text-muted-foreground">{task.summary || 'N/A'}</p>
                 </div>
                 <div>
-                    <h4 className="font-semibold mb-4 flex items-center"><MessageSquare className="w-4 h-4 mr-2"/> Comments</h4>
+                    <h4 className="font-semibold mb-4 flex items-center"><MessageSquare className="w-4 h-4 mr-2"/> Comentários</h4>
                     <div className="space-y-4">
                         {comments.map(comment => (
                             <div key={comment.id} className="flex items-start space-x-3">
@@ -84,12 +95,12 @@ export function TaskDialog({ open, onOpenChange, task }: TaskDialogProps) {
                     </div>
                     <div className="mt-6 flex flex-col gap-2">
                       <Textarea 
-                        placeholder="Add a comment..." 
+                        placeholder="Adicionar um comentário..." 
                         value={newComment}
                         onChange={(e) => setNewComment(e.target.value)}
                         className="bg-secondary"
                       />
-                      <Button onClick={handleAddComment} className="self-end" size="sm">Send</Button>
+                      <Button onClick={handleAddComment} className="self-end" size="sm">Enviar</Button>
                     </div>
                 </div>
             </div>
@@ -99,15 +110,15 @@ export function TaskDialog({ open, onOpenChange, task }: TaskDialogProps) {
                     <Badge variant={task.status === 'Concluído' ? 'secondary' : 'default'}>{task.status}</Badge>
                 </div>
                 <div>
-                    <h4 className="font-semibold mb-2 text-muted-foreground flex items-center"><Flag className="w-4 h-4 mr-2"/> Priority</h4>
+                    <h4 className="font-semibold mb-2 text-muted-foreground flex items-center"><Flag className="w-4 h-4 mr-2"/> Prioridade</h4>
                     <Badge variant="outline" className={cn("font-medium", priorityColors[task.priority])}>{task.priority}</Badge>
                 </div>
                  <div>
-                    <h4 className="font-semibold mb-2 text-muted-foreground flex items-center"><Calendar className="w-4 h-4 mr-2"/> Due Date</h4>
+                    <h4 className="font-semibold mb-2 text-muted-foreground flex items-center"><Calendar className="w-4 h-4 mr-2"/> Prazo</h4>
                     <p className="text-foreground">{format(new Date(task.date), 'MMMM d, yyyy')}</p>
                 </div>
                 <div>
-                    <h4 className="font-semibold mb-2 text-muted-foreground flex items-center"><Users className="w-4 h-4 mr-2"/> Assignees</h4>
+                    <h4 className="font-semibold mb-2 text-muted-foreground flex items-center"><Users className="w-4 h-4 mr-2"/> Designados</h4>
                     <div className="space-y-2">
                     {task.assignees.map(assignee => (
                         <div key={assignee.id} className="flex items-center gap-2">
@@ -124,11 +135,21 @@ export function TaskDialog({ open, onOpenChange, task }: TaskDialogProps) {
                     </div>
                 </div>
                 <div>
-                    <h4 className="font-semibold mb-2 text-muted-foreground">Responsible</h4>
+                    <h4 className="font-semibold mb-2 text-muted-foreground">Responsáveis</h4>
                      <p className="text-foreground">{task.responsibles.join(', ')}</p>
                 </div>
             </div>
         </div>
+        <DialogFooter className="justify-between mt-4">
+            <Button variant="ghost" className="text-destructive hover:text-destructive" onClick={() => onDelete(task)}>
+              <Trash2 className="mr-2" />
+              Excluir
+            </Button>
+            <Button variant="outline" onClick={() => onEdit(task)}>
+              <Edit className="mr-2" />
+              Editar Tarefa
+            </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

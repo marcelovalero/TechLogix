@@ -7,35 +7,43 @@ import { MinutesTable } from './_components/minutes-table';
 import { atas as initialAtas, tasks as initialTasks } from '@/lib/data';
 import type { Ata, AtaStatus, Task, TaskStatus } from '@/lib/types';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, Filter, List, KanbanSquare, NotebookPen } from 'lucide-react';
+import { PlusCircle, NotebookPen } from 'lucide-react';
 import { MinuteDetailsDialog } from './_components/minute-details-dialog';
 import { EditMinuteDialog } from './_components/edit-minute-dialog';
-import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Label } from '@/components/ui/label';
 import { KanbanBoard } from './_components/kanban-board';
-import { TasksTable } from './_components/tasks-table';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { WeeklyMeetingAgenda } from './_components/weekly-meeting-agenda';
 import { EditTaskDialog } from './_components/edit-task-dialog';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { TaskDialog } from './_components/task-dialog';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 
 export default function LogbookPage() {
   const { toast } = useToast();
-  const [view, setView] = React.useState<'atas' | 'lista' | 'quadro'>('atas');
 
   // State for Atas (minutes)
   const [minutes, setMinutes] = React.useState<Ata[]>(initialAtas);
   const [selectedMinute, setSelectedMinute] = React.useState<Ata | null>(null);
   const [minuteToEdit, setMinuteToEdit] = React.useState<Partial<Ata> | null>(null);
   const [isEditAtaOpen, setIsEditAtaOpen] = React.useState(false);
-  const [statusFilter, setStatusFilter] = React.useState<AtaStatus | 'all'>('all');
-  const [searchFilter, setSearchFilter] = React.useState('');
   
   // State for Tasks
   const [tasks, setTasks] = React.useState<Task[]>(initialTasks);
+  const [taskToView, setTaskToView] = React.useState<Task | null>(null);
+  const [taskToEdit, setTaskToEdit] = React.useState<Task | null>(null);
   const [isEditTaskOpen, setIsEditTaskOpen] = React.useState(false);
+  const [taskToDelete, setTaskToDelete] = React.useState<Task | null>(null);
+
 
   // State for Dialogs
   const [isWeeklyMeetingOpen, setIsWeeklyMeetingOpen] = React.useState(false);
@@ -74,25 +82,7 @@ export default function LogbookPage() {
   }, [tasks]);
 
 
-  // Memoized filter logic for Atas to prevent performance issues
-  const filteredMinutes = React.useMemo(() => {
-    let filtered = minutes;
-
-    if (statusFilter !== 'all') {
-      filtered = filtered.filter(m => m.status === statusFilter);
-    }
-
-    if (searchFilter) {
-      const lowercasedFilter = searchFilter.toLowerCase();
-      filtered = filtered.filter(m => 
-        m.subject.toLowerCase().includes(lowercasedFilter) ||
-        m.project.toLowerCase().includes(lowercasedFilter)
-      );
-    }
-    
-    return filtered.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-  }, [statusFilter, searchFilter, minutes]);
-
+  // --- Ata Management ---
   const handleOpenEditAtaDialog = (minute: Partial<Ata> | null = null) => {
     setMinuteToEdit(minute);
     setIsEditAtaOpen(true);
@@ -116,9 +106,24 @@ export default function LogbookPage() {
     })
   }
 
-  // --- Task Management Functions ---
+  // --- Task Management ---
+  const handleOpenEditTaskDialog = (task: Task | null = null) => {
+    setTaskToEdit(task);
+    setIsEditTaskOpen(true);
+  };
+
   const handleSaveTask = (task: Task) => {
-      setTasks(prev => [task, ...prev]);
+    setTasks(prev => {
+      const exists = prev.some(t => t.id === task.id);
+      if (exists) {
+        return prev.map(t => (t.id === task.id ? task : t));
+      }
+      return [task, ...prev];
+    });
+    toast({
+      title: taskToEdit ? 'Tarefa Atualizada' : 'Tarefa Adicionada',
+      description: `A tarefa "${task.subject}" foi salva com sucesso.`,
+    });
   };
   
   const handleSaveTasksFromAgenda = (newTasks: Task[]) => {
@@ -131,6 +136,21 @@ export default function LogbookPage() {
 
   const handleDeleteTask = (taskId: string) => {
     setTasks(prev => prev.filter(t => t.id !== taskId));
+    toast({
+      title: 'Tarefa Excluída',
+      description: 'A tarefa foi removida com sucesso.',
+    });
+  };
+
+  // --- Dialog Handlers ---
+  const handleEditTaskRequest = (task: Task) => {
+    setTaskToView(null);
+    handleOpenEditTaskDialog(task);
+  };
+
+  const handleDeleteTaskRequest = (task: Task) => {
+    setTaskToView(null);
+    setTaskToDelete(task);
   };
 
 
@@ -138,23 +158,11 @@ export default function LogbookPage() {
     <>
       <PageHeader title="Logbook" navId="minutes">
         <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={() => setView('atas')} data-active={view === 'atas'}>
-                <List className="mr-2" />
-                <span>Atas</span>
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => setView('lista')} data-active={view === 'lista'}>
-                <List className="mr-2" />
-                <span>Lista de Tarefas</span>
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => setView('quadro')} data-active={view === 'quadro'}>
-                <KanbanSquare className="mr-2" />
-                <span>Quadro de Tarefas</span>
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => setIsWeeklyMeetingOpen(true)}>
+            <Button variant="outline" onClick={() => setIsWeeklyMeetingOpen(true)}>
               <NotebookPen className="mr-2" />
               Pauta Reunião Semanal
             </Button>
-             <Button variant="outline" size="sm" onClick={() => setIsEditTaskOpen(true)}>
+            <Button variant="outline" onClick={() => handleOpenEditTaskDialog()}>
               <PlusCircle className="mr-2" />
               Nova Tarefa
             </Button>
@@ -165,86 +173,37 @@ export default function LogbookPage() {
         </div>
       </PageHeader>
       
-      {view === 'atas' && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Lista de Atas</CardTitle>
-            <CardDescription>
-              Aqui estão todos os pontos discutidos e registrados nas atas de reunião e no logbook.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="flex items-center gap-4 mb-4">
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button variant="outline">
-                    <Filter className="mr-2 h-4 w-4" />
-                    Filtrar Registros
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-96">
-                  <div className="grid gap-4">
-                    <div className="space-y-2">
-                      <h4 className="font-medium leading-none">Filtros</h4>
-                      <p className="text-sm text-muted-foreground">
-                        Refine sua busca por projeto, assunto ou status.
-                      </p>
-                    </div>
-                    <div className="grid gap-2">
-                      <div className="grid grid-cols-3 items-center gap-4">
-                        <Label htmlFor="status">Status</Label>
-                        <Select value={statusFilter} onValueChange={(value: AtaStatus | 'all') => setStatusFilter(value)}>
-                          <SelectTrigger className="col-span-2">
-                            <SelectValue placeholder="Filtrar por status" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="all">Todos os Status</SelectItem>
-                            <SelectItem value="Informativo">Informativo</SelectItem>
-                            <SelectItem value="Concluído">Concluído</SelectItem>
-                            <SelectItem value="Pendente">Pendente</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div className="grid grid-cols-3 items-center gap-4">
-                        <Label htmlFor="search">Busca</Label>
-                        <Input
-                          id="search"
-                          placeholder="Filtrar por projeto ou assunto..."
-                          value={searchFilter}
-                          onChange={(e) => setSearchFilter(e.target.value)}
-                          className="col-span-2"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </PopoverContent>
-              </Popover>
-            </div>
-            <MinutesTable 
-              data={filteredMinutes} 
-              onView={setSelectedMinute}
-              onEdit={handleOpenEditAtaDialog}
-              onDelete={handleDeleteAta}
-            />
-          </CardContent>
-        </Card>
-      )}
-
-      {view === 'lista' && (
-        <TasksTable 
-          data={tasks} 
-          onUpdateTaskStatus={handleUpdateTaskStatus} 
-          onDeleteTask={handleDeleteTask} 
-        />
-      )}
-      
-      {view === 'quadro' && (
-        <ScrollArea className="flex-1 -m-4">
-            <div className="p-4">
-                <KanbanBoard tasks={tasks} onTaskMove={handleUpdateTaskStatus} />
-            </div>
-        </ScrollArea>
-      )}
+      <Tabs defaultValue="quadro" className="flex-1 flex flex-col">
+        <TabsList>
+          <TabsTrigger value="quadro">Quadro de Tarefas</TabsTrigger>
+          <TabsTrigger value="atas">Registro de Atas</TabsTrigger>
+        </TabsList>
+        <TabsContent value="quadro" className="flex-1 -mx-4">
+            <ScrollArea className="h-full">
+                <div className="p-4">
+                    <KanbanBoard tasks={tasks} onTaskMove={handleUpdateTaskStatus} onViewTask={setTaskToView} />
+                </div>
+            </ScrollArea>
+        </TabsContent>
+        <TabsContent value="atas">
+             <Card>
+                <CardHeader>
+                    <CardTitle>Lista de Atas</CardTitle>
+                    <CardDescription>
+                    Aqui estão todos os pontos discutidos e registrados nas atas de reunião e no logbook.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <MinutesTable 
+                    data={minutes} 
+                    onView={setSelectedMinute}
+                    onEdit={handleOpenEditAtaDialog}
+                    onDelete={handleDeleteAta}
+                    />
+                </CardContent>
+            </Card>
+        </TabsContent>
+      </Tabs>
 
 
       <MinuteDetailsDialog 
@@ -260,9 +219,23 @@ export default function LogbookPage() {
         onSave={handleSaveAta}
       />
 
+      {taskToView && (
+        <TaskDialog
+            open={!!taskToView}
+            onOpenChange={(open) => !open && setTaskToView(null)}
+            task={taskToView}
+            onEdit={handleEditTaskRequest}
+            onDelete={handleDeleteTaskRequest}
+        />
+      )}
+
       <EditTaskDialog
         open={isEditTaskOpen}
-        onOpenChange={setIsEditTaskOpen}
+        onOpenChange={(open) => {
+            if(!open) setTaskToEdit(null);
+            setIsEditTaskOpen(open);
+        }}
+        task={taskToEdit}
         onSave={handleSaveTask}
       />
 
@@ -273,6 +246,31 @@ export default function LogbookPage() {
         onSaveAta={handleSaveAta}
         onSaveTasks={handleSaveTasksFromAgenda}
       />
+
+      <AlertDialog open={!!taskToDelete} onOpenChange={(open) => !open && setTaskToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Você tem certeza?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Esta ação não pode ser desfeita e excluirá permanentemente a tarefa: "{taskToDelete?.subject}".
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              onClick={() => {
+                if (taskToDelete) {
+                  handleDeleteTask(taskToDelete.id);
+                  setTaskToDelete(null);
+                }
+              }}
+            >
+              Excluir
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }
