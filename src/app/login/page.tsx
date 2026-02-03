@@ -10,8 +10,8 @@ function Logo() {
       <div className="w-56">
         <svg viewBox="0 0 250 80" fill="none" xmlns="http://www.w3.org/2000/svg" className="h-full w-auto">
             <g transform="translate(5, 5)">
-                <path d="M0 28 C 55 28, 55 60, 0 60 Z" fill="#a4202c"/>
-                <path d="M0 0 C 45 0, 45 32, 0 32 Z" fill="#9d9d9c"/>
+                <path d="M0 0 C 45 0, 45 32, 0 32 Z" fill="hsl(var(--logo-gray))"/>
+                <path d="M0 28 C 55 28, 55 60, 0 60 Z" fill="hsl(var(--logo-red))"/>
             </g>
             <g transform="translate(70, 0)">
                 <text
@@ -25,7 +25,7 @@ function Logo() {
                 >
                     BERTON
                 </text>
-                <line x1="0" y1="52" x2="160" y2="52" stroke="#a4202c" strokeWidth="1.5"/>
+                <line x1="0" y1="52" x2="160" y2="52" stroke="hsl(var(--logo-red))" strokeWidth="1.5"/>
                 <text
                     x="0" y="70"
                     fontFamily="Space Grotesk, sans-serif"
