@@ -40,8 +40,8 @@ function Logo() {
       <div className="w-56">
         <svg viewBox="0 0 300 62" fill="none" xmlns="http://www.w3.org/2000/svg" className="h-full w-auto">
           <g>
-            <path d="M22.6,0 L43.1,0 L20.5,29.5 L0,29.5 Z" fill="hsl(var(--logo-gray))"/>
-            <path d="M0,32.5 L22.6,32.5 L61.9,62 L39.3,62 Z" fill="hsl(var(--logo-red))"/>
+            <path d="M21.5 29.5C21.5 13.2 31 0 45.6 0H25.4C13 0 0 16.5 0 29.5H21.5Z" fill="hsl(var(--logo-gray))" />
+            <path d="M0 32.5C0 45.5 13 62 25.4 62H45.6C31 62 21.5 48.8 21.5 32.5H0Z" fill="hsl(var(--logo-red))" />
           </g>
           <text x="75" y="30" fontFamily="Space Grotesk, sans-serif" fontSize="28" fontWeight="bold" fill="hsl(var(--foreground))">BERTON</text>
           <rect x="75" y="37" width="160" height="2" fill="hsl(var(--logo-red))"/>
@@ -124,7 +124,7 @@ function NavMenu({ isMobile = false }: { isMobile?: boolean }) {
               <DropdownMenuTrigger asChild>
                 <Button 
                     variant="ghost" 
-                    className={cn('nav-link p-6 text-base font-bold', isParentActive && 'active')}
+                    className={cn('nav-link p-6 text-xl font-bold', isParentActive && 'active')}
                     style={{ '--nav-color-hsl': item.color } as React.CSSProperties}
                 >
                   <span translate="no">{item.label}</span>
@@ -150,7 +150,7 @@ function NavMenu({ isMobile = false }: { isMobile?: boolean }) {
             key={item.href}
             href={item.href!}
             className={cn(
-              'nav-link px-3 py-2 text-base font-bold',
+              'nav-link px-6 py-2 text-xl font-bold',
               isMobile && 'flex items-center px-4 py-3',
               pathname === item.href && 'active'
             )}
