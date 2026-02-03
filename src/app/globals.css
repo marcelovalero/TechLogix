@@ -7,6 +7,9 @@
     --background: 224 71% 4%;
     --foreground: 210 40% 98%;
     
+    --logo-red: 0 50% 35%;
+    --logo-gray: 220 10% 55%;
+
     --card: 224 71% 8%;
     --card-foreground: 210 40% 98%;
 
@@ -48,6 +51,9 @@
   .dark {
     --background: 224 71% 4%;
     --foreground: 210 40% 98%;
+    
+    --logo-red: 0 50% 35%;
+    --logo-gray: 220 10% 55%;
     
     --card: 224 71% 8%;
     --card-foreground: 210 40% 98%;

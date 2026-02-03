@@ -40,8 +40,8 @@ function Logo() {
       <div className="w-56">
         <svg viewBox="0 0 250 80" fill="none" xmlns="http://www.w3.org/2000/svg" className="h-full w-auto">
             <g transform="translate(5, 5)">
-                <path d="M0 0 C 45 0, 45 32, 0 32 Z" fill="hsl(var(--logo-gray))"/>
-                <path d="M0 28 C 55 28, 55 60, 0 60 Z" fill="hsl(var(--logo-red))"/>
+                <path d="M -5 0 h 5 C 50 0, 50 32, -5 32 Z" fill="hsl(var(--logo-gray))"/>
+                <path d="M -5 28 h 5 C 55 28, 55 60, -5 60 Z" fill="hsl(var(--logo-red))"/>
             </g>
             <g transform="translate(70, 0)">
                 <text
@@ -50,8 +50,6 @@ function Logo() {
                     fontSize="38"
                     fontWeight="bold"
                     fill="hsl(var(--foreground))"
-                    stroke="#6b7280"
-                    strokeWidth="1"
                 >
                     BERTON
                 </text>
@@ -61,8 +59,6 @@ function Logo() {
                     fontFamily="Space Grotesk, sans-serif"
                     fontSize="14"
                     fill="hsl(var(--foreground))"
-                    stroke="#6b7280"
-                    strokeWidth="0.5"
                     letterSpacing="2.5"
                 >
                     ENGENHARIA
