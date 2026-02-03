@@ -40,12 +40,12 @@ function Logo() {
       <div className="w-56">
         <svg viewBox="0 0 300 62" fill="none" xmlns="http://www.w3.org/2000/svg" className="h-full w-auto">
           <g>
-            <path d="M22.6,0 L43.1,0 L20.5,29.5 L0,29.5 Z" fill="hsl(var(--muted-foreground))"/>
+            <path d="M22.6,0 L43.1,0 L20.5,29.5 L0,29.5 Z" fill="hsl(var(--logo-gray))"/>
             <path d="M0,32.5 L22.6,32.5 L61.9,62 L39.3,62 Z" fill="hsl(var(--logo-red))"/>
           </g>
           <text x="75" y="30" fontFamily="Space Grotesk, sans-serif" fontSize="28" fontWeight="bold" fill="hsl(var(--foreground))">BERTON</text>
           <rect x="75" y="37" width="160" height="2" fill="hsl(var(--logo-red))"/>
-          <text x="75" y="55" fontFamily="Space Grotesk, sans-serif" fontSize="12" letterSpacing="4" fill="hsl(var(--muted-foreground))">ENGENHARIA</text>
+          <text x="75" y="55" fontFamily="Space Grotesk, sans-serif" fontSize="12" letterSpacing="4" fill="hsl(var(--logo-gray))">ENGENHARIA</text>
         </svg>
       </div>
     </Link>
@@ -124,7 +124,7 @@ function NavMenu({ isMobile = false }: { isMobile?: boolean }) {
               <DropdownMenuTrigger asChild>
                 <Button 
                     variant="ghost" 
-                    className={cn('nav-link p-6 text-base', isParentActive && 'active')}
+                    className={cn('nav-link p-6 text-base font-bold', isParentActive && 'active')}
                     style={{ '--nav-color-hsl': item.color } as React.CSSProperties}
                 >
                   <span translate="no">{item.label}</span>
@@ -150,7 +150,7 @@ function NavMenu({ isMobile = false }: { isMobile?: boolean }) {
             key={item.href}
             href={item.href!}
             className={cn(
-              'nav-link px-3 py-2 text-base',
+              'nav-link px-3 py-2 text-base font-bold',
               isMobile && 'flex items-center px-4 py-3',
               pathname === item.href && 'active'
             )}
