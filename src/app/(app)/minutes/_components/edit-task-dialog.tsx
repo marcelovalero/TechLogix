@@ -186,7 +186,7 @@ export function EditTaskDialog({ open, onOpenChange, task, onSave }: EditTaskDia
                       <div className="p-4 space-y-2">
                         {disciplineOptions.map((option) => (
                           <div key={option} className="flex items-center space-x-2">
-                            <Checkbox id={`d-${option}`} checked={formData.discipline?.includes(option)} onCheckedChange={(c) => handleMultiSelectChange('discipline', option, !!c)}/>
+                            <Checkbox id={`d-${option}`} checked={formData.discipline?.includes(option)} onCheckedChange={() => handleMultiSelectChange('discipline', option)}/>
                             <Label htmlFor={`d-${option}`} className="font-normal cursor-pointer w-full">{option}</Label>
                           </div>
                         ))}
@@ -244,7 +244,7 @@ export function EditTaskDialog({ open, onOpenChange, task, onSave }: EditTaskDia
                       <div className="p-4 space-y-2">
                         {teamMemberOptions.map((member) => (
                           <div key={member.id} className="flex items-center space-x-2">
-                            <Checkbox id={`r-${member.id}`} checked={formData.responsibles?.includes(member.name)} onCheckedChange={(c) => handleMultiSelectChange('responsibles', member.name, !!c)}/>
+                            <Checkbox id={`r-${member.id}`} checked={formData.responsibles?.includes(member.name)} onCheckedChange={() => handleMultiSelectChange('responsibles', member.name)}/>
                             <Label htmlFor={`r-${member.id}`} className="font-normal cursor-pointer w-full">{member.name}</Label>
                           </div>
                         ))}

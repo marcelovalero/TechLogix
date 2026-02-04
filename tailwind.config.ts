@@ -56,16 +56,16 @@ export default {
           '5': 'hsl(var(--chart-5))',
         },
         'health-good': {
-          DEFAULT: 'hsl(160 70% 45%)',
-          foreground: 'hsl(160 100% 95%)',
+          DEFAULT: 'hsl(var(--health-good))',
+          foreground: 'hsl(var(--health-good-foreground))',
         },
         'health-warning': {
-            DEFAULT: 'hsl(45 100% 55%)',
-            foreground: 'hsl(45 100% 95%)',
+            DEFAULT: 'hsl(var(--health-warning))',
+            foreground: 'hsl(var(--health-warning-foreground))',
         },
         'health-danger': {
-            DEFAULT: 'hsl(0 80% 60%)',
-            foreground: 'hsl(0 100% 95%)',
+            DEFAULT: 'hsl(var(--health-danger))',
+            foreground: 'hsl(var(--health-danger-foreground))',
         },
       },
       borderRadius: {

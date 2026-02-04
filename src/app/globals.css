@@ -43,9 +43,12 @@
     --chart-4: 45 100% 55%;
     --chart-5: 0 80% 60%;
 
-    --health-good: 140 80% 45%;
+    --health-good: 160 70% 45%;
+    --health-good-foreground: 160 100% 95%;
     --health-warning: 45 100% 55%;
+    --health-warning-foreground: 45 100% 95%;
     --health-danger: 0 80% 60%;
+    --health-danger-foreground: 0 100% 95%;
   }
 
   .dark {
@@ -79,6 +82,13 @@
     --border: 215 28% 18%;
     --input: 215 28% 18%;
     --ring: 280 85% 70%;
+
+    --health-good: 160 70% 45%;
+    --health-good-foreground: 160 100% 95%;
+    --health-warning: 45 100% 55%;
+    --health-warning-foreground: 45 100% 95%;
+    --health-danger: 0 80% 60%;
+    --health-danger-foreground: 0 100% 95%;
   }
 }
 

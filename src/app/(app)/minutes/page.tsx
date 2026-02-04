@@ -146,11 +146,18 @@ export default function LogbookPage() {
         </div>
       </PageHeader>
       
-      <Tabs defaultValue="registro" className="flex-1 flex flex-col">
+      <Tabs defaultValue="quadro" className="flex-1 flex flex-col">
         <TabsList>
-          <TabsTrigger value="registro">Registro de Tarefas</TabsTrigger>
           <TabsTrigger value="quadro">Quadro Kanban</TabsTrigger>
+          <TabsTrigger value="registro">Registro de Tarefas</TabsTrigger>
         </TabsList>
+        <TabsContent value="quadro" className="flex-1 -mx-4">
+            <ScrollArea className="h-full">
+                <div className="p-4">
+                    <KanbanBoard tasks={activeTasks} onTaskMove={handleUpdateTaskStatus} onViewTask={setTaskToView} onArchiveTask={handleArchiveTask} />
+                </div>
+            </ScrollArea>
+        </TabsContent>
         <TabsContent value="registro">
              <Card>
                 <CardHeader>
@@ -170,13 +177,6 @@ export default function LogbookPage() {
                     />
                 </CardContent>
             </Card>
-        </TabsContent>
-        <TabsContent value="quadro" className="flex-1 -mx-4">
-            <ScrollArea className="h-full">
-                <div className="p-4">
-                    <KanbanBoard tasks={activeTasks} onTaskMove={handleUpdateTaskStatus} onViewTask={setTaskToView} onArchiveTask={handleArchiveTask} />
-                </div>
-            </ScrollArea>
         </TabsContent>
       </Tabs>
 
