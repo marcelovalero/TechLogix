@@ -396,3 +396,17 @@ export type Partner = {
   homologationStatus: PartnerHomologationStatus;
   documents: PartnerDocument;
 };
+
+// --- IA & Meeting Processing ---
+
+export type SuggestedTask = {
+  title: string;
+  description: string;
+  assignee: string;
+  priority: TaskPriority;
+};
+
+export type MeetingProcessingResult = {
+  ata_markdown: string;
+  suggested_tasks: SuggestedTask[];
+};

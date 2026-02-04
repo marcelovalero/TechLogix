@@ -16,6 +16,7 @@ import {
   Wallet,
   FileText,
   ClipboardList,
+  Video,
 } from 'lucide-react';
 import type { UserRole } from '@/lib/types';
 
@@ -66,8 +67,8 @@ export const navItems: NavItem[] = [
     color: '320 80% 60%',
     subItems: [
         { id: 'team-members', href: '/team', icon: Users, label: 'Colaboradores' },
-        { id: 'team-assessments', href: '/team/assessments', icon: PencilRuler, label: 'Performance (Avaliações)' },
-        { id: 'team-university', href: '/team/university', icon: GraduationCap, label: 'LXP (Universidade)' },
+        { id: 'team-assessments', href: '/team/assessments', icon: PencilRuler, label: 'Performance' },
+        { id: 'team-university', href: '/team/university', icon: GraduationCap, label: 'Universidade (LXP)' },
     ]
   },
   {

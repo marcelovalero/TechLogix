@@ -1,0 +1,71 @@
+'use server';
+
+import { ai } from '@/ai/genkit';
+import { z } from 'genkit';
+import type { MeetingProcessingResult } from '@/lib/types';
+
+const MeetingProcessorInputSchema = z.object({
+  videoDataUri: z.string().describe('Data URI of the meeting video/audio.'),
+  apiKey: z.string().optional(),
+});
+
+const SuggestedTaskSchema = z.object({
+  title: z.string().describe('O título claro e conciso da tarefa.'),
+  description: z.string().describe('Uma descrição detalhada do que precisa ser feito.'),
+  assignee: z.string().describe('O nome da pessoa ou equipe responsável pela tarefa.'),
+  priority: z.enum(['High', 'Medium', 'Low', 'None']).describe('A prioridade da tarefa (High, Medium, Low, ou None).'),
+});
+
+const MeetingProcessorOutputSchema = z.object({
+  ata_markdown: z.string().describe('Uma ata completa da reunião em formato Markdown, incluindo um resumo executivo, pontos principais e decisões técnicas.'),
+  suggested_tasks: z.array(SuggestedTaskSchema).describe('Uma lista de tarefas acionáveis extraídas da reunião.'),
+});
+
+export async function processMeetingVideo(input: z.infer<typeof MeetingProcessorInputSchema>): Promise<MeetingProcessingResult> {
+  const result = await meetingProcessorFlow(input);
+  return result;
+}
+
+const meetingProcessorFlow = ai.defineFlow(
+  {
+    name: 'meetingProcessorFlow',
+    inputSchema: MeetingProcessorInputSchema,
+    outputSchema: MeetingProcessorOutputSchema,
+  },
+  async ({ videoDataUri, apiKey }) => {
+    const prompt = ai.definePrompt({
+      name: 'meetingProcessorPrompt',
+      input: { schema: z.object({ videoDataUri: z.string() }) },
+      output: {
+          schema: MeetingProcessorOutputSchema,
+      },
+      prompt: `Você é um assistente de engenharia sênior e especialista em gestão de projetos na Berton Engenharia. Sua tarefa é analisar a gravação de uma reunião (vídeo/áudio) e extrair informações cruciais.
+
+Analise a mídia fornecida: {{media url=videoDataUri}}
+
+Seu objetivo é gerar um objeto JSON com duas chaves principais: "ata_markdown" e "suggested_tasks".
+
+1.  **ata_markdown**: Crie uma ata completa da reunião em formato Markdown. O texto deve ser profissional, bem estruturado, e incluir:
+    *   Um resumo executivo.
+    *   Os principais pontos discutidos.
+    *   As decisões técnicas tomadas, com precisão nos termos de engenharia e normas (se mencionadas).
+
+2.  **suggested_tasks**: Extraia um array de tarefas acionáveis. Cada tarefa deve ser um objeto com os seguintes campos:
+    *   "title": Um título curto e direto para a tarefa.
+    *   "description": Uma descrição clara do que precisa ser feito.
+    *   "assignee": O nome da pessoa ou da equipe designada como responsável. Se ninguém for mencionado, atribua à "Equipe de Projeto".
+    *   "priority": Classifique a prioridade como "High", "Medium", "Low", ou "None" com base na urgência e importância discutida.
+
+Seja preciso e objetivo. O resultado do seu trabalho será usado para criar documentos oficiais e tarefas no sistema de gestão da Berton.
+`,
+    });
+
+    const { output } = await prompt({ videoDataUri }, { auth: apiKey });
+
+    if (!output) {
+      throw new Error('AI failed to process meeting video.');
+    }
+
+    return output;
+  }
+);

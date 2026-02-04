@@ -4,9 +4,9 @@ import * as React from 'react';
 import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { tasks as initialTasks, atas as initialAtas } from '@/lib/data';
-import type { Task, TaskStatus, Ata, Assignee } from '@/lib/types';
+import type { Task, TaskStatus, Ata, Assignee, MeetingProcessingResult } from '@/lib/types';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, NotebookPen, Bell } from 'lucide-react';
+import { PlusCircle, NotebookPen, Bell, Video } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { KanbanBoard } from './_components/kanban-board';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -33,6 +33,8 @@ import { BotIcon } from '@/components/icons/bot-icon';
 import { v4 as uuidv4 } from 'uuid';
 import { format } from 'date-fns';
 import { teamMembers } from '@/lib/data';
+import { ProcessVideoDialog } from './_components/process-video-dialog';
+import { CurationView } from './_components/curation-view';
 
 export default function LogbookPage() {
   const { toast } = useToast();
@@ -53,8 +55,10 @@ export default function LogbookPage() {
   const [isTranscribeOpen, setIsTranscribeOpen] = React.useState(false);
 
 
-  // State for Dialogs
+  // State for Dialogs and Curation
   const [isWeeklyMeetingOpen, setIsWeeklyMeetingOpen] = React.useState(false);
+  const [isProcessVideoOpen, setIsProcessVideoOpen] = React.useState(false);
+  const [resultForCuration, setResultForCuration] = React.useState<MeetingProcessingResult | null>(null);
 
   const triggerNotification = () => {
     localStorage.setItem('new-task-notification', 'true');
@@ -120,10 +124,11 @@ export default function LogbookPage() {
       triggerNotification();
       return [task, ...prev];
     });
-    toast({
-      title: taskToEdit ? 'Tarefa Atualizada' : 'Tarefa Adicionada',
-      description: `A tarefa "${task.subject}" foi salva com sucesso.`,
-    });
+    // This toast is now shown inside the CurationView
+    // toast({
+    //   title: taskToEdit ? 'Tarefa Atualizada' : 'Tarefa Adicionada',
+    //   description: `A tarefa "${task.subject}" foi salva com sucesso.`,
+    // });
   };
   
   const handleSaveTasksFromAgenda = (newTasks: Task[]) => {
@@ -178,12 +183,10 @@ export default function LogbookPage() {
   
   const handleTranscriptionComplete = (result: TranscriptionResult, meetingTopic: string) => {
     const { summary, actionItems } = result;
-
-    // 1. Create a new Ata from the summary
     const newAta: Ata = {
       id: `ATA-AI-${uuidv4().substring(0, 8)}`,
       date: format(new Date(), 'yyyy-MM-dd'),
-      project: meetingTopic, // Or derive from context if available
+      project: meetingTopic,
       discipline: ['IA Gerado'],
       subject: `Ata da Reunião: ${meetingTopic}`,
       summary: summary,
@@ -192,18 +195,12 @@ export default function LogbookPage() {
       isGenerated: true,
     };
     handleSaveAta(newAta);
-    toast({
-      title: 'Ata Gerada por IA!',
-      description: 'Uma nova ata foi adicionada ao seu registro.',
-    });
+    toast({ title: 'Ata Gerada por IA!', description: 'Uma nova ata foi adicionada ao seu registro.' });
 
-    // 2. Create new Tasks from actionItems
     if (actionItems.length > 0) {
       const newTasks: Task[] = actionItems.map(item => {
         const responsibleMembers = teamMembers.filter(m => item.responsavel.toLowerCase().includes(m.name.toLowerCase().split(' ')[0]));
         const assignees: Assignee[] = responsibleMembers.length > 0 ? responsibleMembers.map(m => ({ member: m, status: 'Pendente' })) : [];
-        
-        // Simple date parsing for "X dias"
         let dueDate = new Date();
         const prazoMatch = item.prazo.match(/(\d+)\s*dias/i);
         if (prazoMatch) {
@@ -225,12 +222,8 @@ export default function LogbookPage() {
         };
       });
       setTasks(prev => [...newTasks, ...prev]);
-       toast({
-        title: 'Plano de Ação Criado!',
-        description: `${newTasks.length} nova(s) tarefa(s) foram adicionadas ao Kanban.`,
-      });
+       toast({ title: 'Plano de Ação Criado!', description: `${newTasks.length} nova(s) tarefa(s) foram adicionadas ao Kanban.` });
     }
-
     setIsTranscribeOpen(false);
   };
 
@@ -253,91 +246,106 @@ export default function LogbookPage() {
   return (
     <>
       <PageHeader title="Logbook" navId="planning">
-        <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" className="relative rounded-full" onClick={() => setHasTaskNotification(false)}>
-              {hasTaskNotification && (
-                <span className="absolute top-1 right-1 h-3 w-3 rounded-full bg-destructive border-2 border-background" />
-              )}
-              <Bell className="h-5 w-5" />
-              <span className="sr-only">Ver notificações de tarefas</span>
-            </Button>
-            <Button variant="outline" onClick={() => setIsWeeklyMeetingOpen(true)}>
-              <NotebookPen className="mr-2" />
-              Pauta Reunião Semanal
-            </Button>
-            <Button onClick={() => handleOpenEditTaskDialog()}>
-                <PlusCircle className="mr-2" />
-                Nova Tarefa
-            </Button>
-        </div>
+        {resultForCuration === null && (
+          <div className="flex items-center gap-2">
+              <Button variant="ghost" size="icon" className="relative rounded-full" onClick={() => setHasTaskNotification(false)}>
+                {hasTaskNotification && (
+                  <span className="absolute top-1 right-1 h-3 w-3 rounded-full bg-destructive border-2 border-background" />
+                )}
+                <Bell className="h-5 w-5" />
+                <span className="sr-only">Ver notificações de tarefas</span>
+              </Button>
+              <Button variant="outline" onClick={() => setIsWeeklyMeetingOpen(true)}>
+                <NotebookPen className="mr-2" />
+                Pauta Reunião Semanal
+              </Button>
+              <Button onClick={() => handleOpenEditTaskDialog()}>
+                  <PlusCircle className="mr-2" />
+                  Nova Tarefa
+              </Button>
+          </div>
+        )}
       </PageHeader>
       
-      <Tabs defaultValue="minhas-tarefas" className="flex-1 flex flex-col">
-        <TabsList>
-          <TabsTrigger value="minhas-tarefas">Minhas Tarefas</TabsTrigger>
-          <TabsTrigger value="atas">Atas de Reunião</TabsTrigger>
-          <TabsTrigger value="registro">Registro de Tarefas</TabsTrigger>
-        </TabsList>
-        <TabsContent value="minhas-tarefas" className="flex-1 -mx-4">
-            <ScrollArea className="h-full">
-                <div className="p-4">
-                    <KanbanBoard tasks={activeTasks} onTaskMove={handleUpdateTaskStatus} onViewTask={setTaskToView} onArchiveTask={handleArchiveTask} />
-                </div>
-            </ScrollArea>
-        </TabsContent>
-         <TabsContent value="atas">
-             <Card>
-                <CardHeader>
-                  <div className="flex justify-between items-center">
-                    <div>
-                      <CardTitle>Registro de Atas de Reunião</CardTitle>
-                      <CardDescription>
-                      Histórico de todas as atas, manuais ou geradas por IA.
-                      </CardDescription>
-                    </div>
-                    <div className="flex gap-2">
-                      <Button variant="outline" onClick={() => setIsTranscribeOpen(true)}>
-                        <BotIcon className="mr-2"/>
-                        Gerar Ata de Gravação (IA)
-                      </Button>
-                      <Button onClick={() => handleOpenEditAtaDialog()}>
-                        <PlusCircle className="mr-2"/>
-                        Adicionar Ata Manual
-                      </Button>
-                    </div>
+      {resultForCuration ? (
+        <CurationView 
+          result={resultForCuration}
+          onSaveAta={handleSaveAta}
+          onSaveTask={handleSaveTask}
+          onReset={() => setResultForCuration(null)}
+        />
+      ) : (
+        <Tabs defaultValue="minhas-tarefas" className="flex-1 flex flex-col">
+          <TabsList>
+            <TabsTrigger value="minhas-tarefas">Minhas Tarefas</TabsTrigger>
+            <TabsTrigger value="atas">Atas de Reunião</TabsTrigger>
+            <TabsTrigger value="registro">Registro de Tarefas</TabsTrigger>
+          </TabsList>
+          <TabsContent value="minhas-tarefas" className="flex-1 -mx-4">
+              <ScrollArea className="h-full">
+                  <div className="p-4">
+                      <KanbanBoard tasks={activeTasks} onTaskMove={handleUpdateTaskStatus} onViewTask={setTaskToView} onArchiveTask={handleArchiveTask} />
                   </div>
-                </CardHeader>
-                <CardContent>
-                    <MinutesTable 
-                      data={atas}
-                      onView={setAtaToView}
-                      onEdit={handleOpenEditAtaDialog}
-                      onDelete={handleDeleteAta}
-                    />
-                </CardContent>
-            </Card>
-        </TabsContent>
-        <TabsContent value="registro">
-             <Card>
-                <CardHeader>
-                    <CardTitle>Registro de Tarefas Arquivadas</CardTitle>
-                    <CardDescription>
-                    Histórico de tarefas que foram concluídas e arquivadas para consulta.
-                    </CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <TasksTable 
-                      data={archivedTasks} 
-                      onUpdateTaskStatus={handleUpdateTaskStatus}
-                      onDeleteTask={handleDeleteTask}
-                      onUnarchiveTask={handleUnarchiveTask}
-                      onViewTask={setTaskToView}
-                      isArchivedView={true}
-                    />
-                </CardContent>
-            </Card>
-        </TabsContent>
-      </Tabs>
+              </ScrollArea>
+          </TabsContent>
+           <TabsContent value="atas">
+               <Card>
+                  <CardHeader>
+                    <div className="flex justify-between items-center">
+                      <div>
+                        <CardTitle>Registro de Atas de Reunião</CardTitle>
+                        <CardDescription>
+                        Histórico de todas as atas, manuais ou geradas por IA.
+                        </CardDescription>
+                      </div>
+                      <div className="flex gap-2">
+                        <Button variant="outline" onClick={() => setIsProcessVideoOpen(true)}>
+                          <Video className="mr-2"/>
+                          Processar Vídeo (IA)
+                        </Button>
+                        <Button variant="outline" onClick={() => setIsTranscribeOpen(true)}>
+                          <BotIcon className="mr-2"/>
+                          Gerar Ata de Áudio (IA)
+                        </Button>
+                        <Button onClick={() => handleOpenEditAtaDialog()}>
+                          <PlusCircle className="mr-2"/>
+                          Adicionar Ata Manual
+                        </Button>
+                      </div>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                      <MinutesTable 
+                        data={atas}
+                        onView={setAtaToView}
+                        onEdit={handleOpenEditAtaDialog}
+                        onDelete={handleDeleteAta}
+                      />
+                  </CardContent>
+              </Card>
+          </TabsContent>
+          <TabsContent value="registro">
+               <Card>
+                  <CardHeader>
+                      <CardTitle>Registro de Tarefas Arquivadas</CardTitle>
+                      <CardDescription>
+                      Histórico de tarefas que foram concluídas e arquivadas para consulta.
+                      </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                      <TasksTable 
+                        data={archivedTasks} 
+                        onUpdateTaskStatus={handleUpdateTaskStatus}
+                        onDeleteTask={handleDeleteTask}
+                        onUnarchiveTask={handleUnarchiveTask}
+                        onViewTask={setTaskToView}
+                        isArchivedView={true}
+                      />
+                  </CardContent>
+              </Card>
+          </TabsContent>
+        </Tabs>
+      )}
 
       {taskToView && (
         <TaskDialog
@@ -384,6 +392,15 @@ export default function LogbookPage() {
         onOpenChange={setIsTranscribeOpen}
         task={null}
         onTranscriptionComplete={handleTranscriptionComplete}
+      />
+      
+      <ProcessVideoDialog
+        open={isProcessVideoOpen}
+        onOpenChange={setIsProcessVideoOpen}
+        onProcessingComplete={(result) => {
+          setResultForCuration(result);
+          setIsProcessVideoOpen(false);
+        }}
       />
 
 
