@@ -43,6 +43,7 @@ export const navItems: NavItem[] = [
     subItems: [
         { id: 'proposals', href: '/proposals', icon: Calculator, label: 'Orçamentos' },
         { id: 'schedule', href: '/schedule', icon: GanttChartSquare, label: 'Cronograma' },
+        { id: 'commercial', href: '/commercial', icon: DollarSign, label: 'Comercial' },
     ]
   },
   { id: 'minutes', href: '/minutes', icon: BookCopy, label: 'Logbook', color: '140 80% 45%' },
@@ -70,9 +71,9 @@ export const navItems: NavItem[] = [
 ];
 
 export const permissions: Record<UserRole, string[]> = {
-    'Admin': ['dashboard', 'planning-costs', 'proposals', 'schedule', 'minutes', 'checklists', 'team', 'ai-management', 'ai-connectors', 'ai-prompts', 'team-members', 'team-assessments'],
-    'Gestor de Obra': ['dashboard', 'planning-costs', 'proposals', 'schedule', 'minutes', 'checklists', 'team', 'ai-management', 'ai-connectors', 'ai-prompts', 'team-members', 'team-assessments'],
-    'Gestor de Projetos': ['dashboard', 'planning-costs', 'schedule', 'minutes', 'checklists', 'ai-management', 'ai-connectors', 'ai-prompts', 'team-members', 'team-assessments'],
-    'Obra': ['planning-costs', 'proposals', 'schedule', 'minutes', 'checklists', 'ai-management', 'ai-connectors', 'ai-prompts', 'team-members', 'team-assessments'],
-    'Projetos': ['planning-costs', 'schedule', 'minutes', 'checklists', 'ai-management', 'ai-connectors', 'ai-prompts', 'team-members', 'team-assessments'],
+    'Admin': ['dashboard', 'planning-costs', 'proposals', 'schedule', 'commercial', 'minutes', 'checklists', 'team', 'ai-management', 'ai-connectors', 'ai-prompts', 'team-members', 'team-assessments'],
+    'Gestor de Obra': ['dashboard', 'planning-costs', 'proposals', 'schedule', 'commercial', 'minutes', 'checklists', 'team', 'ai-management', 'ai-connectors', 'ai-prompts', 'team-members', 'team-assessments'],
+    'Gestor de Projetos': ['dashboard', 'planning-costs', 'schedule', 'commercial', 'minutes', 'checklists', 'ai-management', 'ai-connectors', 'ai-prompts', 'team-members', 'team-assessments'],
+    'Obra': ['planning-costs', 'proposals', 'schedule', 'commercial', 'minutes', 'checklists', 'ai-management', 'ai-connectors', 'ai-prompts', 'team-members', 'team-assessments'],
+    'Projetos': ['planning-costs', 'schedule', 'commercial', 'minutes', 'checklists', 'ai-management', 'ai-connectors', 'ai-prompts', 'team-members', 'team-assessments'],
 };

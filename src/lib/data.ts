@@ -1,4 +1,4 @@
-import type { Task, TeamMember, Comment, RenovationStage, Budget, BudgetItem, Revision, AIIntegration, FinancialProject, CashFlowData, CostCategory, AccountEntry, Competency, Objective, DevelopmentPoint, DisciplineInfo, Checklist, Ata, CollaborationMetric, CulturalFit, Evaluation360, AssessmentResult } from './types';
+import type { Task, TeamMember, Comment, RenovationStage, Budget, BudgetItem, Revision, AIIntegration, FinancialProject, CashFlowData, CostCategory, AccountEntry, Competency, Objective, DevelopmentPoint, DisciplineInfo, Checklist, Ata, CollaborationMetric, CulturalFit, Evaluation360, AssessmentResult, GoNoGoCategory, CommercialProposal, ProposalStatus } from './types';
 import { PlaceHolderImages } from './placeholder-images';
 import { evaluationQuestions } from './prompts-data';
 
@@ -1162,4 +1162,20 @@ export const assessmentResults: AssessmentResult[] = [
             { subject: 'Neuroticismo', score: 1.8, fullMark: 5 },
         ]
     }
-]
+];
+
+export const goNoGoQuestions: { category: GoNoGoCategory; question: string }[] = [
+  { category: 'Capacidade Técnica', question: 'Temos o maquinário e mão de obra especializada disponível para este escopo?' },
+  { category: 'Saúde Financeira', question: 'O fluxo de pagamento do cliente é compatível com nossos custos de mobilização?' },
+  { category: 'Relação Estratégica', question: 'Este cliente é recorrente ou abre portas para novos mercados?' },
+  { category: 'Prazo e Logística', question: 'O cronograma da obra é realista perante as condições do local?' },
+  { category: 'Concorrência', question: 'Quantos players estão na disputa? Temos diferencial competitivo real?' },
+];
+
+export const commercialProposals: CommercialProposal[] = [
+    { id: 'PROP001', projectName: 'Nova Sede Corporativa', client: 'Empresa X', status: 'Em Elaboração', value: 2500000, createdAt: '2024-07-01' },
+    { id: 'PROP002', projectName: 'Retrofit de Fachada', client: 'Condomínio Central', status: 'Enviada', value: 750000, createdAt: '2024-06-25' },
+    { id: 'PROP003', projectName: 'Construção de Galpão Logístico', client: 'Logística Total', status: 'Em Negociação', value: 5000000, createdAt: '2024-06-15' },
+    { id: 'PROP004', projectName: 'Reforma de Escritório', client: 'Startup Inovadora', status: 'Ganha', value: 300000, createdAt: '2024-05-20' },
+    { id: 'PROP005', projectName: 'Planta Industrial', client: 'Indústria Pesada S.A.', status: 'Perdida', value: 15000000, createdAt: '2024-05-10' },
+];

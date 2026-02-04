@@ -302,3 +302,27 @@ export type AssessmentResult = {
   scores: { subject: string; score: number; fullMark: number }[]; // For radar chart
   completedAt: string;
 };
+
+// --- COMMERCIAL MODULE ---
+export type ProposalStatus = 'Análise de Viabilidade' | 'Em Elaboração' | 'Enviada' | 'Em Negociação' | 'Ganha' | 'Perdida' | 'Declinada';
+
+export type GoNoGoCategory = 'Capacidade Técnica' | 'Saúde Financeira' | 'Relação Estratégica' | 'Prazo e Logística' | 'Concorrência';
+
+export type GoNoGoAssessment = {
+  id: string;
+  scores: { category: GoNoGoCategory; score: number }[];
+  finalScore: number;
+  decision: 'Go' | 'Analytic' | 'No-Go';
+  createdAt: string;
+  createdBy: string;
+};
+
+export type CommercialProposal = {
+  id: string;
+  projectName: string;
+  client: string;
+  status: ProposalStatus;
+  value: number;
+  goNoGoAssessmentId?: string;
+  createdAt: string;
+};
