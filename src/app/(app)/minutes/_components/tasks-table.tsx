@@ -33,19 +33,18 @@ import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { TaskDialog } from './task-dialog';
 
 interface TasksTableProps {
   data: Task[];
   onUpdateTaskStatus: (taskId: string, status: TaskStatus) => void;
   onDeleteTask: (taskId: string) => void;
+  onViewTask: (task: Task) => void;
   isArchivedView?: boolean;
   onUnarchiveTask?: (taskId: string) => void;
 }
 
-export function TasksTable({ data, onUpdateTaskStatus, onDeleteTask, isArchivedView, onUnarchiveTask }: TasksTableProps) {
+export function TasksTable({ data, onUpdateTaskStatus, onDeleteTask, onViewTask, isArchivedView, onUnarchiveTask }: TasksTableProps) {
   const [taskToDelete, setTaskToDelete] = React.useState<Task | null>(null);
-  const [taskToView, setTaskToView] = React.useState<Task | null>(null);
 
   const getStatusVariant = (status: Task['status']) => {
     switch (status) {
@@ -89,7 +88,7 @@ export function TasksTable({ data, onUpdateTaskStatus, onDeleteTask, isArchivedV
             {data.map((task) => (
               <TableRow key={task.id} className="border-b-border/20">
                 <TableCell className="font-medium text-foreground/90 max-w-xs truncate">
-                  <span className="cursor-pointer hover:underline" onClick={() => setTaskToView(task)}>
+                  <span className="cursor-pointer hover:underline" onClick={() => onViewTask(task)}>
                     {task.subject}
                   </span>
                 </TableCell>
@@ -157,10 +156,6 @@ export function TasksTable({ data, onUpdateTaskStatus, onDeleteTask, isArchivedV
         </Table>
       </div>
       
-      {taskToView && (
-        <TaskDialog open={!!taskToView} onOpenChange={(open) => !open && setTaskToView(null)} task={taskToView} onDelete={() => {}} onEdit={() => {}}/>
-      )}
-
       <AlertDialog open={!!taskToDelete} onOpenChange={(open) => !open && setTaskToDelete(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>

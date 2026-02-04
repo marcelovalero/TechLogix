@@ -216,6 +216,7 @@ export default function LogbookPage() {
                       onUpdateTaskStatus={handleUpdateTaskStatus}
                       onDeleteTask={handleDeleteTask}
                       onUnarchiveTask={handleUnarchiveTask}
+                      onViewTask={setTaskToView}
                       isArchivedView={true}
                     />
                 </CardContent>
