@@ -3,14 +3,14 @@
 import * as React from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import { format } from 'date-fns';
-import type { MeetingProcessingResult, SuggestedTask, Task, Ata, TeamMember } from '@/lib/types';
+import type { MeetingProcessingResult, SuggestedTask, Task, Ata } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { Check, X, FileText, ListTodo, RotateCcw } from 'lucide-react';
-import { teamMembers } from '@/lib/data';
 import { Badge } from '@/components/ui/badge';
+import { createTaskFromSuggestion } from '@/lib/meeting-utils';
 
 interface CurationViewProps {
   result: MeetingProcessingResult;
@@ -25,26 +25,9 @@ export function CurationView({ result, onSaveTask, onSaveAta, onReset }: Curatio
   const [suggestedTasks, setSuggestedTasks] = React.useState(result.suggested_tasks);
 
   const handleConfirmTask = (taskToConfirm: SuggestedTask) => {
-    const assigneeName = taskToConfirm.assignee.toLowerCase();
-    const assigneeMember = teamMembers.find(m => m.name.toLowerCase().includes(assigneeName.split(' ')[0]));
-
-    const newTask: Task = {
-      id: `TSK-AI-${uuidv4().substring(0, 8)}`,
-      subject: taskToConfirm.title,
-      summary: taskToConfirm.description,
-      date: new Date(new Date().setDate(new Date().getDate() + 7)).toISOString().split('T')[0], // Default 7 days
-      project: "Reunião Processada por IA",
-      status: 'Aberto',
-      discipline: ['IA Gerado'],
-      responsibles: [taskToConfirm.assignee],
-      assignees: assigneeMember ? [{ member: assigneeMember, status: 'Pendente' }] : [],
-      priority: taskToConfirm.priority,
-      comments: [],
-    };
-
+    const newTask = createTaskFromSuggestion(taskToConfirm);
     onSaveTask(newTask);
     toast({ title: "Tarefa Criada!", description: `"${newTask.subject}" foi adicionada ao Logbook.` });
-
     setSuggestedTasks(current => current.filter(t => t.title !== taskToConfirm.title));
   };
 
