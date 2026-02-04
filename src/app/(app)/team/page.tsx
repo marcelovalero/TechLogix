@@ -68,7 +68,7 @@ export default function TeamPage() {
 
   return (
     <>
-      <PageHeader title="Equipe" navId="team">
+      <PageHeader title="Gestão de Pessoas" navId="team">
         <div className="flex items-center gap-2">
             <Button 
                 variant={filter === 'all' ? 'default' : 'outline'}

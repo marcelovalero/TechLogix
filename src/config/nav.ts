@@ -15,6 +15,7 @@ import {
   Award,
   Wallet,
   FileText,
+  ClipboardList,
 } from 'lucide-react';
 import type { UserRole } from '@/lib/types';
 
@@ -36,6 +37,28 @@ export type NavItem = {
 
 export const navItems: NavItem[] = [
   { id: 'dashboard', href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard', color: '195 100% 45%' },
+  { id: 'minutes', href: '/minutes', icon: BookCopy, label: 'Logbook', color: '140 80% 45%' },
+  {
+    id: 'internal-procedures',
+    icon: ListChecks,
+    label: 'Procedimentos Internos',
+    color: '45 100% 55%',
+    subItems: [
+        { id: 'checklists', href: '/checklists', icon: ListChecks, label: 'Checklists' },
+        { id: 'forms', href: '/internal-procedures/forms', icon: ClipboardList, label: 'Formulários' },
+    ]
+  },
+  {
+    id: 'team',
+    icon: Users,
+    label: 'Gestão de Pessoas',
+    color: '320 80% 60%',
+    subItems: [
+        { id: 'team-members', href: '/team', icon: Users, label: 'Membros da Equipe' },
+        { id: 'team-assessments', href: '/team/assessments', icon: PencilRuler, label: 'Avaliações de Perfil' },
+        { id: 'team-university', href: '/team/university', icon: GraduationCap, label: 'Universidade Berton' },
+    ]
+  },
   {
     id: 'planning',
     icon: Wallet,
@@ -47,17 +70,14 @@ export const navItems: NavItem[] = [
         { id: 'commercial', href: '/commercial', icon: FileText, label: 'Comercial' },
     ]
   },
-  { id: 'minutes', href: '/minutes', icon: BookCopy, label: 'Logbook', color: '140 80% 45%' },
-  { id: 'checklists', href: '/checklists', icon: ListChecks, label: 'Checklists', color: '45 100% 55%' },
   {
-    id: 'team',
-    icon: Users,
-    label: 'Equipe',
-    color: '320 80% 60%',
+    id: 'ai-management',
+    icon: BrainCircuit,
+    label: 'Gestão de IAs',
+    color: '0 80% 60%',
     subItems: [
-        { id: 'team-members', href: '/team', icon: Users, label: 'Membros da Equipe' },
-        { id: 'team-assessments', href: '/team/assessments', icon: PencilRuler, label: 'Avaliações de Perfil' },
-        { id: 'team-university', href: '/team/university', icon: GraduationCap, label: 'Universidade Berton' },
+        { id: 'ai-connectors', href: '/ai-management', icon: Plug, label: 'Conectores' },
+        { id: 'ai-prompts', href: '/ai-management/prompts', icon: Terminal, label: 'Prompts' },
     ]
   },
   {
@@ -70,22 +90,12 @@ export const navItems: NavItem[] = [
         { id: 'institutional-portfolio', href: '/institutional/portfolio', icon: Award, label: 'Portfólio de Projetos' },
     ]
   },
-  {
-    id: 'ai-management',
-    icon: BrainCircuit,
-    label: 'Ecossistema de IAs',
-    color: '0 80% 60%',
-    subItems: [
-        { id: 'ai-connectors', href: '/ai-management', icon: Plug, label: 'Conectores' },
-        { id: 'ai-prompts', href: '/ai-management/prompts', icon: Terminal, label: 'Prompts' },
-    ]
-  },
 ];
 
 export const permissions: Record<UserRole, string[]> = {
-    'Admin': ['dashboard', 'planning', 'schedule', 'proposals', 'commercial', 'minutes', 'checklists', 'team', 'ai-management', 'institutional', 'institutional-culture', 'institutional-portfolio', 'ai-connectors', 'ai-prompts', 'team-members', 'team-assessments', 'team-university'],
-    'Gestor de Obra': ['dashboard', 'planning', 'schedule', 'proposals', 'commercial', 'minutes', 'checklists', 'team', 'ai-management', 'institutional', 'institutional-culture', 'institutional-portfolio', 'ai-connectors', 'ai-prompts', 'team-members', 'team-assessments', 'team-university'],
-    'Gestor de Projetos': ['dashboard', 'planning', 'schedule', 'proposals', 'commercial', 'minutes', 'checklists', 'team', 'ai-management', 'institutional', 'institutional-culture', 'institutional-portfolio', 'ai-connectors', 'ai-prompts', 'team-members', 'team-assessments', 'team-university'],
-    'Obra': ['planning', 'schedule', 'proposals', 'commercial', 'minutes', 'checklists', 'team', 'institutional', 'institutional-culture', 'institutional-portfolio', 'team-members', 'team-assessments', 'team-university'],
-    'Projetos': ['planning', 'schedule', 'proposals', 'commercial', 'minutes', 'checklists', 'team', 'institutional', 'institutional-culture', 'institutional-portfolio', 'team-members', 'team-assessments', 'team-university'],
+    'Admin': ['dashboard', 'planning', 'schedule', 'proposals', 'commercial', 'minutes', 'checklists', 'team', 'ai-management', 'institutional', 'institutional-culture', 'institutional-portfolio', 'ai-connectors', 'ai-prompts', 'team-members', 'team-assessments', 'team-university', 'internal-procedures', 'forms'],
+    'Gestor de Obra': ['dashboard', 'planning', 'schedule', 'proposals', 'commercial', 'minutes', 'checklists', 'team', 'ai-management', 'institutional', 'institutional-culture', 'institutional-portfolio', 'ai-connectors', 'ai-prompts', 'team-members', 'team-assessments', 'team-university', 'internal-procedures', 'forms'],
+    'Gestor de Projetos': ['dashboard', 'planning', 'schedule', 'proposals', 'commercial', 'minutes', 'checklists', 'team', 'ai-management', 'institutional', 'institutional-culture', 'institutional-portfolio', 'ai-connectors', 'ai-prompts', 'team-members', 'team-assessments', 'team-university', 'internal-procedures', 'forms'],
+    'Obra': ['planning', 'schedule', 'proposals', 'commercial', 'minutes', 'checklists', 'team', 'institutional', 'institutional-culture', 'institutional-portfolio', 'team-members', 'team-assessments', 'team-university', 'internal-procedures', 'forms'],
+    'Projetos': ['planning', 'schedule', 'proposals', 'commercial', 'minutes', 'checklists', 'team', 'institutional', 'institutional-culture', 'institutional-portfolio', 'team-members', 'team-assessments', 'team-university', 'internal-procedures', 'forms'],
 };

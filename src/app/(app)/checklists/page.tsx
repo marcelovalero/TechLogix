@@ -98,7 +98,7 @@ export default function ChecklistsPage() {
 
   return (
     <>
-      <PageHeader title="Checklists" navId="checklists">
+      <PageHeader title="Checklists" navId="internal-procedures">
         <div className="flex items-center gap-2">
             <Button variant="outline" onClick={() => setIsDisciplineDialogOpen(true)}>
                 <ListChecks className="mr-2 h-4 w-4" />

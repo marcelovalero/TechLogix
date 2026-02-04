@@ -72,7 +72,7 @@ export default function AImanagementPage() {
 
   return (
     <>
-      <PageHeader title="Ecossistema de IAs" navId="ai-management">
+      <PageHeader title="Gestão de IAs" navId="ai-management">
         <Button onClick={() => handleOpenDialog()}>
           <PlusCircle className="mr-2" />
           Adicionar novo Conector
