@@ -71,7 +71,7 @@ export default function AssessmentsPage() {
 
   return (
     <>
-      <PageHeader title="Avaliações de Perfil" navId="team" />
+      <PageHeader title="Avaliações de Performance" navId="team" />
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         {assessments.map(test => {

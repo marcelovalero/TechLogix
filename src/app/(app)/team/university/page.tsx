@@ -117,7 +117,7 @@ export default function UniversityPage() {
 
   return (
     <>
-      <PageHeader title="Universidade Berton" navId="team" />
+      <PageHeader title="Universidade Berton (LXP)" navId="team" />
 
       {/* Recommended Courses Section */}
       {recommendedCourses.length > 0 && (

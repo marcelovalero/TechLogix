@@ -28,7 +28,7 @@ import {
 import { MinutesTable } from './_components/minutes-table';
 import { EditMinuteDialog } from './_components/edit-minute-dialog';
 import { MinuteDetailsDialog } from './_components/minute-details-dialog';
-import { TranscribeAudioDialog, type TranscriptionResult } from '../schedule/_components/transcribe-audio-dialog';
+import { TranscribeAudioDialog, type TranscriptionResult } from './_components/transcribe-audio-dialog';
 import { BotIcon } from '@/components/icons/bot-icon';
 import { v4 as uuidv4 } from 'uuid';
 import { format } from 'date-fns';
@@ -252,7 +252,7 @@ export default function LogbookPage() {
 
   return (
     <>
-      <PageHeader title="Logbook" navId="minutes">
+      <PageHeader title="Logbook" navId="planning">
         <div className="flex items-center gap-2">
             <Button variant="ghost" size="icon" className="relative rounded-full" onClick={() => setHasTaskNotification(false)}>
               {hasTaskNotification && (
