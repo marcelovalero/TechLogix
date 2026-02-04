@@ -9,6 +9,7 @@ import { aiIntegrations as initialIntegrations } from '@/lib/data';
 import type { AIIntegration, AIIntegrationStatus } from '@/lib/types';
 import { AIIntegrationsTable } from './_components/ai-integrations-table';
 import { EditAIIntegrationDialog } from './_components/edit-ai-integration-dialog';
+import { AIOrchestratorCard } from './_components/ai-orchestrator-card';
 
 export default function AImanagementPage() {
   const [integrations, setIntegrations] = React.useState<AIIntegration[]>(initialIntegrations);
@@ -60,28 +61,32 @@ export default function AImanagementPage() {
 
   return (
     <>
-      <PageHeader title="Conectores de IA" navId="ai-management">
+      <PageHeader title="Gestão de IA" navId="ai-management">
         <Button onClick={() => handleOpenDialog()}>
           <PlusCircle className="mr-2" />
           Adicionar novo Conector
         </Button>
       </PageHeader>
       
-      <Card>
-        <CardHeader>
-          <CardTitle>Conectores de Inteligência Artificial e APIs</CardTitle>
-          <CardDescription>
-            Gerencie e configure as integrações com serviços de IA e APIs externas. As alterações aqui preparam o sistema para uso futuro. Nenhuma chamada real será feita sem um conector "Ativo".
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-            <AIIntegrationsTable 
-                integrations={integrations}
-                onEdit={handleOpenDialog}
-                onStatusChange={handleStatusChange}
-            />
-        </CardContent>
-      </Card>
+      <div className="space-y-8">
+        <AIOrchestratorCard />
+        
+        <Card>
+          <CardHeader>
+            <CardTitle>Conectores de Inteligência Artificial e APIs</CardTitle>
+            <CardDescription>
+              Gerencie e configure as integrações com serviços de IA e APIs externas. As alterações aqui preparam o sistema para uso futuro. Nenhuma chamada real será feita sem um conector "Ativo".
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+              <AIIntegrationsTable 
+                  integrations={integrations}
+                  onEdit={handleOpenDialog}
+                  onStatusChange={handleStatusChange}
+              />
+          </CardContent>
+        </Card>
+      </div>
 
       <EditAIIntegrationDialog
         open={isDialogOpen}

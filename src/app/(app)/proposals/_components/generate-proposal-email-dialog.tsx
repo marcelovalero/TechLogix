@@ -1,123 +1,330 @@
-'use client';
+export type UserRole = 'Admin' | 'Gestor de Projetos' | 'Gestor de Obra' | 'Projetos' | 'Obra';
 
-import * as React from 'react';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-  DialogClose,
-} from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
-import type { Budget } from '@/lib/types';
-import { useToast } from '@/hooks/use-toast';
-import { sendProposalEmail } from '@/app/actions/send-proposal-email';
-import { Mail, Loader2, Send } from 'lucide-react';
-import { teamMembers } from '@/lib/data';
+export type Skill = {
+  name: string;
+  score: number; // 1-5
+  description: string;
+};
 
-interface GenerateProposalEmailDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  budget: Budget | null;
+export type CollaborationMetric = {
+  name: 'Mentoria Ativa' | 'Contribuição Cross-Team' | 'Feedback Construtivo';
+  value: string; // e.g., "5 sessões" or "3 PRs"
+  description: string;
 }
 
-export function GenerateProposalEmailDialog({ open, onOpenChange, budget }: GenerateProposalEmailDialogProps) {
-  const { toast } = useToast();
-  const [loading, setLoading] = React.useState(false);
+export type CulturalFit = {
+  name: 'Proatividade' | 'Ownership' | 'Foco no Cliente';
+  description: string;
+  evidence: string; // Example of behavior
+}
 
-  const handleSendEmail = async () => {
-    if (!budget) return;
+export type Competency = Skill;
+export type Objective = {
+  title: string;
+  keyResults: {
+    description: string;
+    progress: number;
+  }[];
+};
+export type DevelopmentPoint = {
+  type: 'strength' | 'opportunity';
+  text: string;
+};
 
-    const clientName = budget.clients[0];
-    const client = teamMembers.find(m => m.name === clientName);
 
-    if (!client || !client.email) {
-      toast({
-        variant: 'destructive',
-        title: 'Cliente não encontrado',
-        description: `Não foi possível encontrar o e-mail para o cliente "${clientName}".`,
-      });
-      return;
-    }
-    
-    setLoading(true);
+export type TeamMember = {
+  id: string;
+  name: string;
+  avatarUrl: string;
+  avatarHint: string;
+  function: string;
+  discipline: string;
+  company: string;
+  status: 'Active' | 'Inactive';
+  role: UserRole;
+  email: string;
+  whatsapp?: string;
+  competencies?: Competency[];
+  objectives?: Objective[];
+  developmentPlan?: DevelopmentPoint[];
+  collaborationMetrics?: CollaborationMetric[];
+  culturalFit?: CulturalFit[];
+};
 
-    const result = await sendProposalEmail({
-      clientName: client.name,
-      clientEmail: client.email,
-      projectName: budget.projectName,
-      architectName: budget.architect,
-      totalValue: budget.total.toLocaleString('pt-BR', { minimumFractionDigits: 2 }),
-      version: budget.version,
-    });
-    
-    setLoading(false);
+export type Comment = {
+  id: string;
+  author: TeamMember;
+  date: string;
+  text: string;
+};
 
-    if (result.success) {
-      toast({
-        title: 'E-mail Enviado!',
-        description: `A proposta foi enviada com sucesso para ${client.email}.`,
-      });
-      onOpenChange(false);
-    } else {
-      toast({
-        variant: 'destructive',
-        title: 'Falha no Envio',
-        description: result.error || 'Não foi possível enviar o e-mail. Tente novamente.',
-      });
-    }
+// Represents the minutes of a meeting or a logbook entry
+export type AtaStatus = 'Informativo' | 'Concluído' | 'Pendente' | 'Em Andamento' | 'Cancelado' | 'Aberto';
+export type Ata = {
+  id: string;
+  date: string;
+  project: string;
+  discipline: string[];
+  subject: string;
+  responsibles: string[];
+  status: AtaStatus;
+  summary?: string;
+  isGenerated?: boolean;
+};
+
+export type TaskStatus = 'Aberto' | 'Em Andamento' | 'Concluído' | 'Cancelado' | 'Pendente' | 'Arquivado';
+export type TaskPriority = 'High' | 'Medium' | 'Low' | 'None';
+
+export type Task = {
+  id: string;
+  date: string; // Due Date
+  project: string;
+  discipline: string[];
+  subject: string; // Title
+  responsibles: string[]; // Main responsible people
+  status: TaskStatus;
+  summary?: string; // Description
+  priority: TaskPriority;
+  assignees: TeamMember[];
+  comments: Comment[];
+};
+
+export type ScheduleTask = {
+  id: number;
+  predecessors?: string;
+  name: string;
+  resource?: string;
+  duration: string;
+  start: string;
+  end: string;
+  progress: number;
+  isSummary?: boolean;
+  isSubHeader?: boolean;
+  meetingLink?: string;
+  children?: ScheduleTask[];
+};
+
+export type RenovationItem = {
+  id: string;
+  name: string;
+  done: boolean;
+};
+
+export type RenovationStage = {
+  id: string;
+  title: string;
+  description: string;
+  materials: RenovationItem[];
+  processes: RenovationItem[];
+  clientUpdate?: {
+    photoUrl: string;
+    photoHint: string;
+    notes: string;
   };
+};
 
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xl">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Mail className="w-5 h-5 text-primary" />
-            Enviar Proposta por E-mail
-          </DialogTitle>
-          <DialogDescription>
-            Confirme o envio da proposta para o cliente. O e-mail será enviado usando o serviço Resend.
-          </DialogDescription>
-        </DialogHeader>
-        
-        {budget && (
-             <div className="space-y-4 py-4 text-sm">
-                <div className="flex justify-between">
-                    <span className="text-muted-foreground">Projeto:</span>
-                    <span className="font-semibold">{budget.projectName}</span>
-                </div>
-                <div className="flex justify-between">
-                    <span className="text-muted-foreground">Cliente:</span>
-                    <span className="font-semibold">{budget.clients[0]}</span>
-                </div>
-                 <div className="flex justify-between">
-                    <span className="text-muted-foreground">Enviar para:</span>
-                    <span className="font-semibold">{teamMembers.find(m => m.name === budget.clients[0])?.email || 'E-mail não encontrado'}</span>
-                </div>
-                <div className="flex justify-between">
-                    <span className="text-muted-foreground">Valor Total:</span>
-                    <span className="font-semibold">R$ {budget.total.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
-                </div>
-             </div>
-        )}
-        
-        <DialogFooter>
-          <DialogClose asChild>
-            <Button variant="outline" disabled={loading}>Cancelar</Button>
-          </DialogClose>
-          <Button onClick={handleSendEmail} disabled={loading || !teamMembers.find(m => m.name === budget?.clients[0])?.email}>
-            {loading ? (
-                <Loader2 className="mr-2 animate-spin" />
-            ) : (
-                <Send className="mr-2"/>
-            )}
-            {loading ? 'Enviando...' : 'Confirmar e Enviar'}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
+export type BudgetStatus = 'Em Estudo' | 'Fechado' | 'Revisado';
+
+export type BudgetItem = {
+  id: string;
+  code: string;
+  category: string;
+  description: string;
+  quantity: number;
+  unit: string;
+  unitPrice: number;
+  totalPrice: number;
+  deadline?: string;
+  paymentCondition?: string;
+  supplier?: string;
+  contactName?: string;
+  contactPhone?: string;
+  notes?: string;
+};
+
+export type Revision = {
+  version: string;
+  date: string;
+  author: string;
+  status: BudgetStatus;
+  changes: string[];
+};
+
+export type Budget = {
+  id: string;
+  projectName: string;
+  projectType: string;
+  clients: string[];
+  responsibleOffice: string;
+  architect: string;
+  address: string;
+  revisionDate: string;
+  version: string;
+  status: BudgetStatus;
+  items: BudgetItem[];
+  total: number;
+  area?: number;
+  revisions?: Revision[];
+};
+
+export type AIIntegrationStatus = 'Inativa' | 'Configurada' | 'Ativa';
+export type AIType = 'IA Generativa' | 'IA Analítica' | 'API Externa';
+export type AICategory = 'Análise' | 'Classificação' | 'Geração de texto' | 'Validação' | 'Orquestração' | 'Outro';
+export type AIAccessMethod = 'api' | 'webhook' | 'sdk';
+
+export type AIIntegration = {
+  id: string;
+  name: string;
+  type: AIType;
+  category: AICategory;
+  accessMethod: AIAccessMethod;
+  status: AIIntegrationStatus;
+  description: string;
+  config: {
+    apiKey?: string;
+    endpoint?: string;
+    model?: string;
+  };
+  notes?: string;
+};
+
+export type AIOrchestratorConfig = Record<string, string>;
+
+export type ProjectHealthStatus = 'good' | 'warning' | 'danger' | 'neutral';
+
+export type ProjectHealth = {
+  id: string;
+  name: string;
+  isp: number; // Índice de Saúde do Projeto (0-100)
+  costDeviation: number; // in percent
+  scheduleAdherence: number; // in percent
+  reworkIndex: number; // in percent
+  pendingDecisions: number;
+  status: ProjectHealthStatus;
+  mainRisk: 'Custo' | 'Prazo' | 'Qualidade' | 'Escopo';
+};
+
+export type FinancialProject = {
+  id: string;
+  name: string;
+  totalRevenue: number;
+  budgetedCost: number;
+  actualCost: number;
+  profit: number;
+  margin: number;
+};
+
+export type CashFlowData = {
+  month: string;
+  revenue: number;
+  costs: number;
+};
+
+export type CostCategory = {
+  name: string;
+  value: number;
+};
+
+export type AccountEntry = {
+  id: string;
+  description: string;
+  dueDate: string;
+  amount: number;
+  type: 'Payable' | 'Receivable';
+  status: 'Pending' | 'Paid' | 'Received' | 'Overdue';
+};
+
+export type DisciplineInfo = {
+  id: string; // Acronym e.g. 'ARQ'
+  name: string; // Full name e.g. 'Arquitetura'
+  color: string; // HSL color string for the tag
+};
+
+export type ChecklistItemStatus = 'pending' | 'checked' | 'unchecked' | 'not_applicable';
+
+export type Checklist = {
+  id: string;
+  disciplineId: string;
+  name: string; // This is the "Item" from user's request
+  description: string;
+  imageUrl?: string;
+  status: ChecklistItemStatus;
+};
+
+export type Prompt = {
+  id: string;
+  title: string;
+  description: string;
+  prompt: string;
+  version: string;
+  purpose: string;
+  preferredAIId?: string;
+  fallbackAIId?: string;
+};
+
+// --- ESTRUTURAS PARA ECOSSISTEMA DE RH ---
+
+export type EvaluationStatus = 'Pendente' | 'Concluído';
+export type EvaluatorRole = 'Self' | 'Peer' | 'Manager' | 'Direct Report';
+
+export type EvaluationQuestion = {
+  id: string;
+  text: string;
+  type: 'rating' | 'text'; // Escala de 1-5 ou resposta aberta
+};
+
+export type EvaluationAnswer = {
+  questionId: string;
+  rating?: number; // Para perguntas do tipo 'rating'
+  text?: string;   // Para perguntas do tipo 'text'
+};
+
+export type Evaluation360 = {
+  id: string;
+  evaluationCycle: string; // Ex: "Q3 2024"
+  evaluated_id: string;   // ID do usuário avaliado
+  evaluator_id: string;   // ID do usuário que está avaliando
+  evaluator_role: EvaluatorRole;
+  status: EvaluationStatus;
+  answers: EvaluationAnswer[];
+};
+
+export type AssessmentTestType = 'Big Five' | 'DISC' | 'MBTI' | 'Pontos Fortes';
+
+export type AssessmentQuestion = {
+  id: string;
+  text: string;
+  axis: string; // e.g., 'openness', 'dominance'
+  direction: 1 | -1; // How the score affects the axis
+};
+
+export type AssessmentResult = {
+  userId: string;
+  testType: AssessmentTestType;
+  scores: { subject: string; score: number; fullMark: number }[]; // For radar chart
+  completedAt: string;
+};
+
+// --- COMMERCIAL MODULE ---
+export type ProposalStatus = 'Análise de Viabilidade' | 'Em Elaboração' | 'Enviada' | 'Em Negociação' | 'Ganha' | 'Perdida' | 'Declinada';
+
+export type GoNoGoCategory = 'Capacidade Técnica' | 'Saúde Financeira' | 'Relação Estratégica' | 'Prazo e Logística' | 'Concorrência';
+
+export type GoNoGoAssessment = {
+  id: string;
+  scores: { category: GoNoGoCategory; score: number }[];
+  finalScore: number;
+  decision: 'Go' | 'Analytic' | 'No-Go';
+  createdAt: string;
+  createdBy: string;
+};
+
+export type CommercialProposal = {
+  id: string;
+  projectName: string;
+  client: string;
+  status: ProposalStatus;
+  value: number;
+  goNoGoAssessmentId?: string;
+  createdAt: string;
+};

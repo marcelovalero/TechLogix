@@ -188,6 +188,8 @@ export type AIIntegration = {
   notes?: string;
 };
 
+export type AIOrchestratorConfig = Record<string, string>;
+
 export type ProjectHealthStatus = 'good' | 'warning' | 'danger' | 'neutral';
 
 export type ProjectHealth = {
