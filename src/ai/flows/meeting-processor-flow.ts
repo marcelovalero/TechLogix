@@ -6,6 +6,7 @@ import type { MeetingProcessingResult } from '@/lib/types';
 
 const MeetingProcessorInputSchema = z.object({
   videoDataUri: z.string().describe('Data URI of the meeting video/audio.'),
+  transcript: z.string().optional().describe('Optional pre-existing transcript to aid analysis.'),
   apiKey: z.string().optional(),
 });
 
@@ -32,16 +33,23 @@ const meetingProcessorFlow = ai.defineFlow(
     inputSchema: MeetingProcessorInputSchema,
     outputSchema: MeetingProcessorOutputSchema,
   },
-  async ({ videoDataUri, apiKey }) => {
+  async ({ videoDataUri, transcript, apiKey }) => {
     const prompt = ai.definePrompt({
       name: 'meetingProcessorPrompt',
-      input: { schema: z.object({ videoDataUri: z.string() }) },
+      input: { schema: z.object({ videoDataUri: z.string(), transcript: z.string().optional() }) },
       output: {
           schema: MeetingProcessorOutputSchema,
       },
-      prompt: `Você é um assistente de engenharia sênior e especialista em gestão de projetos na Berton Engenharia. Sua tarefa é analisar a gravação de uma reunião (vídeo/áudio) e extrair informações cruciais.
+      prompt: `Você é um assistente de engenharia sênior e especialista em gestão de projetos na Berton Engenharia. Sua tarefa é analisar a gravação de uma reunião (vídeo/áudio) e, opcionalmente, um texto de transcrição para extrair informações cruciais.
 
-Analise a mídia fornecida: {{media url=videoDataUri}}
+Use a transcrição fornecida para identificar termos técnicos, siglas e nomes próprios com precisão. No entanto, use o áudio/vídeo como a fonte principal da verdade para entender o tom de voz, o contexto e as decisões finais. Cruze as informações silenciosamente para gerar uma ata única, fluida e profissional.
+
+Mídia para análise: {{media url=videoDataUri}}
+{{#if transcript}}
+
+Transcrição de apoio:
+{{{transcript}}}
+{{/if}}
 
 Seu objetivo é gerar um objeto JSON com duas chaves principais: "ata_markdown" e "suggested_tasks".
 
@@ -60,7 +68,7 @@ Seja preciso e objetivo. O resultado do seu trabalho será usado para criar docu
 `,
     });
 
-    const { output } = await prompt({ videoDataUri }, { auth: apiKey });
+    const { output } = await prompt({ videoDataUri, transcript }, { auth: apiKey });
 
     if (!output) {
       throw new Error('AI failed to process meeting video.');

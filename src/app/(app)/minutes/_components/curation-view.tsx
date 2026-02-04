@@ -61,7 +61,7 @@ export function CurationView({ result, onSaveTask, onSaveAta, onReset }: Curatio
         discipline: ['IA Gerado'],
         subject: `Ata da Reunião: ${format(new Date(), 'dd/MM/yyyy')}`,
         summary: editedMarkdown,
-        responsibles: [...new Set(suggestedTasks.map(t => t.assignee))],
+        responsibles: [...new Set(result.suggested_tasks.map(t => t.assignee))],
         status: 'Concluído',
         isGenerated: true,
     };
@@ -108,7 +108,7 @@ export function CurationView({ result, onSaveTask, onSaveAta, onReset }: Curatio
                   </div>
                   <div className="flex gap-2">
                     <Button size="sm" variant="outline" onClick={() => handleDiscardTask(task)}><X className="mr-1 h-4 w-4"/> Descartar</Button>
-                    <Button size="sm" onClick={() => handleConfirmTask(task)}><Check className="mr-1 h-4 w-4"/> Confirmar</Button>
+                    <Button size="sm" onClick={() => handleConfirmTask(task)}><Check className="mr-1 h-4 w-4"/> Aprovar para Logbook</Button>
                   </div>
                 </div>
               </CardContent>

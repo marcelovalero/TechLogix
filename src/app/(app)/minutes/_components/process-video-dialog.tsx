@@ -15,9 +15,11 @@ import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import type { AIIntegration, MeetingProcessingResult } from '@/lib/types';
 import { processMeetingVideo } from '@/ai/flows/meeting-processor-flow';
-import { Bot } from 'lucide-react';
+import { Bot, ChevronDown, ChevronUp } from 'lucide-react';
 import { Loader2, Upload, Info } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Textarea } from '@/components/ui/textarea';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 
 interface ProcessVideoDialogProps {
   open: boolean;
@@ -33,6 +35,8 @@ export function ProcessVideoDialog({
   const { toast } = useToast();
   const [loading, setLoading] = React.useState(false);
   const [mediaFile, setMediaFile] = React.useState<File | null>(null);
+  const [transcript, setTranscript] = React.useState('');
+  const [isTranscriptOpen, setIsTranscriptOpen] = React.useState(false);
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -95,6 +99,7 @@ export function ProcessVideoDialog({
 
         const resultData = await processMeetingVideo({
           videoDataUri: base64Video,
+          transcript: transcript || undefined,
           apiKey,
         });
 
@@ -129,6 +134,8 @@ export function ProcessVideoDialog({
   const handleClose = (isOpen: boolean) => {
     if (!isOpen) {
       setMediaFile(null);
+      setTranscript('');
+      setIsTranscriptOpen(false);
       setLoading(false);
     }
     onOpenChange(isOpen);
@@ -177,6 +184,25 @@ export function ProcessVideoDialog({
               </p>
             )}
           </div>
+
+           <Collapsible open={isTranscriptOpen} onOpenChange={setIsTranscriptOpen}>
+            <CollapsibleTrigger asChild>
+                <Button variant="link" className="p-0 text-sm text-muted-foreground">
+                    {isTranscriptOpen ? <ChevronUp className="mr-2"/> : <ChevronDown className="mr-2"/>}
+                    Colar transcrição do Teams (Opcional)
+                </Button>
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+                 <Textarea
+                    placeholder="Cole aqui a transcrição gerada pelo Microsoft Teams ou outra ferramenta para melhorar a precisão..."
+                    value={transcript}
+                    onChange={(e) => setTranscript(e.target.value)}
+                    className="mt-2 h-32"
+                    disabled={loading}
+                />
+            </CollapsibleContent>
+          </Collapsible>
+
         </div>
 
         <DialogFooter>
