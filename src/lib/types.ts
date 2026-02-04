@@ -359,3 +359,19 @@ export type PortfolioProject = {
   clientTestimonial?: string;
   clientAuthor?: string;
 };
+
+// --- COMMERCIAL PROPOSALS ---
+
+export type GoNoGoCategory = 'Capacidade Técnica' | 'Saúde Financeira' | 'Relação Estratégica' | 'Prazo e Logística' | 'Concorrência';
+
+export type ProposalStatus = 'Em Elaboração' | 'Enviada' | 'Em Negociação' | 'Ganha' | 'Perdida' | 'Expirada';
+
+export type CommercialProposal = {
+  id: string;
+  projectName: string;
+  client: string;
+  status: ProposalStatus;
+  value: number;
+  createdAt: string; // ISO date string
+  validityDate?: string; // ISO date string
+};

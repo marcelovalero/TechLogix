@@ -1242,9 +1242,9 @@ export const goNoGoQuestions: { category: GoNoGoCategory; question: string }[] =
 ];
 
 export const commercialProposals: CommercialProposal[] = [
-    { id: 'PROP001', projectName: 'Nova Sede Corporativa', client: 'Empresa X', status: 'Em Elaboração', value: 2500000, createdAt: '2024-07-01' },
-    { id: 'PROP002', projectName: 'Retrofit de Fachada', client: 'Condomínio Central', status: 'Enviada', value: 750000, createdAt: '2024-06-25' },
-    { id: 'PROP003', projectName: 'Construção de Galpão Logístico', client: 'Logística Total', status: 'Em Negociação', value: 5000000, createdAt: '2024-06-15' },
+    { id: 'PROP001', projectName: 'Nova Sede Corporativa', client: 'Empresa X', status: 'Em Elaboração', value: 2500000, createdAt: '2024-07-01', validityDate: '2024-08-30' },
+    { id: 'PROP002', projectName: 'Retrofit de Fachada', client: 'Condomínio Central', status: 'Enviada', value: 750000, createdAt: '2024-06-25', validityDate: '2024-07-25' },
+    { id: 'PROP003', projectName: 'Construção de Galpão Logístico', client: 'Logística Total', status: 'Em Negociação', value: 5000000, createdAt: '2024-06-15', validityDate: '2024-07-15' },
     { id: 'PROP004', projectName: 'Reforma de Escritório', client: 'Startup Inovadora', status: 'Ganha', value: 300000, createdAt: '2024-05-20' },
     { id: 'PROP005', projectName: 'Planta Industrial', client: 'Indústria Pesada S.A.', status: 'Perdida', value: 15000000, createdAt: '2024-05-10' },
 ];
