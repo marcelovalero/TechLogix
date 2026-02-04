@@ -13,16 +13,19 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import type { ScheduleTask, AIIntegration, Ata } from '@/lib/types';
-import { generateMinutesFromAudio } from '@/ai/flows/generate-minutes-from-audio-flow';
+import type { ScheduleTask, AIIntegration } from '@/lib/types';
+import { GenerateMinutesOutput, generateMinutesFromAudio } from '@/ai/flows/generate-minutes-from-audio-flow';
 import { BotIcon } from '@/components/icons/bot-icon';
-import { Loader2, Upload } from 'lucide-react';
+import { Loader2, Upload, Info } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+
+export type TranscriptionResult = GenerateMinutesOutput;
 
 interface TranscribeAudioDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   task: ScheduleTask | null;
-  onTranscriptionComplete: (newAta: Ata) => void;
+  onTranscriptionComplete: (result: TranscriptionResult, meetingTopic: string) => void;
 }
 
 export function TranscribeAudioDialog({
@@ -39,7 +42,7 @@ export function TranscribeAudioDialog({
   React.useEffect(() => {
     if (task) {
       setMeetingTopic(task.name);
-    } else {
+    } else if(open) { // Reset topic only when opening and no task is passed
       setMeetingTopic('');
     }
   }, [task, open]);
@@ -48,11 +51,11 @@ export function TranscribeAudioDialog({
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
-      if (!file.type.startsWith('audio/')) {
+      if (!file.type.startsWith('audio/') && !file.type.startsWith('video/')) {
         toast({
             variant: 'destructive',
             title: 'Arquivo Inválido',
-            description: 'Por favor, selecione um arquivo de áudio.',
+            description: 'Por favor, selecione um arquivo de áudio ou vídeo.',
         });
         return;
       }
@@ -65,7 +68,7 @@ export function TranscribeAudioDialog({
         toast({
             variant: 'destructive',
             title: 'Campos Obrigatórios',
-            description: 'Por favor, forneça um tópico para a reunião e selecione um arquivo de áudio.',
+            description: 'Por favor, forneça um tópico para a reunião e selecione um arquivo de mídia.',
         });
         return;
     }
@@ -79,7 +82,7 @@ export function TranscribeAudioDialog({
         toast({
           variant: 'destructive',
           title: 'IA não configurada',
-          description: 'O serviço de transcrição não está ativo. Por favor, ative-o na Gestão de IA.',
+          description: 'O serviço de transcrição não está ativo. Por favor, ative-o no Ecossistema de IAs.',
         });
         return;
       }
@@ -102,24 +105,23 @@ export function TranscribeAudioDialog({
       try {
         const base64Audio = reader.result as string;
 
-        const minuteData = await generateMinutesFromAudio({
+        const resultData = await generateMinutesFromAudio({
           taskName: meetingTopic,
           audioDataUri: base64Audio,
         });
-        
-        toast({
-          title: 'Ata Gerada por IA!',
-          description: `Uma nova ata baseada na reunião sobre "${meetingTopic}" foi criada.`,
-        });
 
-        onTranscriptionComplete(minuteData);
-      } catch (error) {
+        onTranscriptionComplete(resultData, meetingTopic);
+      } catch (error: any) {
         console.error('Failed to generate minutes:', error);
+        let description = 'Não foi possível gerar a ata a partir do áudio. Tente novamente.';
+        // Check for rate limit error (often a 429 status)
+        if (error.message && error.message.includes('429')) {
+          description = 'Limite de cota da API atingido. Por favor, aguarde 1 minuto antes de tentar novamente.';
+        }
         toast({
             variant: 'destructive',
             title: 'Erro na Transcrição',
-            description:
-              'Não foi possível gerar a ata a partir do áudio. Tente novamente.',
+            description,
           });
       } finally {
         handleClose(false);
@@ -132,7 +134,7 @@ export function TranscribeAudioDialog({
         variant: 'destructive',
         title: 'Erro de Leitura de Arquivo',
         description:
-          'Não foi possível ler o arquivo de áudio selecionado. Tente novamente.',
+          'Não foi possível ler o arquivo de mídia selecionado. Tente novamente.',
       });
       setLoading(false);
     };
@@ -174,13 +176,25 @@ export function TranscribeAudioDialog({
                 </div>
             )}
           <div className="space-y-2">
-            <Label htmlFor="audio-upload">
-              Arquivo de Áudio (.mp3, .wav, etc.)
-            </Label>
+            <div className="flex items-center gap-2">
+              <Label htmlFor="audio-upload">
+                Arquivo de Mídia (.mp3, .mp4, .wav, etc.)
+              </Label>
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Info className="w-4 h-4 text-muted-foreground cursor-help" />
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>Suba aqui a gravação do Teams (.mp4 ou .mp3). <br/> A IA Gemini 1.5 Flash processará o conteúdo.</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            </div>
             <Input
               id="audio-upload"
               type="file"
-              accept="audio/*"
+              accept="audio/*,video/*"
               onChange={handleFileChange}
               disabled={loading}
             />
@@ -206,7 +220,7 @@ export function TranscribeAudioDialog({
             ) : (
               <Upload className="mr-2" />
             )}
-            {loading ? 'Gerando...' : 'Gerar Ata'}
+            {loading ? 'A IA da Berton está ouvindo e analisando a reunião...' : 'Gerar Ata'}
           </Button>
         </DialogFooter>
       </DialogContent>

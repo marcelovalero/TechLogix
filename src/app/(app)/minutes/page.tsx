@@ -4,7 +4,7 @@ import * as React from 'react';
 import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { tasks as initialTasks, atas as initialAtas } from '@/lib/data';
-import type { Task, TaskStatus, Ata } from '@/lib/types';
+import type { Task, TaskStatus, Ata, Assignee } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { PlusCircle, NotebookPen, Bell } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
@@ -28,8 +28,11 @@ import {
 import { MinutesTable } from './_components/minutes-table';
 import { EditMinuteDialog } from './_components/edit-minute-dialog';
 import { MinuteDetailsDialog } from './_components/minute-details-dialog';
-import { TranscribeAudioDialog } from '../schedule/_components/transcribe-audio-dialog';
+import { TranscribeAudioDialog, type TranscriptionResult } from '../schedule/_components/transcribe-audio-dialog';
 import { BotIcon } from '@/components/icons/bot-icon';
+import { v4 as uuidv4 } from 'uuid';
+import { format } from 'date-fns';
+import { teamMembers } from '@/lib/data';
 
 export default function LogbookPage() {
   const { toast } = useToast();
@@ -173,10 +176,63 @@ export default function LogbookPage() {
     toast({ title: 'Ata Excluída' });
   };
   
-  const handleTranscriptionComplete = (newAta: Ata) => {
+  const handleTranscriptionComplete = (result: TranscriptionResult, meetingTopic: string) => {
+    const { summary, actionItems } = result;
+
+    // 1. Create a new Ata from the summary
+    const newAta: Ata = {
+      id: `ATA-AI-${uuidv4().substring(0, 8)}`,
+      date: format(new Date(), 'yyyy-MM-dd'),
+      project: meetingTopic, // Or derive from context if available
+      discipline: ['IA Gerado'],
+      subject: `Ata da Reunião: ${meetingTopic}`,
+      summary: summary,
+      responsibles: [...new Set(actionItems.map(item => item.responsavel))],
+      status: 'Informativo',
+      isGenerated: true,
+    };
     handleSaveAta(newAta);
+    toast({
+      title: 'Ata Gerada por IA!',
+      description: 'Uma nova ata foi adicionada ao seu registro.',
+    });
+
+    // 2. Create new Tasks from actionItems
+    if (actionItems.length > 0) {
+      const newTasks: Task[] = actionItems.map(item => {
+        const responsibleMembers = teamMembers.filter(m => item.responsavel.toLowerCase().includes(m.name.toLowerCase().split(' ')[0]));
+        const assignees: Assignee[] = responsibleMembers.length > 0 ? responsibleMembers.map(m => ({ member: m, status: 'Pendente' })) : [];
+        
+        // Simple date parsing for "X dias"
+        let dueDate = new Date();
+        const prazoMatch = item.prazo.match(/(\d+)\s*dias/i);
+        if (prazoMatch) {
+            dueDate.setDate(dueDate.getDate() + parseInt(prazoMatch[1], 10));
+        }
+
+        return {
+          id: `TSK-AI-${uuidv4().substring(0, 8)}`,
+          subject: item.tarefa,
+          summary: `Tarefa gerada a partir da ata da reunião sobre "${meetingTopic}".`,
+          status: 'Aberto',
+          date: format(dueDate, 'yyyy-MM-dd'),
+          project: newAta.project,
+          discipline: [],
+          responsibles: [item.responsavel],
+          assignees,
+          priority: 'Medium',
+          comments: [],
+        };
+      });
+      setTasks(prev => [...newTasks, ...prev]);
+       toast({
+        title: 'Plano de Ação Criado!',
+        description: `${newTasks.length} nova(s) tarefa(s) foram adicionadas ao Kanban.`,
+      });
+    }
+
     setIsTranscribeOpen(false);
-  }
+  };
 
 
   // --- Dialog Handlers ---

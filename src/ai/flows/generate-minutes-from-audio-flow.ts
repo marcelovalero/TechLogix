@@ -1,17 +1,15 @@
 'use server';
 
 /**
- * @fileOverview An AI flow to transcribe a meeting audio file and generate minutes.
+ * @fileOverview An AI flow to transcribe a meeting audio file and generate minutes with action items.
  *
- * - generateMinutesFromAudio - A function that transcribes audio and produces a summary.
+ * - generateMinutesFromAudio - A function that transcribes audio and produces a summary and action plan.
  * - GenerateMinutesInput - The input type for the flow.
  * - GenerateMinutesOutput - The return type for the flow.
  */
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
-import { v4 as uuidv4 } from 'uuid';
-import { format } from 'date-fns';
 
 const GenerateMinutesInputSchema = z.object({
   audioDataUri: z
@@ -25,21 +23,23 @@ const GenerateMinutesInputSchema = z.object({
 });
 export type GenerateMinutesInput = z.infer<typeof GenerateMinutesInputSchema>;
 
+
+const ActionItemSchema = z.object({
+  tarefa: z.string().describe('A descrição específica da tarefa a ser executada.'),
+  responsavel: z.string().describe('O nome da pessoa ou equipe responsável pela tarefa.'),
+  prazo: z.string().describe("O prazo sugerido para a tarefa, como '7 dias' ou uma data 'dd/MM/yyyy'."),
+});
+
 const GenerateMinutesOutputSchema = z.object({
-  id: z.string(),
-  date: z.string(),
-  discipline: z.string(),
-  subject: z.string(),
-  responsibles: z.array(z.string()),
-  status: z.enum(['Informativo', 'Concluído', 'Pendente']),
   summary: z
     .string()
     .describe(
-      'A detailed summary and key decisions from the meeting transcription.'
+      'Um resumo executivo da reunião, incluindo os pontos principais discutidos e as decisões técnicas tomadas.'
     ),
-  isGenerated: z.boolean(),
+  actionItems: z.array(ActionItemSchema).describe('A lista de ações a serem tomadas.'),
 });
 export type GenerateMinutesOutput = z.infer<typeof GenerateMinutesOutputSchema>;
+
 
 export async function generateMinutesFromAudio(
   input: GenerateMinutesInput
@@ -51,36 +51,17 @@ const prompt = ai.definePrompt({
   name: 'generateMinutesPrompt',
   input: { schema: GenerateMinutesInputSchema },
   output: {
-    schema: z.object({
-      summary: z
-        .string()
-        .describe(
-          'A detailed summary of the meeting, including key discussion points, decisions made, and action items. The output should be in Brazilian Portuguese.'
-        ),
-      responsibles: z
-        .array(z.string())
-        .describe(
-          'A list of people or teams identified as responsible for action items mentioned in the audio.'
-        ),
-      status: z
-        .enum(['Informativo', 'Concluído', 'Pendente'])
-        .describe(
-          'The overall status of the discussion. Use "Pendente" if action items were generated, "Concluído" if all topics were resolved, and "Informativo" for general updates.'
-        ),
-    }),
+    schema: GenerateMinutesOutputSchema,
   },
-  prompt: `You are an AI meeting assistant bot named Berta. You will be given an audio recording of a project meeting regarding the task: "{{taskName}}".
+  prompt: `Você é o Assistente de Engenharia da Berton. Sua especialidade é analisar gravações de reuniões técnicas e de projeto no setor de construção civil. Seja preciso com termos de engenharia e normas NBR.
 
-Your job is to:
-1. Transcribe the provided audio.
-2. Based on the transcription, generate a concise yet detailed summary of the meeting. This summary should include the main topics discussed, key decisions made, and any action items assigned.
-3. Identify all individuals or teams assigned as responsible for action items.
-4. Determine the final status of the meeting based on the content.
+Analise este arquivo de reunião sobre o tópico: "{{taskName}}".
 
-The output must be in Brazilian Portuguese.
+Sua tarefa é:
+1.  Transcrever os pontos principais e as decisões técnicas mais importantes que foram tomadas. Gere um resumo executivo claro e conciso.
+2.  Extrair uma lista de tarefas (plano de ação) no formato JSON. Cada item da lista deve conter os campos: "tarefa", "responsavel", "prazo".
 
-Task Topic: {{taskName}}
-Audio for Transcription: {{media url=audioDataUri}}
+Áudio para Análise: {{media url=audioDataUri}}
 `,
 });
 
@@ -98,14 +79,8 @@ const generateMinutesFlow = ai.defineFlow(
     }
 
     return {
-      id: `ATA-AI-${uuidv4().substring(0, 8)}`,
-      date: format(new Date(), 'dd/MM/yy'),
-      discipline: 'IA Gerado',
-      subject: `Ata da Reunião: ${input.taskName}`,
       summary: output.summary,
-      responsibles: output.responsibles,
-      status: output.status,
-      isGenerated: true,
+      actionItems: output.actionItems,
     };
   }
 );
