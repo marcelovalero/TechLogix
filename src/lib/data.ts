@@ -1,4 +1,4 @@
-import type { Task, TeamMember, Comment, RenovationStage, Budget, BudgetItem, Revision, AIIntegration, FinancialProject, CashFlowData, CostCategory, AccountEntry, Competency, Objective, DevelopmentPoint, DisciplineInfo, Checklist, Ata, KeyIndicator, CollaborationMetric, CulturalFit, Evaluation360 } from './types';
+import type { Task, TeamMember, Comment, RenovationStage, Budget, BudgetItem, Revision, AIIntegration, FinancialProject, CashFlowData, CostCategory, AccountEntry, Competency, Objective, DevelopmentPoint, DisciplineInfo, Checklist, Ata, CollaborationMetric, CulturalFit, Evaluation360, AssessmentResult } from './types';
 import { PlaceHolderImages } from './placeholder-images';
 import { evaluationQuestions } from './prompts-data';
 
@@ -64,12 +64,6 @@ const elkeDevelopmentPlan: DevelopmentPoint[] = [
     { type: 'opportunity', text: 'Desenvolver uma comunicação mais assertiva em apresentações executivas, focando no impacto e não apenas nos detalhes técnicos.' },
 ];
 
-const elkeKpis: KeyIndicator[] = [
-  { name: 'Qualidade', value: 98, target: 95, description: 'Mede a estabilidade e a ausência de defeitos no trabalho entregue.', metric: 'Taxa de sucesso de deploy > 95%' },
-  { name: 'Eficiência', value: 85, target: 90, description: 'Mede a velocidade e a aderência aos prazos planejados.', metric: 'Lead time de tarefas < 5 dias' },
-  { name: 'Custo', value: 99, target: 98, description: 'Mede a aderência ao orçamento e a eficiência na gestão de recursos.', metric: 'Desvio de custo do projeto < 2%' },
-];
-
 const elkeCollaboration: CollaborationMetric[] = [
     { name: 'Mentoria Ativa', value: '3 sessões', description: 'Número de sessões de mentoria formais ou informais realizadas no trimestre. Mede o investimento no crescimento de outros membros da equipe.' },
     { name: 'Contribuição Cross-Team', value: '5 PRs', description: 'Número de Pull Requests (PRs) ou contribuições significativas em projetos de outras equipes. Mede a colaboração além das fronteiras do time.' },
@@ -84,7 +78,7 @@ const elkeCulture: CulturalFit[] = [
 
 export const teamMembers: TeamMember[] = [
   { id: 'TM02', name: 'Marcelo Valero', email: 'marcelo.v@berton.eng.br', avatarUrl: getAvatar('avatar-2').url, avatarHint: getAvatar('avatar-2').hint, function: 'Coordenador', discipline: 'Desenvolvimento', company: 'Berton Engenharia', status: 'Active', role: 'Admin', whatsapp: '5511999999901', competencies: marceloCompetencies },
-  { id: 'TM11', name: 'Elke Bochniak', email: 'elke.b@berton.eng.br', avatarUrl: getAvatar('avatar-elke').url, avatarHint: getAvatar('avatar-elke').hint, function: 'Gestora de Projeto', discipline: 'Coordenação', company: 'Berton Engenharia', status: 'Active', role: 'Gestor de Projetos', whatsapp: '55119999999907', competencies: elkeCompetencies, objectives: elkeObjectives, developmentPlan: elkeDevelopmentPlan, keyIndicators: elkeKpis, collaborationMetrics: elkeCollaboration, culturalFit: elkeCulture },
+  { id: 'TM11', name: 'Elke Bochniak', email: 'elke.b@berton.eng.br', avatarUrl: getAvatar('avatar-elke').url, avatarHint: getAvatar('avatar-elke').hint, function: 'Gestora de Projeto', discipline: 'Coordenação', company: 'Berton Engenharia', status: 'Active', role: 'Gestor de Projetos', whatsapp: '55119999999907', competencies: elkeCompetencies, objectives: elkeObjectives, developmentPlan: elkeDevelopmentPlan, collaborationMetrics: elkeCollaboration, culturalFit: elkeCulture },
   { id: 'TM03', name: 'Ana Carolina Passos', email: 'ana.p@cyrela.com.br', avatarUrl: getAvatar('avatar-3').url, avatarHint: getAvatar('avatar-3').hint, function: 'Product Owner', discipline: 'Produto', company: 'Cyrela Produto', status: 'Active', role: 'Projetos', whatsapp: '5511999999902', competencies: anaCompetencies },
   { id: 'TM04', name: 'Juliana Palhuca', email: 'juliana.p@mcaa.com.br', avatarUrl: getAvatar('avatar-4').url, avatarHint: getAvatar('avatar-4').hint, function: 'Lead Architect', discipline: 'Arquitetura', company: 'MCAA', status: 'Active', role: 'Gestor de Projetos', whatsapp: '5511999999903' },
   { id: 'TM05', name: 'Thais Mouco', email: 'thais.m@berton.eng.br', avatarUrl: getAvatar('avatar-5').url, avatarHint: getAvatar('avatar-5').hint, function: 'Coordenador de Obra', discipline: 'Coordenação', company: 'Berton Engenharia', status: 'Active', role: 'Gestor de Obra', whatsapp: '5511999999904' },
@@ -1153,3 +1147,19 @@ export const checklists: Checklist[] = [
 ];
 
 export const logEntries: any[] = [];
+
+
+export const assessmentResults: AssessmentResult[] = [
+    {
+        userId: 'TM02',
+        testType: 'Big Five',
+        completedAt: '2024-07-20T10:00:00Z',
+        scores: [
+            { subject: 'Abertura', score: 4.2, fullMark: 5 },
+            { subject: 'Consciência', score: 3.8, fullMark: 5 },
+            { subject: 'Extroversão', score: 3.5, fullMark: 5 },
+            { subject: 'Amabilidade', score: 4.5, fullMark: 5 },
+            { subject: 'Neuroticismo', score: 1.8, fullMark: 5 },
+        ]
+    }
+]

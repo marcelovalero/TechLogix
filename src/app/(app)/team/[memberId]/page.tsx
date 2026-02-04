@@ -11,7 +11,6 @@ import { MemberProfileHeader } from './_components/member-profile-header';
 import { SkillsRadarChart } from './_components/skills-radar-chart';
 import { ObjectivesProgress } from './_components/objectives-progress';
 import { DevelopmentPlan } from './_components/development-plan';
-import { KeyPerformanceIndicators } from './_components/key-performance-indicators';
 import { CollaborationAndCulture } from './_components/collaboration-and-culture';
 
 // Mock current user. In a real app, this would come from an auth context.
@@ -57,7 +56,6 @@ export default function MemberProfilePage() {
         {/* Manager-only advanced metrics */}
         {isManagerView && (
           <>
-            {member.keyIndicators && member.keyIndicators.length > 0 && <KeyPerformanceIndicators data={member.keyIndicators} />}
             {member.collaborationMetrics && member.culturalFit && <CollaborationAndCulture collaborationData={member.collaborationMetrics} cultureData={member.culturalFit} />}
           </>
         )}

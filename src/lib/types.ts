@@ -6,14 +6,6 @@ export type Skill = {
   description: string;
 };
 
-export type KeyIndicator = {
-  name: 'Qualidade' | 'Eficiência' | 'Custo';
-  value: number; // e.g., 98 for 98%
-  target: number; // e.g., 95 for 95%
-  description: string;
-  metric: string; // e.g., "Taxa de bugs < 2%"
-}
-
 export type CollaborationMetric = {
   name: 'Mentoria Ativa' | 'Contribuição Cross-Team' | 'Feedback Construtivo';
   value: string; // e.g., "5 sessões" or "3 PRs"
@@ -55,7 +47,6 @@ export type TeamMember = {
   competencies?: Competency[];
   objectives?: Objective[];
   developmentPlan?: DevelopmentPoint[];
-  keyIndicators?: KeyIndicator[];
   collaborationMetrics?: CollaborationMetric[];
   culturalFit?: CulturalFit[];
 };
@@ -294,4 +285,20 @@ export type Evaluation360 = {
   evaluator_role: EvaluatorRole;
   status: EvaluationStatus;
   answers: EvaluationAnswer[];
+};
+
+export type AssessmentTestType = 'Big Five' | 'DISC' | 'MBTI' | 'Pontos Fortes';
+
+export type AssessmentQuestion = {
+  id: string;
+  text: string;
+  axis: string; // e.g., 'openness', 'dominance'
+  direction: 1 | -1; // How the score affects the axis
+};
+
+export type AssessmentResult = {
+  userId: string;
+  testType: AssessmentTestType;
+  scores: { subject: string; score: number; fullMark: number }[]; // For radar chart
+  completedAt: string;
 };
