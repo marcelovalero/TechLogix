@@ -7,12 +7,12 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
-export const AICuratorInputSchema = z.object({
+const AICuratorInputSchema = z.object({
   topic: z.string().describe('The category or topic of AI tools the user is interested in (e.g., "Transcrição de áudio", "Visão Computacional para construção").'),
 });
 export type AICuratorInput = z.infer<typeof AICuratorInputSchema>;
 
-export const AICuratorOutputSchema = z.object({
+const AICuratorOutputSchema = z.object({
   response: z.string().describe('A curated list of AI tools with descriptions, tags, and estimated costs.'),
 });
 export type AICuratorOutput = z.infer<typeof AICuratorOutputSchema>;
