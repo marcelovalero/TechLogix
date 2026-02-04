@@ -193,7 +193,7 @@ export function AppHeader() {
     <header className="sticky top-0 z-50 flex h-16 items-center gap-4 border-b border-border/40 bg-background/95 px-4 md:px-6 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="flex items-center">
         <div className="md:hidden mr-2">
-          {isMounted ? (
+          {isMounted && (
             <Sheet>
               <SheetTrigger asChild>
                 <Button
@@ -209,52 +209,56 @@ export function AppHeader() {
                 <NavMenu isMobile={true} />
               </SheetContent>
             </Sheet>
-          ) : null}
+          )}
         </div>
         <Logo />
-        <NavMenu />
+        {isMounted && <NavMenu />}
       </div>
 
       <div className="flex w-full items-center gap-4 md:ml-auto md:w-auto justify-end">
-        <Button variant="ghost" size="icon" className="relative rounded-full">
-            {hasNotification && (
-              <span className="absolute top-1 right-1 h-3 w-3 rounded-full bg-destructive border-2 border-background" />
-            )}
-            <Bell className="h-5 w-5" />
-            <span className="sr-only">Alternar notificações</span>
-        </Button>
-
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              variant="ghost"
-              className="relative h-9 w-9 rounded-full"
-            >
-              <Avatar className="h-9 w-9">
-                <AvatarImage
-                  src={currentUser.avatarUrl}
-                  alt={currentUser.name}
-                  data-ai-hint={currentUser.avatarHint}
-                />
-                <AvatarFallback>{currentUser.name.charAt(0)}</AvatarFallback>
-              </Avatar>
+        {isMounted && (
+          <>
+            <Button variant="ghost" size="icon" className="relative rounded-full">
+                {hasNotification && (
+                  <span className="absolute top-1 right-1 h-3 w-3 rounded-full bg-destructive border-2 border-background" />
+                )}
+                <Bell className="h-5 w-5" />
+                <span className="sr-only">Alternar notificações</span>
             </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuLabel>Minha Conta ({currentUser.role})</DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem asChild>
-              <Link href={`/team/${currentUser.id}`}><User className="mr-2"/>Perfil</Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem asChild>
-              <Link href="/settings"><Settings className="mr-2"/>Configurações</Link>
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem asChild>
-              <Link href="/login"><LogOut className="mr-2"/>Sair</Link>
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  className="relative h-9 w-9 rounded-full"
+                >
+                  <Avatar className="h-9 w-9">
+                    <AvatarImage
+                      src={currentUser.avatarUrl}
+                      alt={currentUser.name}
+                      data-ai-hint={currentUser.avatarHint}
+                    />
+                    <AvatarFallback>{currentUser.name.charAt(0)}</AvatarFallback>
+                  </Avatar>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuLabel>Minha Conta ({currentUser.role})</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link href={`/team/${currentUser.id}`}><User className="mr-2"/>Perfil</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/settings"><Settings className="mr-2"/>Configurações</Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link href="/login"><LogOut className="mr-2"/>Sair</Link>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </>
+        )}
       </div>
     </header>
   );
