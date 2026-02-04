@@ -8,6 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { Bot, Loader2, Sparkles } from 'lucide-react';
 import { getAIToolSuggestions } from '@/ai/flows/ai-curator-flow';
+import type { AIIntegration } from '@/lib/types';
 
 export function AICuratorCard() {
   const { toast } = useToast();
@@ -29,7 +30,24 @@ export function AICuratorCard() {
     setResponse('');
     
     try {
-      const result = await getAIToolSuggestions({ topic: query });
+      let apiKey: string | undefined;
+      const storedIntegrations = localStorage.getItem('aiIntegrationsData');
+      const integrations: AIIntegration[] = storedIntegrations ? JSON.parse(storedIntegrations) : [];
+      
+      const geminiConnector = integrations.find(i => i.status === 'Ativa' && i.config?.model?.includes('gemini'));
+
+      if (!geminiConnector) {
+         toast({
+            variant: 'destructive',
+            title: 'IA não configurada',
+            description: 'Nenhum conector de IA com Gemini está ativo. Ative um no Ecossistema de IAs.',
+         });
+         setIsLoading(false);
+         return;
+      }
+      apiKey = geminiConnector.config?.apiKey;
+
+      const result = await getAIToolSuggestions({ topic: query, apiKey });
       setResponse(result.response);
     } catch (error) {
       console.error('Error fetching AI tool suggestions:', error);

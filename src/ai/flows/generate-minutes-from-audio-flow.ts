@@ -20,6 +20,7 @@ const GenerateMinutesInputSchema = z.object({
   taskName: z
     .string()
     .describe('The name of the schedule task the meeting is about.'),
+  apiKey: z.string().optional(),
 });
 export type GenerateMinutesInput = z.infer<typeof GenerateMinutesInputSchema>;
 
@@ -72,7 +73,7 @@ const generateMinutesFlow = ai.defineFlow(
     outputSchema: GenerateMinutesOutputSchema,
   },
   async (input) => {
-    const { output } = await prompt(input);
+    const { output } = await prompt(input, { auth: input.apiKey });
 
     if (!output) {
       throw new Error('AI failed to generate meeting minutes from audio.');

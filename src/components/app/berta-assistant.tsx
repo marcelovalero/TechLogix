@@ -67,7 +67,7 @@ export function BertaAssistant() {
     e.preventDefault();
     if (!input.trim() && !screenshot) return;
     
-    // Defensive check for AI integration status
+    let apiKey: string | undefined;
     try {
       const storedIntegrations = localStorage.getItem('aiIntegrationsData');
       const integrations: AIIntegration[] = storedIntegrations ? JSON.parse(storedIntegrations) : [];
@@ -81,6 +81,7 @@ export function BertaAssistant() {
         });
         return;
       }
+      apiKey = bertaIntegration.config?.apiKey;
     } catch (e) {
       console.error("Could not verify AI integration status:", e);
       toast({
@@ -103,6 +104,7 @@ export function BertaAssistant() {
           message: input, 
           history: history,
           screenshot: screenshot || undefined,
+          apiKey,
       });
       const assistantMessage: Message = { role: 'model', content: response.response };
       setMessages((prev) => [...prev, assistantMessage]);

@@ -9,6 +9,7 @@ import { z } from 'genkit';
 
 const AICuratorInputSchema = z.object({
   topic: z.string().describe('The category or topic of AI tools the user is interested in (e.g., "Transcrição de áudio", "Visão Computacional para construção").'),
+  apiKey: z.string().optional(),
 });
 export type AICuratorInput = z.infer<typeof AICuratorInputSchema>;
 
@@ -47,6 +48,7 @@ const aiCuratorFlow = ai.defineFlow(
     const result = await ai.generate({
       prompt: prompt,
       model: 'googleai/gemini-1.5-pro', // Using a powerful model capable of complex reasoning and implicit search
+      auth: input.apiKey,
     });
 
     return { response: result.text ?? 'Não foi possível encontrar sugestões.' };

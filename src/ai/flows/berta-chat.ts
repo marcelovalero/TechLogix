@@ -23,6 +23,7 @@ const BertaChatInputSchema = z.object({
     .describe("The conversation history. The role for the assistant is 'model'."),
   message: z.string().describe("The user's latest message to Berta."),
   screenshot: z.string().optional().describe("A base64 encoded data URI of a screenshot for context."),
+  apiKey: z.string().optional(),
 });
 export type BertaChatInput = z.infer<typeof BertaChatInputSchema>;
 
@@ -68,6 +69,7 @@ const bertaChatFlow = ai.defineFlow(
         prompt,
         history,
         system: systemInstruction,
+        auth: input.apiKey,
     });
 
     return { response: result.output?.text ?? '' };
