@@ -9,6 +9,7 @@ import {
   Plug,
   Terminal,
   PencilRuler,
+  GraduationCap,
 } from 'lucide-react';
 import type { UserRole } from '@/lib/types';
 
@@ -41,6 +42,7 @@ export const navItems: NavItem[] = [
     subItems: [
         { id: 'team-members', href: '/team', icon: Users, label: 'Membros da Equipe' },
         { id: 'team-assessments', href: '/team/assessments', icon: PencilRuler, label: 'Avaliações de Perfil' },
+        { id: 'team-university', href: '/team/university', icon: GraduationCap, label: 'Universidade Berton' },
     ]
   },
   {
@@ -56,9 +58,9 @@ export const navItems: NavItem[] = [
 ];
 
 export const permissions: Record<UserRole, string[]> = {
-    'Admin': ['dashboard', 'schedule', 'minutes', 'checklists', 'team', 'ai-management', 'ai-connectors', 'ai-prompts', 'team-members', 'team-assessments'],
-    'Gestor de Obra': ['dashboard', 'schedule', 'minutes', 'checklists', 'team', 'ai-management', 'ai-connectors', 'ai-prompts', 'team-members', 'team-assessments'],
-    'Gestor de Projetos': ['dashboard', 'schedule', 'minutes', 'checklists', 'ai-management', 'ai-connectors', 'ai-prompts', 'team-members', 'team-assessments'],
-    'Obra': ['schedule', 'minutes', 'checklists', 'ai-management', 'ai-connectors', 'ai-prompts', 'team-members', 'team-assessments'],
-    'Projetos': ['schedule', 'minutes', 'checklists', 'ai-management', 'ai-connectors', 'ai-prompts', 'team-members', 'team-assessments'],
+    'Admin': ['dashboard', 'schedule', 'minutes', 'checklists', 'team', 'ai-management', 'ai-connectors', 'ai-prompts', 'team-members', 'team-assessments', 'team-university'],
+    'Gestor de Obra': ['dashboard', 'schedule', 'minutes', 'checklists', 'team', 'ai-management', 'ai-connectors', 'ai-prompts', 'team-members', 'team-assessments', 'team-university'],
+    'Gestor de Projetos': ['dashboard', 'schedule', 'minutes', 'checklists', 'team', 'ai-management', 'ai-connectors', 'ai-prompts', 'team-members', 'team-assessments', 'team-university'],
+    'Obra': ['schedule', 'minutes', 'checklists', 'team', 'team-members', 'team-assessments', 'team-university'],
+    'Projetos': ['schedule', 'minutes', 'checklists', 'team', 'team-members', 'team-assessments', 'team-university'],
 };

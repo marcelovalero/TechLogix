@@ -313,6 +313,31 @@ export type AssessmentResult = {
   request_reset?: boolean;
 };
 
+// --- LXP MODULE ---
+
+export type CourseRecommendationMapping = {
+  disc?: ('D' | 'I' | 'S' | 'C')[];
+  mbti?: string[];
+  bigFive?: ('low_openness' | 'high_conscientiousness' | 'low_agreeableness' | 'high_neuroticism')[];
+  strengths?: string[];
+};
+
+export type Course = {
+  id: string;
+  title: string;
+  instructor: string;
+  type: 'Interno' | 'Externo';
+  tags: string[];
+  description?: string;
+  recommendationMapping: CourseRecommendationMapping;
+};
+
+export type UserProgress = {
+  status: 'not-started' | 'in-progress' | 'completed';
+  completionDate?: string;
+  certificateId?: string;
+};
+
 // --- COMMERCIAL MODULE ---
 export type ProposalStatus = 'Análise de Viabilidade' | 'Em Elaboração' | 'Enviada' | 'Em Negociação' | 'Ganha' | 'Perdida' | 'Declinada';
 

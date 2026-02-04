@@ -42,6 +42,7 @@ export function TaskDialog({ open, onOpenChange, task, onEdit, onDelete, onUpdat
   React.useEffect(() => {
     if (task) {
       setComments(task.comments);
+      setNewComment(''); // Reset comment input when a new task is opened
     }
   }, [task]);
 
@@ -111,11 +112,12 @@ export function TaskDialog({ open, onOpenChange, task, onEdit, onDelete, onUpdat
                 </div>
 
                 {/* Shared Task Progress */}
-                {task.assignees.length > 1 && (
+                {task.assignees && task.assignees.length > 1 && (
                     <div>
                         <h4 className="font-semibold mb-3 flex items-center"><Users className="w-4 h-4 mr-2"/> Progresso dos Designados</h4>
                         <div className="space-y-3">
                             {task.assignees.map(assignee => {
+                                if (!assignee || !assignee.member) return null;
                                 const canToggle = isManager || assignee.member.id === currentUser.id;
                                 return (
                                     <div key={assignee.member.id} className="flex items-center gap-3 p-2 rounded-md bg-secondary/50">
