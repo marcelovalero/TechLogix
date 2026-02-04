@@ -17,6 +17,7 @@ import type { ScheduleTask, Ata, AIIntegration } from '@/lib/types';
 import { generateMinutesFromAudio } from '@/ai/flows/generate-minutes-from-audio-flow';
 import { BotIcon } from '@/components/icons/bot-icon';
 import { Loader2, Upload } from 'lucide-react';
+import { tasks as initialTasks, disciplines as initialDisciplines } from '@/lib/data';
 
 interface TranscribeAudioDialogProps {
   open: boolean;
@@ -38,6 +39,14 @@ export function TranscribeAudioDialog({
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
+      if (!file.type.startsWith('audio/')) {
+        toast({
+            variant: 'destructive',
+            title: 'Arquivo Inválido',
+            description: 'Por favor, selecione um arquivo de áudio.',
+        });
+        return;
+      }
       setAudioFile(file);
     }
   };
@@ -83,11 +92,14 @@ export function TranscribeAudioDialog({
           audioDataUri: base64Audio,
         });
 
-        const storedMinutes: Ata[] = JSON.parse(
-          localStorage.getItem('minutesData') || '[]'
+        const storedTasks: Ata[] = JSON.parse(
+          localStorage.getItem('tasksData') || '[]'
         );
-        storedMinutes.unshift(newMinute);
-        localStorage.setItem('minutesData', JSON.stringify(storedMinutes));
+        storedTasks.unshift({
+            ...newMinute,
+            project: task.resource || 'Não especificado', // Use task resource as project
+        });
+        localStorage.setItem('tasksData', JSON.stringify(storedTasks));
 
         toast({
           title: 'Transcrição Concluída!',

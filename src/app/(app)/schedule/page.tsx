@@ -8,6 +8,7 @@ import { scheduleTasks as initialScheduleTasks } from '@/lib/schedule-data';
 import type { ScheduleTask } from '@/lib/types';
 import { AddMeetingLinkDialog } from './_components/add-meeting-link-dialog';
 import { TranscribeAudioDialog } from './_components/transcribe-audio-dialog';
+import { useToast } from '@/hooks/use-toast';
 
 export default function SchedulePage() {
   const [tasks, setTasks] = React.useState<ScheduleTask[]>(initialScheduleTasks);
@@ -16,6 +17,7 @@ export default function SchedulePage() {
   );
   const [taskToTranscribe, setTaskToTranscribe] =
     React.useState<ScheduleTask | null>(null);
+  const { toast } = useToast();
 
   // Load state from localStorage on initial render
   React.useEffect(() => {
@@ -61,14 +63,19 @@ export default function SchedulePage() {
     setTasks((prevTasks) =>
       updateTaskInTree(prevTasks, taskId, { meetingLink: link })
     );
+     toast({
+      title: 'Link Adicionado',
+      description: 'O link da reunião foi salvo com sucesso na tarefa.',
+    });
   };
 
   const handleTranscriptionComplete = () => {
     // This function can be used to trigger a re-fetch or state update if needed.
     // For now, the minutes page will pick up the new entry from localStorage on next load.
-    console.log(
-      'Transcription complete, minutes page will update on next visit.'
-    );
+    toast({
+        title: 'Ata em Processamento',
+        description: 'A ata gerada por IA estará disponível no Logbook em instantes.',
+    });
   };
 
   return (

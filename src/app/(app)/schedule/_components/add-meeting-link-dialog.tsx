@@ -15,6 +15,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { ScheduleTask } from '@/lib/types';
 import { Link } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 interface AddMeetingLinkDialogProps {
   open: boolean;
@@ -25,6 +26,7 @@ interface AddMeetingLinkDialogProps {
 
 export function AddMeetingLinkDialog({ open, onOpenChange, task, onSave }: AddMeetingLinkDialogProps) {
   const [link, setLink] = React.useState('');
+  const { toast } = useToast();
 
   React.useEffect(() => {
     if (task) {
@@ -34,6 +36,14 @@ export function AddMeetingLinkDialog({ open, onOpenChange, task, onSave }: AddMe
 
   const handleSave = () => {
     if (task) {
+      if (!link.startsWith('http://') && !link.startsWith('https://')) {
+        toast({
+          variant: 'destructive',
+          title: 'Link Inválido',
+          description: 'Por favor, insira uma URL válida (ex: https://...).'
+        });
+        return;
+      }
       onSave(task.id, link);
       onOpenChange(false);
     }
