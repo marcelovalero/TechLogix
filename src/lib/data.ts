@@ -142,7 +142,7 @@ export const evaluations360: Evaluation360[] = [
 ];
 
 
-export const atas: Ata[] = [
+export const tasks: Task[] = [
   {
     id: 'ATA01-1',
     date: '2025-07-29',
@@ -151,6 +151,10 @@ export const atas: Ata[] = [
     subject: 'Informada que a emissão ARQ EP R00 de embasamento deve ser mantida em 08/08 pois não poderá ocorrer atraso na entrega do PL (previsto para 20/10/25);',
     responsibles: ['CYRELA PRODUTO'],
     status: 'Concluído',
+    summary: 'Informada que a emissão ARQ EP R00 de embasamento deve ser mantida em 08/08 pois não poderá ocorrer atraso na entrega do PL (previsto para 20/10/25);',
+    priority: 'High',
+    assignees: teamMembers.filter(m => ['Cyrela Produto'].includes(m.company)),
+    comments: [],
   },
   {
     id: 'ATA01-2',
@@ -160,6 +164,10 @@ export const atas: Ata[] = [
     subject: 'Informado desejo interno de adiantar 1 semana a entrega do Projeto Legal. PRD informou que a data de 20/10 está mantida;',
     responsibles: ['CYRELA PRODUTO'],
     status: 'Concluído',
+    summary: 'Informado desejo interno de adiantar 1 semana a entrega do Projeto Legal. PRD informou que a data de 20/10 está mantida;',
+    priority: 'Medium',
+    assignees: teamMembers.filter(m => ['Cyrela Produto'].includes(m.company)),
+    comments: [],
   },
   {
     id: 'ATA01-3',
@@ -169,6 +177,10 @@ export const atas: Ata[] = [
     subject: 'Informado que PRJ contratará o projeto de irrigação após definição das floreiras; Após validação do custo, as floreiras previstas na fachada serão confirmadas;',
     responsibles: ['Berton Engenharia', 'CYRELA PRODUTO'],
     status: 'Pendente',
+    summary: 'Informado que PRJ contratará o projeto de irrigação após definição das floreiras; Após validação do custo, as floreiras previstas na fachada serão confirmadas;',
+    priority: 'High',
+    assignees: teamMembers.filter(m => ['Berton Engenharia', 'Cyrela Produto'].includes(m.company)),
+    comments: [],
   },
   {
     id: 'ATA01-4',
@@ -178,6 +190,10 @@ export const atas: Ata[] = [
     subject: 'Conforme informação de PRJ, o projeto de caixilho, impermeabilização e acústica está em fase de concorrência;',
     responsibles: ['Berton Engenharia'],
     status: 'Concluído',
+    summary: 'Conforme informação de PRJ, o projeto de caixilho, impermeabilização e acústica está em fase de concorrência;',
+    priority: 'Medium',
+    assignees: teamMembers.filter(m => ['Berton Engenharia'].includes(m.company)),
+    comments: [],
   },
   {
     id: 'ATA01-5',
@@ -187,49 +203,50 @@ export const atas: Ata[] = [
     subject: 'BERTON acompanhará junto à PRJ a definição do prazo de entrega dos projetos de esquadria, para garantir o atendimento da obra;',
     responsibles: ['Berton Engenharia'],
     status: 'Em Andamento',
-  },
-];
-
-export const tasks: Task[] = [
-  {
-    id: 'TSK03',
-    date: '2024-08-15',
-    project: 'Project Phoenix',
-    discipline: ['Engineering'],
-    subject: 'Desenvolver a tela de autenticação',
-    responsibles: ['Marcelo Valero'],
-    status: 'Em Andamento',
-    summary: 'Criar a interface e a lógica de backend para o login e registro de usuários. Incluir validação de formulário e integração com Firebase Auth.',
+    summary: 'BERTON acompanhará junto à PRJ a definição do prazo de entrega dos projetos de esquadria, para garantir o atendimento da obra;',
     priority: 'High',
-    assignees: [teamMembers[0], teamMembers[1]],
-    comments: comments,
+    assignees: teamMembers.filter(m => ['Berton Engenharia'].includes(m.company)),
+    comments: [],
   },
-  {
-    id: 'TSK05',
-    date: '2024-08-20',
-    project: 'Project Apollo',
-    discipline: ['QA'],
-    subject: 'Testar fluxo de checkout',
-    responsibles: ['Diana Prince'],
-    status: 'Aberto',
-    summary: 'Realizar testes end-to-end no fluxo de checkout, cobrindo diferentes cenários de pagamento e falha.',
+   {
+    id: 'ATA02-1',
+    date: '2025-07-29',
+    project: 'Reforma Apartamento 72',
+    discipline: ['Arquitetura'],
+    subject: 'Ajustar detalhe do gesso do forro da sala para esconder o trilho da cortina.',
+    responsibles: ['MCAA'],
+    status: 'Em Andamento',
+    summary: 'O cliente solicitou que o trilho da cortina da sala de estar fique embutido no forro de gesso. É necessário revisar o detalhe do forro para criar um cortineiro iluminado.',
     priority: 'Medium',
-    assignees: [teamMembers[2]],
+    assignees: teamMembers.filter(m => m.company === 'MCAA'),
     comments: [],
   },
   {
-    id: 'TSK06',
-    date: '2024-09-01',
-    project: 'Project Phoenix',
-    discipline: ['Management'],
-    subject: 'Pesquisa de mercado para nova feature',
-    responsibles: ['Marcelo Valero'],
-    status: 'Aberto',
-    summary: 'Analisar concorrentes e coletar feedback de usuários para a nova funcionalidade de relatórios.',
-    priority: 'Low',
-    assignees: [teamMembers[0]],
+    id: 'ATA02-2',
+    date: '2025-07-29',
+    project: 'Reforma Apartamento 72',
+    discipline: ['Estrutura', 'Arquitetura'],
+    subject: 'Verificar possibilidade de remover o pilar no canto da sala.',
+    responsibles: ['EST', 'MCAA'],
+    status: 'Pendente',
+    summary: 'Cliente questionou se o pilar no canto da sala é estrutural e se pode ser removido para ampliar o ambiente. Engenheiro de estruturas precisa analisar a planta e dar um parecer.',
+    priority: 'High',
+    assignees: teamMembers.filter(m => m.company === 'MCAA'),
     comments: [],
-  }
+  },
+  {
+    id: 'ATA03-1',
+    date: '2025-08-01',
+    project: 'Escritório Comercial Cyrela',
+    discipline: ['Instalações', 'Elétrica'],
+    subject: 'Definir pontos de lógica e elétrica para as estações de trabalho.',
+    responsibles: ['Berton Engenharia'],
+    status: 'Aberto',
+    summary: 'Aguardando layout final da Cyrela para posicionar os pontos de rede, tomadas de piso e alimentação das estações de trabalho.',
+    priority: 'High',
+    assignees: teamMembers.filter(m => m.company === 'Berton Engenharia'),
+    comments: [],
+  },
 ];
 
 export const renovationStages: RenovationStage[] = [
