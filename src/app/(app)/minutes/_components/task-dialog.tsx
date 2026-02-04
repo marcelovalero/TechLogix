@@ -154,7 +154,7 @@ export function TaskDialog({ open, onOpenChange, task, onEdit, onDelete, onUpdat
                                         <p className="font-semibold">{comment.author.name}</p>
                                         <p className="text-xs text-muted-foreground">{format(new Date(comment.date), "MMM d, yyyy 'at' h:mm a")}</p>
                                     </div>
-                                    <p className="text-muted-foreground text-sm">{comment.text}</p>
+                                    <p className="text-muted-foreground text-sm whitespace-pre-wrap">{comment.text}</p>
                                 </div>
                             </div>
                         ))}

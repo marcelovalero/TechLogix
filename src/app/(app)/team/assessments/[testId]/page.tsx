@@ -59,6 +59,12 @@ export default function TestRunnerPage() {
       setCurrentQuestionIndex(prev => prev + 1);
     }
   };
+  
+  const handleBack = () => {
+    if (currentQuestionIndex > 0) {
+      setCurrentQuestionIndex(prev => prev - 1);
+    }
+  };
 
   const handleSubmit = async () => {
     if (!testInfo) return;
@@ -98,8 +104,8 @@ export default function TestRunnerPage() {
       if (!allResults[currentUser.id]) {
           allResults[currentUser.id] = [];
       }
-      const otherResults = allResults[currentUser.id].filter((r: AssessmentResult) => r.testType !== simulatedResult.testType);
-      allResults[currentUser.id] = [...otherResults, simulatedResult];
+      const userResults = allResults[currentUser.id] || [];
+      allResults[currentUser.id] = [...userResults, simulatedResult];
       localStorage.setItem('assessmentResults', JSON.stringify(allResults));
       
       toast({
@@ -161,11 +167,14 @@ export default function TestRunnerPage() {
                 ))}
             </RadioGroup>
         </CardContent>
-        <CardFooter className="justify-end">
+        <CardFooter className="flex justify-between items-center">
+            <Button variant="outline" onClick={handleBack} disabled={currentQuestionIndex === 0}>
+                <ArrowLeft className="mr-2"/> Voltar
+            </Button>
             {isLastQuestion ? (
                 <Button onClick={handleSubmit} disabled={!answers[currentQuestion.id] || loading} size="lg">
                     {loading && <Loader2 className="animate-spin mr-2" />}
-                    Finalizar e Ver Resultado
+                    Enviar Teste para o Gestor
                 </Button>
             ) : (
                  <Button onClick={handleNext} disabled={!answers[currentQuestion.id]} size="lg">

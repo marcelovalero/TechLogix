@@ -310,6 +310,7 @@ export type AssessmentResult = {
   testType: AssessmentTestType;
   scores: { subject: string; score: number; fullMark: number }[]; // For radar chart
   completedAt: string;
+  request_reset?: boolean;
 };
 
 // --- COMMERCIAL MODULE ---
