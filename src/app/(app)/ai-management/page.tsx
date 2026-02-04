@@ -11,6 +11,7 @@ import { AIIntegrationsTable } from './_components/ai-integrations-table';
 import { EditAIIntegrationDialog } from './_components/edit-ai-integration-dialog';
 import { AIOrchestratorCard } from './_components/ai-orchestrator-card';
 import { useToast } from '@/hooks/use-toast';
+import { AICuratorCard } from './_components/ai-curator-card';
 
 export default function AImanagementPage() {
   const [integrations, setIntegrations] = React.useState<AIIntegration[]>(initialIntegrations);
@@ -71,7 +72,7 @@ export default function AImanagementPage() {
 
   return (
     <>
-      <PageHeader title="Gestão de IA" navId="ai-management">
+      <PageHeader title="Ecossistema de IAs" navId="ai-management">
         <Button onClick={() => handleOpenDialog()}>
           <PlusCircle className="mr-2" />
           Adicionar novo Conector
@@ -79,6 +80,8 @@ export default function AImanagementPage() {
       </PageHeader>
       
       <div className="space-y-8">
+        <AICuratorCard />
+
         <AIOrchestratorCard />
         
         <Card>

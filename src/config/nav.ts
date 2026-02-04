@@ -73,7 +73,7 @@ export const navItems: NavItem[] = [
   {
     id: 'ai-management',
     icon: BrainCircuit,
-    label: 'Gestão de IA',
+    label: 'Ecossistema de IAs',
     color: '0 80% 60%',
     subItems: [
         { id: 'ai-connectors', href: '/ai-management', icon: Plug, label: 'Conectores' },

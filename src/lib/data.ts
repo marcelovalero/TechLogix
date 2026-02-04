@@ -302,6 +302,40 @@ export const tasks: Task[] = [
   },
 ];
 
+export const atas: Ata[] = [
+    {
+        id: 'ATA-MANUAL-001',
+        date: '2024-07-29',
+        project: 'Flórida Magik',
+        discipline: ['Coordenação'],
+        subject: 'Alinhamento de cronograma do Projeto Legal (PL)',
+        responsibles: ['CYRELA PRODUTO', 'Berton Engenharia'],
+        status: 'Concluído',
+        summary: 'A emissão da revisão ARQ EP R00 deve ser mantida em 08/08 para não atrasar o PL. O desejo de adiantar a entrega do PL em 1 semana foi discutido, mas a data de 20/10 está mantida.',
+    },
+    {
+        id: 'ATA-MANUAL-002',
+        date: '2024-07-22',
+        project: 'Reforma Apartamento 72',
+        discipline: ['Arquitetura', 'Decoração'],
+        subject: 'Definição de acabamentos da sala',
+        responsibles: ['Juliana Palhuca', 'Ana Carolina Passos'],
+        status: 'Concluído',
+        summary: 'Cliente aprovou a cor "Céu de Inverno" para as paredes. O detalhe do cortineiro iluminado no forro de gesso foi confirmado e o projeto de arquitetura será ajustado.',
+    },
+    {
+        id: 'ATA-IA-001',
+        date: '2024-07-20',
+        project: 'Escritório Comercial Cyrela',
+        discipline: ['IA Gerado'],
+        subject: 'Ata da Reunião: Layout das Estações de Trabalho',
+        responsibles: ['Berton Engenharia', 'Cyrela'],
+        status: 'Pendente',
+        summary: 'A reunião discutiu a necessidade do layout finalizado das estações de trabalho para que a Berton possa prosseguir com o projeto de instalações elétricas e de dados. Foi definido que a Cyrela enviará o layout até 25/07. Uma nova tarefa foi criada no Logbook para rastrear esta pendência.',
+        isGenerated: true,
+    }
+];
+
 export const renovationStages: RenovationStage[] = [
   {
     id: 'stage-1',
@@ -1215,9 +1249,6 @@ export const checklists: Checklist[] = [
   { id: 'BOM-9', disciplineId: 'BOM', name: 'Revisar e indicar os acionadores de alarme e central de alarme sinalização em projeto, ao lado dos hidrantes acionador manual e sirenes.', description: '', status: 'pending' },
   { id: 'BOM-10', disciplineId: 'BOM', name: 'Prever borracha na PCF para vedar 100% na casa da pressurização na porta principal.', description: '', status: 'pending' },
 ];
-
-export const logEntries: any[] = [];
-
 
 export const assessmentResults: AssessmentResult[] = [
     {

@@ -13,17 +13,16 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import type { ScheduleTask, AIIntegration, Task, AssigneeStatus } from '@/lib/types';
+import type { ScheduleTask, AIIntegration, Ata } from '@/lib/types';
 import { generateMinutesFromAudio } from '@/ai/flows/generate-minutes-from-audio-flow';
 import { BotIcon } from '@/components/icons/bot-icon';
 import { Loader2, Upload } from 'lucide-react';
-import { teamMembers } from '@/lib/data';
 
 interface TranscribeAudioDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   task: ScheduleTask | null;
-  onTranscriptionComplete: () => void;
+  onTranscriptionComplete: (newAta: Ata) => void;
 }
 
 export function TranscribeAudioDialog({
@@ -35,6 +34,16 @@ export function TranscribeAudioDialog({
   const { toast } = useToast();
   const [loading, setLoading] = React.useState(false);
   const [audioFile, setAudioFile] = React.useState<File | null>(null);
+  const [meetingTopic, setMeetingTopic] = React.useState('');
+
+  React.useEffect(() => {
+    if (task) {
+      setMeetingTopic(task.name);
+    } else {
+      setMeetingTopic('');
+    }
+  }, [task, open]);
+
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -52,7 +61,14 @@ export function TranscribeAudioDialog({
   };
 
   const handleGenerate = async () => {
-    if (!task || !audioFile) return;
+    if (!meetingTopic || !audioFile) {
+        toast({
+            variant: 'destructive',
+            title: 'Campos Obrigatórios',
+            description: 'Por favor, forneça um tópico para a reunião e selecione um arquivo de áudio.',
+        });
+        return;
+    }
 
     try {
       const storedIntegrations = localStorage.getItem('aiIntegrationsData');
@@ -87,61 +103,24 @@ export function TranscribeAudioDialog({
         const base64Audio = reader.result as string;
 
         const minuteData = await generateMinutesFromAudio({
-          taskName: task.name,
+          taskName: meetingTopic,
           audioDataUri: base64Audio,
         });
         
-        const responsiblesAsAssignees = teamMembers
-          .filter(member => minuteData.responsibles.includes(member.name))
-          .map(member => ({ member, status: 'Pendente' as AssigneeStatus }));
-
-        const newTask: Task = {
-            id: minuteData.id,
-            date: new Date(new Date().setDate(new Date().getDate() + 7)).toISOString().split('T')[0],
-            project: task.resource || 'Não especificado',
-            discipline: minuteData.discipline ? [minuteData.discipline] : [],
-            subject: minuteData.subject,
-            responsibles: minuteData.responsibles,
-            status: 'Aberto',
-            summary: minuteData.summary,
-            priority: 'Medium',
-            assignees: responsiblesAsAssignees,
-            comments: [],
-        };
-
-        const storedTasks: Task[] = JSON.parse(
-          localStorage.getItem('tasksData') || '[]'
-        );
-        
-        storedTasks.unshift(newTask);
-        
-        localStorage.setItem('tasksData', JSON.stringify(storedTasks));
-        localStorage.setItem('new-task-notification', 'true');
-        window.dispatchEvent(new Event('task-notification'));
-
         toast({
-          title: 'Tarefa Gerada por IA!',
-          description: `Uma nova tarefa baseada na ata de "${task.name}" foi criada no Logbook.`,
+          title: 'Ata Gerada por IA!',
+          description: `Uma nova ata baseada na reunião sobre "${meetingTopic}" foi criada.`,
         });
 
-        onTranscriptionComplete();
+        onTranscriptionComplete(minuteData);
       } catch (error) {
         console.error('Failed to generate minutes:', error);
-        if (error instanceof Error && error.message === 'AI_NOT_CONFIGURED') {
-          toast({
-            variant: 'destructive',
-            title: 'IA não configurada',
-            description:
-              'O serviço de transcrição não está ativado. Por favor, contate o administrador para resolver o problema.',
-          });
-        } else {
-          toast({
+        toast({
             variant: 'destructive',
             title: 'Erro na Transcrição',
             description:
               'Não foi possível gerar a ata a partir do áudio. Tente novamente.',
           });
-        }
       } finally {
         handleClose(false);
       }
@@ -163,6 +142,7 @@ export function TranscribeAudioDialog({
     if (!isOpen) {
       setAudioFile(null);
       setLoading(false);
+      setMeetingTopic('');
     }
     onOpenChange(isOpen);
   };
@@ -176,12 +156,23 @@ export function TranscribeAudioDialog({
             Gerar Ata com Gravação
           </DialogTitle>
           <DialogDescription>
-            Faça o upload do arquivo de áudio da reunião sobre a tarefa: "
-            {task?.name}". A IA irá transcrever, resumir e criar uma nova tarefa acionável no Logbook.
+            Faça o upload do áudio da reunião. A IA irá transcrever, resumir e criar uma nova ata estruturada.
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 py-4">
+            {!task && (
+                <div className="space-y-2">
+                    <Label htmlFor="meeting-topic">Tópico da Reunião</Label>
+                    <Input 
+                        id="meeting-topic"
+                        value={meetingTopic}
+                        onChange={(e) => setMeetingTopic(e.target.value)}
+                        placeholder="Ex: Layout das Estações de Trabalho"
+                        disabled={loading}
+                    />
+                </div>
+            )}
           <div className="space-y-2">
             <Label htmlFor="audio-upload">
               Arquivo de Áudio (.mp3, .wav, etc.)
@@ -209,13 +200,13 @@ export function TranscribeAudioDialog({
           >
             Cancelar
           </Button>
-          <Button onClick={handleGenerate} disabled={!audioFile || loading}>
+          <Button onClick={handleGenerate} disabled={!audioFile || !meetingTopic || loading}>
             {loading ? (
               <Loader2 className="mr-2 animate-spin" />
             ) : (
               <Upload className="mr-2" />
             )}
-            {loading ? 'Gerando...' : 'Gerar Tarefa'}
+            {loading ? 'Gerando...' : 'Gerar Ata'}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { tasks as initialTasks } from '@/lib/data';
+import { tasks as initialTasks, atas as initialAtas } from '@/lib/data';
 import type { Task, TaskStatus, Ata } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { PlusCircle, NotebookPen, Bell } from 'lucide-react';
@@ -25,6 +25,11 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
+import { MinutesTable } from './_components/minutes-table';
+import { EditMinuteDialog } from './_components/edit-minute-dialog';
+import { MinuteDetailsDialog } from './_components/minute-details-dialog';
+import { TranscribeAudioDialog } from '../schedule/_components/transcribe-audio-dialog';
+import { BotIcon } from '@/components/icons/bot-icon';
 
 export default function LogbookPage() {
   const { toast } = useToast();
@@ -36,6 +41,13 @@ export default function LogbookPage() {
   const [isEditTaskOpen, setIsEditTaskOpen] = React.useState(false);
   const [taskToDelete, setTaskToDelete] = React.useState<Task | null>(null);
   const [hasTaskNotification, setHasTaskNotification] = React.useState(false);
+
+  // State for Atas
+  const [atas, setAtas] = React.useState<Ata[]>(initialAtas);
+  const [ataToView, setAtaToView] = React.useState<Ata | null>(null);
+  const [ataToEdit, setAtaToEdit] = React.useState<Ata | null>(null);
+  const [isEditAtaOpen, setIsEditAtaOpen] = React.useState(false);
+  const [isTranscribeOpen, setIsTranscribeOpen] = React.useState(false);
 
 
   // State for Dialogs
@@ -57,6 +69,10 @@ export default function LogbookPage() {
       if (storedTasks) {
         setTasks(JSON.parse(storedTasks));
       }
+      const storedAtas = localStorage.getItem('atasData');
+      if (storedAtas) {
+        setAtas(JSON.parse(storedAtas));
+      }
     } catch (e) {
       console.error("Failed to load data from localStorage", e);
     }
@@ -71,6 +87,14 @@ export default function LogbookPage() {
       console.error("Failed to save tasks to localStorage", e);
     }
   }, [tasks]);
+
+  React.useEffect(() => {
+    try {
+      localStorage.setItem('atasData', JSON.stringify(atas));
+    } catch (e) {
+      console.error("Failed to save atas to localStorage", e);
+    }
+  }, [atas]);
 
 
   // --- Task Management ---
@@ -128,6 +152,33 @@ export default function LogbookPage() {
     triggerNotification();
   };
 
+  // --- Ata Management ---
+  const handleOpenEditAtaDialog = (ata: Ata | null = null) => {
+    setAtaToEdit(ata);
+    setIsEditAtaOpen(true);
+  };
+
+  const handleSaveAta = (ata: Ata) => {
+    setAtas(prev => {
+      const exists = prev.some(a => a.id === ata.id);
+      if(exists) {
+        return prev.map(a => a.id === ata.id ? ata : a);
+      }
+      return [ata, ...prev];
+    });
+  };
+
+  const handleDeleteAta = (ataId: string) => {
+    setAtas(prev => prev.filter(a => a.id !== ataId));
+    toast({ title: 'Ata Excluída' });
+  };
+  
+  const handleTranscriptionComplete = (newAta: Ata) => {
+    handleSaveAta(newAta);
+    setIsTranscribeOpen(false);
+  }
+
+
   // --- Dialog Handlers ---
   const handleEditTaskRequest = (task: Task) => {
     setTaskToView(null);
@@ -168,6 +219,7 @@ export default function LogbookPage() {
       <Tabs defaultValue="minhas-tarefas" className="flex-1 flex flex-col">
         <TabsList>
           <TabsTrigger value="minhas-tarefas">Minhas Tarefas</TabsTrigger>
+          <TabsTrigger value="atas">Atas de Reunião</TabsTrigger>
           <TabsTrigger value="registro">Registro de Tarefas</TabsTrigger>
         </TabsList>
         <TabsContent value="minhas-tarefas" className="flex-1 -mx-4">
@@ -176,6 +228,38 @@ export default function LogbookPage() {
                     <KanbanBoard tasks={activeTasks} onTaskMove={handleUpdateTaskStatus} onViewTask={setTaskToView} onArchiveTask={handleArchiveTask} />
                 </div>
             </ScrollArea>
+        </TabsContent>
+         <TabsContent value="atas">
+             <Card>
+                <CardHeader>
+                  <div className="flex justify-between items-center">
+                    <div>
+                      <CardTitle>Registro de Atas de Reunião</CardTitle>
+                      <CardDescription>
+                      Histórico de todas as atas, manuais ou geradas por IA.
+                      </CardDescription>
+                    </div>
+                    <div className="flex gap-2">
+                      <Button variant="outline" onClick={() => setIsTranscribeOpen(true)}>
+                        <BotIcon className="mr-2"/>
+                        Gerar Ata de Gravação (IA)
+                      </Button>
+                      <Button onClick={() => handleOpenEditAtaDialog()}>
+                        <PlusCircle className="mr-2"/>
+                        Adicionar Ata Manual
+                      </Button>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                    <MinutesTable 
+                      data={atas}
+                      onView={setAtaToView}
+                      onEdit={handleOpenEditAtaDialog}
+                      onDelete={handleDeleteAta}
+                    />
+                </CardContent>
+            </Card>
         </TabsContent>
         <TabsContent value="registro">
              <Card>
@@ -211,6 +295,14 @@ export default function LogbookPage() {
         />
       )}
 
+      {ataToView && (
+        <MinuteDetailsDialog
+            open={!!ataToView}
+            onOpenChange={(open) => !open && setAtaToView(null)}
+            minute={ataToView}
+        />
+      )}
+
       <EditTaskDialog
         open={isEditTaskOpen}
         onOpenChange={(open) => {
@@ -221,11 +313,29 @@ export default function LogbookPage() {
         onSave={handleSaveTask}
       />
 
+       <EditMinuteDialog
+        open={isEditAtaOpen}
+        onOpenChange={(open) => {
+            if(!open) setAtaToEdit(null);
+            setIsEditAtaOpen(open);
+        }}
+        minute={ataToEdit}
+        onSave={handleSaveAta}
+      />
+      
+      <TranscribeAudioDialog
+        open={isTranscribeOpen}
+        onOpenChange={setIsTranscribeOpen}
+        task={null}
+        onTranscriptionComplete={handleTranscriptionComplete}
+      />
+
+
       <WeeklyMeetingAgenda 
         open={isWeeklyMeetingOpen}
         onOpenChange={setIsWeeklyMeetingOpen}
         tasks={tasks}
-        onSaveAta={(ata: Ata) => { /* Logic to save meeting minutes is now deprecated or handled elsewhere */ }}
+        onSaveAta={handleSaveAta}
         onSaveTasks={handleSaveTasksFromAgenda}
       />
 
