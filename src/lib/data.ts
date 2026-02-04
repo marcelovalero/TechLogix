@@ -1,4 +1,4 @@
-import type { Task, TeamMember, Comment, RenovationStage, Budget, BudgetItem, Revision, AIIntegration, FinancialProject, CashFlowData, CostCategory, AccountEntry, Competency, Objective, DevelopmentPoint, DisciplineInfo, Checklist, Ata, CollaborationMetric, CulturalFit, Evaluation360, AssessmentResult, GoNoGoCategory, CommercialProposal, ProposalStatus } from './types';
+import type { Task, TeamMember, Comment, RenovationStage, Budget, BudgetItem, Revision, AIIntegration, FinancialProject, CashFlowData, CostCategory, AccountEntry, Competency, Objective, DevelopmentPoint, DisciplineInfo, Checklist, Ata, CollaborationMetric, CulturalFit, Evaluation360, AssessmentResult, GoNoGoCategory, CommercialProposal, ProposalStatus, Partner } from './types';
 import { PlaceHolderImages } from './placeholder-images';
 import { evaluationQuestions } from './prompts-data';
 import { standardScopes } from './scopes-data';
@@ -718,10 +718,10 @@ export const checklists: Checklist[] = [
   { id: 'ARQ-81', disciplineId: 'ARQ', name: 'Verificar se PD abaixo das sancas possuem no mínimo 2,30m e se elas não ocupam mais de 30% do ambiente (NBR 15575).', description: '', status: 'pending' },
   { id: 'ARQ-82', disciplineId: 'ARQ', name: 'Verificar se na especificação dos pisos de áreas comuns e áreas molhadas consta o coeficiente de atrito dinâmico (em prancha e/ou memorial), que deve ter no mínimo 0,4 (NBR 15575).', description: '', status: 'pending' },
   { id: 'ARQ-83', disciplineId: 'ARQ', name: 'Especificar rejuntes dos pisos de áreas molhadas e molháveis (NBR 15575).', description: '', status: 'pending' },
-  { id: 'ARQ-84', disciplineId: 'ARQ', name: 'Detalhamento de caixilhos: verificar se consta a área efetiva de ventilação na descrição e se a porcentagem está descontando os perfis (NBR 15575).', description: '', status: 'pending' },
-  { id: 'ARQ-85', disciplineId: 'ARQ', name: 'Detalhamento de caixilhos: verificar se consta classificação PIM e PEM por porta (NBR 15575). Preferencialmente as portas externas devem ser de alumínio ou vidro.', description: '', status: 'pending' },
-  { id: 'ARQ-86', disciplineId: 'ARQ', name: 'Detalhamento de caixilhos: verificar se consta informação de necessidade de vazão para gás em VPs específicas (NBR 15575).', description: '', status: 'pending' },
-  { id: 'ARQ-87', disciplineId: 'ARQ', name: 'Detalhamento de caixilhos: verificar se a Arquitetura incluiu nos desenhos as portas dos shafts e abrigos água e gás.', description: '', status: 'pending' },
+  { id: 'ARQ-84', disciplineId: 'ARQ', name: 'Detalhes de caixilhos: verificar se consta a área efetiva de ventilação na descrição e se a porcentagem está descontando os perfis (NBR 15575).', description: '', status: 'pending' },
+  { id: 'ARQ-85', disciplineId: 'ARQ', name: 'Detalhes de caixilhos: verificar se consta classificação PIM e PEM por porta (NBR 15575). Preferencialmente as portas externas devem ser de alumínio ou vidro.', description: '', status: 'pending' },
+  { id: 'ARQ-86', disciplineId: 'ARQ', name: 'Detalhes de caixilhos: verificar se consta informação de necessidade de vazão para gás em VPs específicas (NBR 15575).', description: '', status: 'pending' },
+  { id: 'ARQ-87', disciplineId: 'ARQ', name: 'Detalhes de caixilhos: verificar se a Arquitetura incluiu nos desenhos as portas dos shafts e abrigos água e gás.', description: '', status: 'pending' },
   { id: 'ARQ-88', disciplineId: 'ARQ', name: 'Validar dimensões do mobiliário conforme NBR 15575.', description: '', status: 'pending' },
   { id: 'ARQ-89', disciplineId: 'ARQ', name: 'Verificar se foi especificado EPS para lajes expostas com apartamentos abaixo.', description: '', status: 'pending' },
   { id: 'ARQ-90', disciplineId: 'ARQ', name: 'Compatiblizar espessuras de acústica e impermeabilização.', description: '', status: 'pending' },
@@ -1138,7 +1138,7 @@ export const checklists: Checklist[] = [
   { id: 'VED-90', disciplineId: 'VED', name: 'Em edifícios comerciais – prever “bonecas” junto aos pilares, não permitindo que os caixilhos encostem diretamente na estrutura – para permitir correção de prumo.', description: '', status: 'pending' },
   { id: 'VED-91', disciplineId: 'VED', name: 'Cadastrar quantitativo de blocos estruturais por tipo.', description: '', status: 'pending' },
   { id: 'VED-92', disciplineId: 'VED', name: 'Solicitar escalonamento de fck – blocos X pavimento.', description: '', status: 'pending' },
-  { id: 'VED-93', disciplineId: 'VED', name: 'As alvenarias de fechamento do poço do elevador não podem ser utilizadas para fixação de elementos de elétrica, como quadros de distribuição.', description: '', status: 'pending' },
+  { id: 'VED-93', disciplineId: 'VED', name: 'Os fechamentos do poço do elevador não podem ser utilizadas para fixação de elementos de elétrica, como quadros de distribuição.', description: '', status: 'pending' },
   { id: 'VED-94', disciplineId: 'VED', name: 'Os projetos com laje “0” deverão prever rebaixo na laje de no mínimo 3 cm para fixação do conjunto porta/batente.', description: '', status: 'pending' },
   { id: 'VED-95', disciplineId: 'VED', name: 'Solicitar escalonamento de fck e previsão de volume de concreto.', description: '', status: 'pending' },
   { id: 'VED-96', disciplineId: 'VED', name: 'Os projetos de alvenaria estrutural deverão passar por análise estrutural, o momento ideal para essa análise é na passagem do pré-executivo para o executivo.', description: '', status: 'pending' },
@@ -1248,4 +1248,11 @@ export const commercialProposals: CommercialProposal[] = [
     { id: 'PROP003', projectName: 'Construção de Galpão Logístico', client: 'Logística Total', status: 'Em Negociação', value: 5000000, createdAt: '2024-06-15', validityDate: '2024-07-15', discipline: 'Estrutural', scope: standardScopes['Estrutural'] },
     { id: 'PROP004', projectName: 'Reforma de Escritório', client: 'Startup Inovadora', status: 'Ganha', value: 300000, createdAt: '2024-05-20', discipline: 'Elétrica', scope: standardScopes['Elétrica'] },
     { id: 'PROP005', projectName: 'Planta Industrial', client: 'Indústria Pesada S.A.', status: 'Perdida', value: 15000000, createdAt: '2024-05-10', discipline: 'Gerenciamento de Obra', scope: standardScopes['Gerenciamento de Obra'] },
+];
+
+export const partners: Partner[] = [
+  { id: 'P001', name: 'MCAA Arquitetos', cnpj: '12.345.678/0001-99', type: 'Projetista', homologationStatus: 'Homologado', documents: { contratoSocial: true, certidoes: true, portfolio: true } },
+  { id: 'P002', name: 'Hidro Soluções Engenharia', cnpj: '98.765.432/0001-11', type: 'Fornecedor', homologationStatus: 'Em Análise', documents: { contratoSocial: true, certidoes: false, portfolio: false } },
+  { id: 'P003', name: 'Cyrela', cnpj: '55.444.333/0001-22', type: 'Cliente', homologationStatus: 'Homologado', documents: { contratoSocial: true, certidoes: true, portfolio: true } },
+  { id: 'P004', name: 'Pinturas & Arte Ltda', cnpj: '11.222.333/0001-44', type: 'Fornecedor', homologationStatus: 'Suspenso', documents: { contratoSocial: true, certidoes: true, portfolio: true } },
 ];

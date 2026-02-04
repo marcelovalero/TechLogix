@@ -1,3 +1,5 @@
+'use client';
+
 import type { LucideIcon } from 'lucide-react';
 
 export type UserRole = 'Admin' | 'Gestor de Projetos' | 'Gestor de Obra' | 'Projetos' | 'Obra';
@@ -360,7 +362,7 @@ export type PortfolioProject = {
   clientAuthor?: string;
 };
 
-// --- COMMERCIAL PROPOSALS ---
+// --- COMMERCIAL ---
 
 export type GoNoGoCategory = 'Capacidade Técnica' | 'Saúde Financeira' | 'Relação Estratégica' | 'Prazo e Logística' | 'Concorrência';
 
@@ -376,4 +378,21 @@ export type CommercialProposal = {
   validityDate?: string; // ISO date string
   discipline?: string;
   scope?: string;
+};
+
+export type PartnerType = 'Cliente' | 'Fornecedor' | 'Projetista';
+export type PartnerHomologationStatus = 'Em Análise' | 'Homologado' | 'Suspenso';
+export type PartnerDocument = {
+  contratoSocial: boolean;
+  certidoes: boolean;
+  portfolio: boolean;
+}
+
+export type Partner = {
+  id: string;
+  name: string;
+  cnpj: string;
+  type: PartnerType;
+  homologationStatus: PartnerHomologationStatus;
+  documents: PartnerDocument;
 };
