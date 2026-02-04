@@ -3,13 +3,15 @@
 import * as React from 'react';
 import { PolarAngleAxis, PolarGrid, Radar, RadarChart, ResponsiveContainer, Tooltip } from 'recharts';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import type { Competency } from '@/lib/types';
+import type { Skill } from '@/lib/types';
+import { Info } from 'lucide-react';
+import { Tooltip as InfoTooltip, TooltipContent as InfoTooltipContent, TooltipTrigger as InfoTooltipTrigger } from '@/components/ui/tooltip';
 
-interface CompetencyRadarChartProps {
-  data: Competency[];
+interface SkillsRadarChartProps {
+  data: Skill[];
 }
 
-export function CompetencyRadarChart({ data }: CompetencyRadarChartProps) {
+export function SkillsRadarChart({ data }: SkillsRadarChartProps) {
   const chartData = data.map(item => ({
     subject: item.name,
     score: item.score,
@@ -19,8 +21,19 @@ export function CompetencyRadarChart({ data }: CompetencyRadarChartProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Avaliação de Competências</CardTitle>
-        <CardDescription>Visualização das competências essenciais e seus respectivos níveis de proficiência (1-5).</CardDescription>
+        <CardTitle className="flex items-center gap-2">
+          Radar de Soft Skills
+          <InfoTooltip>
+            <InfoTooltipTrigger>
+              <Info className="h-4 w-4 text-muted-foreground" />
+            </InfoTooltipTrigger>
+            <InfoTooltipContent className="max-w-xs">
+              <h4 className="font-bold">O que é o Radar de Soft Skills?</h4>
+              <p>Esta é uma avaliação 360° das competências comportamentais. Um score de 1 indica uma área de grande oportunidade de desenvolvimento, enquanto 5 representa excelência e referência para a equipe.</p>
+            </InfoTooltipContent>
+          </InfoTooltip>
+        </CardTitle>
+        <CardDescription>Visualização das competências comportamentais essenciais e seus respectivos níveis de proficiência (1-5).</CardDescription>
       </CardHeader>
       <CardContent>
         <ResponsiveContainer width="100%" height={300}>

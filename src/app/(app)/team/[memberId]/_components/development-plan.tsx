@@ -1,16 +1,27 @@
 'use client';
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import type { DevelopmentPoint } from '@/lib/types';
-import { CheckCircle, ArrowRightCircle } from 'lucide-react';
+import { CheckCircle, ArrowRightCircle, MessageSquare } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { useToast } from '@/hooks/use-toast';
 
 interface DevelopmentPlanProps {
   data: DevelopmentPoint[];
+  showActions: boolean;
 }
 
-export function DevelopmentPlan({ data }: DevelopmentPlanProps) {
+export function DevelopmentPlan({ data, showActions }: DevelopmentPlanProps) {
+  const { toast } = useToast();
   const strengths = data.filter(d => d.type === 'strength');
   const opportunities = data.filter(d => d.type === 'opportunity');
+
+  const handleComment = () => {
+    toast({
+      title: "Feedback Enviado",
+      description: "Seu comentário foi enviado para seu gestor.",
+    });
+  };
 
   return (
     <Card>
@@ -42,6 +53,14 @@ export function DevelopmentPlan({ data }: DevelopmentPlanProps) {
           </ul>
         </div>
       </CardContent>
+      {showActions && (
+        <CardFooter>
+          <Button variant="outline" onClick={handleComment}>
+            <MessageSquare className="mr-2" />
+            Comentar sobre o Plano de Ação
+          </Button>
+        </CardFooter>
+      )}
     </Card>
   );
 }

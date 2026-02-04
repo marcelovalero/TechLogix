@@ -1,25 +1,44 @@
 export type UserRole = 'Admin' | 'Gestor de Projetos' | 'Gestor de Obra' | 'Projetos' | 'Obra';
 
-export type Competency = {
+export type Skill = {
   name: string;
-  score: number; // e.g., 1-5
+  score: number; // 1-5
   description: string;
 };
 
-export type KeyResult = {
+export type KeyIndicator = {
+  name: 'Qualidade' | 'Eficiência' | 'Custo';
+  value: number; // e.g., 98 for 98%
+  target: number; // e.g., 95 for 95%
   description: string;
-  progress: number; // 0-100
-};
+  metric: string; // e.g., "Taxa de bugs < 2%"
+}
 
+export type CollaborationMetric = {
+  name: 'Mentoria Ativa' | 'Contribuição Cross-Team' | 'Feedback Construtivo';
+  value: string; // e.g., "5 sessões" or "3 PRs"
+  description: string;
+}
+
+export type CulturalFit = {
+  name: 'Proatividade' | 'Ownership' | 'Foco no Cliente';
+  description: string;
+  evidence: string; // Example of behavior
+}
+
+export type Competency = Skill;
 export type Objective = {
   title: string;
-  keyResults: KeyResult[];
+  keyResults: {
+    description: string;
+    progress: number;
+  }[];
 };
-
 export type DevelopmentPoint = {
   type: 'strength' | 'opportunity';
   text: string;
 };
+
 
 export type TeamMember = {
   id: string;
@@ -36,6 +55,9 @@ export type TeamMember = {
   competencies?: Competency[];
   objectives?: Objective[];
   developmentPlan?: DevelopmentPoint[];
+  keyIndicators?: KeyIndicator[];
+  collaborationMetrics?: CollaborationMetric[];
+  culturalFit?: CulturalFit[];
 };
 
 export type Comment = {

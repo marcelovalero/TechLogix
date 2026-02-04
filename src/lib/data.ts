@@ -1,4 +1,4 @@
-import type { Task, TeamMember, Comment, RenovationStage, Budget, BudgetItem, Revision, AIIntegration, FinancialProject, CashFlowData, CostCategory, AccountEntry, Competency, Objective, DevelopmentPoint, DisciplineInfo, Checklist, Ata } from './types';
+import type { Task, TeamMember, Comment, RenovationStage, Budget, BudgetItem, Revision, AIIntegration, FinancialProject, CashFlowData, CostCategory, AccountEntry, Competency, Objective, DevelopmentPoint, DisciplineInfo, Checklist, Ata, KeyIndicator, CollaborationMetric, CulturalFit } from './types';
 import { PlaceHolderImages } from './placeholder-images';
 
 const getAvatar = (id: string) => {
@@ -43,9 +43,26 @@ const elkeDevelopmentPlan: DevelopmentPoint[] = [
     { type: 'opportunity', text: 'Desenvolver uma comunicação mais assertiva em apresentações executivas, focando no impacto e não apenas nos detalhes técnicos.' },
 ];
 
+const elkeKpis: KeyIndicator[] = [
+  { name: 'Qualidade', value: 98, target: 95, description: 'Mede a estabilidade e a ausência de defeitos no trabalho entregue.', metric: 'Taxa de sucesso de deploy > 95%' },
+  { name: 'Eficiência', value: 85, target: 90, description: 'Mede a velocidade e a aderência aos prazos planejados.', metric: 'Lead time de tarefas < 5 dias' },
+  { name: 'Custo', value: 99, target: 98, description: 'Mede a aderência ao orçamento e a eficiência na gestão de recursos.', metric: 'Desvio de custo do projeto < 2%' },
+];
+
+const elkeCollaboration: CollaborationMetric[] = [
+    { name: 'Mentoria Ativa', value: '3 sessões', description: 'Número de sessões de mentoria formais ou informais realizadas no trimestre. Mede o investimento no crescimento de outros membros da equipe.' },
+    { name: 'Contribuição Cross-Team', value: '5 PRs', description: 'Número de Pull Requests (PRs) ou contribuições significativas em projetos de outras equipes. Mede a colaboração além das fronteiras do time.' },
+    { name: 'Feedback Construtivo', value: '12 recebidos', description: 'Quantidade de feedbacks construtivos recebidos e aplicados via ferramentas formais ou informais. Mede a abertura à melhoria contínua.'},
+]
+
+const elkeCulture: CulturalFit[] = [
+    { name: 'Proatividade', description: 'Capacidade de antecipar problemas e agir preventivamente.', evidence: 'Identificou e propôs uma solução para um gargalo no processo de deploy antes que ele impactasse o cronograma.' },
+    { name: 'Ownership', description: 'Senso de responsabilidade e comprometimento com os resultados do projeto.', evidence: 'Assumiu a liderança na resolução de um incidente crítico durante o fim de semana para garantir a estabilidade do sistema.'},
+    { name: 'Foco no Cliente', description: 'Compreensão profunda das necessidades do cliente e busca por soluções que agreguem valor.', evidence: 'Sugeriu uma alteração de escopo baseada em feedback de usuário que, embora não prevista, aumentou significativamente a usabilidade da feature.' },
+]
 
 export const teamMembers: TeamMember[] = [
-  { id: 'TM11', name: 'Elke Bochniak', email: 'elke.b@berton.eng.br', avatarUrl: getAvatar('avatar-elke').url, avatarHint: getAvatar('avatar-elke').hint, function: 'Gestora de Projeto', discipline: 'Coordenação', company: 'Berton Engenharia', status: 'Active', role: 'Gestor de Projetos', whatsapp: '55119999999907', competencies: elkeCompetencies, objectives: elkeObjectives, developmentPlan: elkeDevelopmentPlan },
+  { id: 'TM11', name: 'Elke Bochniak', email: 'elke.b@berton.eng.br', avatarUrl: getAvatar('avatar-elke').url, avatarHint: getAvatar('avatar-elke').hint, function: 'Gestora de Projeto', discipline: 'Coordenação', company: 'Berton Engenharia', status: 'Active', role: 'Gestor de Projetos', whatsapp: '55119999999907', competencies: elkeCompetencies, objectives: elkeObjectives, developmentPlan: elkeDevelopmentPlan, keyIndicators: elkeKpis, collaborationMetrics: elkeCollaboration, culturalFit: elkeCulture },
   { id: 'TM02', name: 'Marcelo Valero', email: 'marcelo.v@berton.eng.br', avatarUrl: getAvatar('avatar-2').url, avatarHint: getAvatar('avatar-2').hint, function: 'Coordenador', discipline: 'Coordenação', company: 'Berton Engenharia', status: 'Active', role: 'Admin', whatsapp: '5511999999901' },
   { id: 'TM03', name: 'Ana Carolina Passos', email: 'ana.p@cyrela.com.br', avatarUrl: getAvatar('avatar-3').url, avatarHint: getAvatar('avatar-3').hint, function: 'Product Lead', discipline: 'Cliente', company: 'Cyrela Produto', status: 'Active', role: 'Projetos', whatsapp: '5511999999902' },
   { id: 'TM04', name: 'Juliana Palhuca', email: 'juliana.p@mcaa.com.br', avatarUrl: getAvatar('avatar-4').url, avatarHint: getAvatar('avatar-4').hint, function: 'Lead Architect', discipline: 'Arquitetura', company: 'MCAA', status: 'Active', role: 'Gestor de Projetos', whatsapp: '5511999999903' },

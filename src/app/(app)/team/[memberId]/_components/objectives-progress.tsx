@@ -1,15 +1,27 @@
 'use client';
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import type { Objective } from '@/lib/types';
-import { Target } from 'lucide-react';
+import { Target, MessageSquare } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { useToast } from '@/hooks/use-toast';
 
 interface ObjectivesProgressProps {
   data: Objective[];
+  showActions: boolean;
 }
 
-export function ObjectivesProgress({ data }: ObjectivesProgressProps) {
+export function ObjectivesProgress({ data, showActions }: ObjectivesProgressProps) {
+  const { toast } = useToast();
+  
+  const handleComment = () => {
+    toast({
+      title: "Feedback Enviado",
+      description: "Seu comentário foi enviado para seu gestor.",
+    });
+  };
+
   return (
     <Card>
       <CardHeader>
@@ -37,6 +49,14 @@ export function ObjectivesProgress({ data }: ObjectivesProgressProps) {
           </div>
         ))}
       </CardContent>
+       {showActions && (
+        <CardFooter>
+          <Button variant="outline" onClick={handleComment}>
+            <MessageSquare className="mr-2" />
+            Comentar sobre os Objetivos
+          </Button>
+        </CardFooter>
+      )}
     </Card>
   );
 }
