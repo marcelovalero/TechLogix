@@ -12,12 +12,14 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
-import type { Task, Comment, TaskPriority } from '@/lib/types';
+import type { Task, Comment, TaskPriority, AssigneeStatus, TeamMember } from '@/lib/types';
 import { teamMembers } from '@/lib/data';
 import { format } from 'date-fns';
-import { Flag, Calendar, Users, MessageSquare, Edit, Trash2 } from 'lucide-react';
+import { Flag, Calendar, Users, MessageSquare, Edit, Trash2, CheckCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useToast } from '@/hooks/use-toast';
 
 interface TaskDialogProps {
   open: boolean;
@@ -25,9 +27,15 @@ interface TaskDialogProps {
   task: Task | null;
   onEdit: (task: Task) => void;
   onDelete: (task: Task) => void;
+  onUpdateTask: (updatedTask: Task) => void;
+  onArchiveTask: (taskId: string) => void;
 }
 
-export function TaskDialog({ open, onOpenChange, task, onEdit, onDelete }: TaskDialogProps) {
+// Mock current user for permission checks
+const currentUser: TeamMember = teamMembers[0];
+
+export function TaskDialog({ open, onOpenChange, task, onEdit, onDelete, onUpdateTask, onArchiveTask }: TaskDialogProps) {
+  const { toast } = useToast();
   const [comments, setComments] = React.useState<Comment[]>(task?.comments || []);
   const [newComment, setNewComment] = React.useState('');
 
@@ -38,15 +46,40 @@ export function TaskDialog({ open, onOpenChange, task, onEdit, onDelete }: TaskD
   }, [task]);
 
   const handleAddComment = () => {
-    if (newComment.trim() === '') return;
+    if (newComment.trim() === '' || !task) return;
     const newCommentObj: Comment = {
       id: `CM${Date.now()}`,
-      author: teamMembers[0], // Mocking current user
+      author: currentUser,
       date: new Date().toISOString(),
       text: newComment,
     };
-    setComments([...comments, newCommentObj]);
+    const updatedTask = { ...task, comments: [...task.comments, newCommentObj] };
+    onUpdateTask(updatedTask);
     setNewComment('');
+  };
+
+  const handleAssigneeStatusChange = (assigneeMemberId: string, newStatus: AssigneeStatus) => {
+    if (!task) return;
+
+    const updatedAssignees = task.assignees.map(assignee => 
+      assignee.member.id === assigneeMemberId ? { ...assignee, status: newStatus } : assignee
+    );
+
+    const updatedTask = { ...task, assignees: updatedAssignees };
+    onUpdateTask(updatedTask);
+    
+    // Check for auto-archiving
+    const allCompleted = updatedAssignees.every(a => a.status === 'Concluído');
+    if (allCompleted) {
+        toast({
+            title: 'Tarefa Concluída!',
+            description: 'Todos os designados concluíram suas partes. A tarefa será arquivada.',
+        });
+        setTimeout(() => {
+            onArchiveTask(task.id);
+            onOpenChange(false); // Close dialog after archiving
+        }, 2000);
+    }
   };
   
   const priorityColors: Record<TaskPriority, string> = {
@@ -58,9 +91,11 @@ export function TaskDialog({ open, onOpenChange, task, onEdit, onDelete }: TaskD
 
   if (!task) return null;
 
+  const isManager = currentUser.role === 'Admin' || currentUser.role.includes('Gestor');
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl">
+      <DialogContent className="max-w-3xl">
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold font-headline text-primary">{task.subject}</DialogTitle>
           <DialogDescription>
@@ -68,15 +103,46 @@ export function TaskDialog({ open, onOpenChange, task, onEdit, onDelete }: TaskD
           </DialogDescription>
         </DialogHeader>
 
-        <div className="grid grid-cols-3 gap-6 mt-4 text-sm">
+        <div className="grid grid-cols-3 gap-8 mt-4 text-sm">
             <div className="col-span-2 space-y-6">
                 <div>
                     <h4 className="font-semibold mb-2">Descrição</h4>
                     <p className="text-muted-foreground">{task.summary || 'N/A'}</p>
                 </div>
+
+                {/* Shared Task Progress */}
+                {task.assignees.length > 1 && (
+                    <div>
+                        <h4 className="font-semibold mb-3 flex items-center"><Users className="w-4 h-4 mr-2"/> Progresso dos Designados</h4>
+                        <div className="space-y-3">
+                            {task.assignees.map(assignee => {
+                                const canToggle = isManager || assignee.member.id === currentUser.id;
+                                return (
+                                    <div key={assignee.member.id} className="flex items-center gap-3 p-2 rounded-md bg-secondary/50">
+                                        <Checkbox 
+                                            id={`assignee-${assignee.member.id}`} 
+                                            checked={assignee.status === 'Concluído'}
+                                            disabled={!canToggle}
+                                            onCheckedChange={(checked) => handleAssigneeStatusChange(assignee.member.id, checked ? 'Concluído' : 'Pendente')}
+                                        />
+                                        <Avatar className="h-8 w-8">
+                                            <AvatarImage src={assignee.member.avatarUrl} alt={assignee.member.name} data-ai-hint={assignee.member.avatarHint} />
+                                            <AvatarFallback>{assignee.member.name.charAt(0)}</AvatarFallback>
+                                        </Avatar>
+                                        <label htmlFor={`assignee-${assignee.member.id}`} className={cn("flex-1 font-medium", !canToggle && "cursor-not-allowed")}>{assignee.member.name}</label>
+                                        <Badge variant={assignee.status === 'Concluído' ? 'secondary' : 'outline'} className="w-24 justify-center">
+                                            {assignee.status}
+                                        </Badge>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+                )}
+
                 <div>
                     <h4 className="font-semibold mb-4 flex items-center"><MessageSquare className="w-4 h-4 mr-2"/> Comentários</h4>
-                    <div className="space-y-4">
+                    <div className="space-y-4 max-h-48 overflow-y-auto pr-2">
                         {comments.map(comment => (
                             <div key={comment.id} className="flex items-start space-x-3">
                                 <Avatar className="w-8 h-8">
@@ -100,7 +166,7 @@ export function TaskDialog({ open, onOpenChange, task, onEdit, onDelete }: TaskD
                         onChange={(e) => setNewComment(e.target.value)}
                         className="bg-secondary"
                       />
-                      <Button onClick={handleAddComment} className="self-end" size="sm">Enviar</Button>
+                      <Button onClick={handleAddComment} className="self-end" size="sm">Enviar Comentário</Button>
                     </div>
                 </div>
             </div>
@@ -123,14 +189,14 @@ export function TaskDialog({ open, onOpenChange, task, onEdit, onDelete }: TaskD
                     <h4 className="font-semibold mb-2 text-muted-foreground flex items-center"><Users className="w-4 h-4 mr-2"/> Designados</h4>
                     <div className="space-y-2">
                     {task.assignees.map(assignee => (
-                        <div key={assignee.id} className="flex items-center gap-2">
+                        <div key={assignee.member.id} className="flex items-center gap-2">
                             <Avatar className="h-8 w-8">
-                                <AvatarImage src={assignee.avatarUrl} alt={assignee.name} data-ai-hint={assignee.avatarHint} />
-                                <AvatarFallback>{assignee.name.charAt(0)}</AvatarFallback>
+                                <AvatarImage src={assignee.member.avatarUrl} alt={assignee.member.name} data-ai-hint={assignee.member.avatarHint} />
+                                <AvatarFallback>{assignee.member.name.charAt(0)}</AvatarFallback>
                             </Avatar>
                             <div>
-                                <p className="font-medium text-foreground/90">{assignee.name}</p>
-                                <p className="text-xs text-muted-foreground">{assignee.function}</p>
+                                <p className="font-medium text-foreground/90">{assignee.member.name}</p>
+                                <p className="text-xs text-muted-foreground">{assignee.member.function}</p>
                             </div>
                         </div>
                     ))}

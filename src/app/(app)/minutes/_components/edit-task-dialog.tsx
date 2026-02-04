@@ -24,7 +24,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Checkbox } from '@/components/ui/checkbox';
-import type { Task, TaskPriority, TeamMember } from '@/lib/types';
+import type { Task, TaskPriority, TeamMember, Assignee } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { PlusCircle, ChevronDown } from 'lucide-react';
 import { disciplines, teamMembers } from '@/lib/data';
@@ -81,10 +81,10 @@ export function EditTaskDialog({ open, onOpenChange, task, onSave }: EditTaskDia
   const handleAssigneeChange = (member: TeamMember) => {
     setFormData(prev => {
         const currentAssignees = prev.assignees || [];
-        const isAssigned = currentAssignees.some(a => a.id === member.id);
+        const isAssigned = currentAssignees.some(a => a.member.id === member.id);
         const newAssignees = isAssigned
-            ? currentAssignees.filter(a => a.id !== member.id)
-            : [...currentAssignees, member];
+            ? currentAssignees.filter(a => a.member.id !== member.id)
+            : [...currentAssignees, { member, status: 'Pendente' }];
         return { ...prev, assignees: newAssignees };
     });
   };
@@ -206,7 +206,7 @@ export function EditTaskDialog({ open, onOpenChange, task, onSave }: EditTaskDia
                     <Button variant="outline" className="w-full justify-between font-normal">
                       <span className='truncate pr-2'>
                         {formData.assignees && formData.assignees.length > 0
-                          ? formData.assignees.map(a => a.name).join(', ')
+                          ? formData.assignees.map(a => a.member.name).join(', ')
                           : 'Selecionar...'}
                       </span>
                       <ChevronDown className="h-4 w-4 opacity-50 flex-shrink-0" />
@@ -217,7 +217,7 @@ export function EditTaskDialog({ open, onOpenChange, task, onSave }: EditTaskDia
                       <div className="p-4 space-y-2">
                         {teamMemberOptions.map((member) => (
                           <div key={member.id} className="flex items-center space-x-2">
-                            <Checkbox id={`a-${member.id}`} checked={formData.assignees?.some(a => a.id === member.id)} onCheckedChange={() => handleAssigneeChange(member)}/>
+                            <Checkbox id={`a-${member.id}`} checked={formData.assignees?.some(a => a.member.id === member.id)} onCheckedChange={() => handleAssigneeChange(member)}/>
                             <Label htmlFor={`a-${member.id}`} className="font-normal cursor-pointer w-full">{member.name}</Label>
                           </div>
                         ))}

@@ -4,9 +4,9 @@ import * as React from 'react';
 import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { tasks as initialTasks } from '@/lib/data';
-import type { Task, TaskStatus } from '@/lib/types';
+import type { Task, TaskStatus, Ata } from '@/lib/types';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, NotebookPen } from 'lucide-react';
+import { PlusCircle, NotebookPen, Bell } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { KanbanBoard } from './_components/kanban-board';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -35,10 +35,17 @@ export default function LogbookPage() {
   const [taskToEdit, setTaskToEdit] = React.useState<Task | null>(null);
   const [isEditTaskOpen, setIsEditTaskOpen] = React.useState(false);
   const [taskToDelete, setTaskToDelete] = React.useState<Task | null>(null);
+  const [hasTaskNotification, setHasTaskNotification] = React.useState(false);
 
 
   // State for Dialogs
   const [isWeeklyMeetingOpen, setIsWeeklyMeetingOpen] = React.useState(false);
+
+  const triggerNotification = () => {
+    localStorage.setItem('new-task-notification', 'true');
+    window.dispatchEvent(new Event('task-notification'));
+    setHasTaskNotification(true);
+  };
 
   // Load state from localStorage on initial render
   React.useEffect(() => {
@@ -72,16 +79,18 @@ export default function LogbookPage() {
     setIsEditTaskOpen(true);
   };
 
+  const handleUpdateTask = (updatedTask: Task) => {
+    setTasks(prev => prev.map(t => t.id === updatedTask.id ? updatedTask : t));
+    triggerNotification();
+  };
+
   const handleSaveTask = (task: Task) => {
     setTasks(prev => {
       const exists = prev.some(t => t.id === task.id);
       if (exists) {
         return prev.map(t => (t.id === task.id ? task : t));
       }
-       if (!taskToEdit) { 
-        localStorage.setItem('new-task-notification', 'true');
-        window.dispatchEvent(new Event('task-notification'));
-      }
+      triggerNotification();
       return [task, ...prev];
     });
     toast({
@@ -96,6 +105,7 @@ export default function LogbookPage() {
   
   const handleUpdateTaskStatus = (taskId: string, status: TaskStatus) => {
     setTasks(prev => prev.map(t => t.id === taskId ? { ...t, status } : t));
+    triggerNotification();
   };
 
   const handleDeleteTask = (taskId: string) => {
@@ -109,11 +119,13 @@ export default function LogbookPage() {
   const handleArchiveTask = (taskId: string) => {
     setTasks(prev => prev.map(t => t.id === taskId ? { ...t, status: 'Arquivado' } : t));
     toast({ title: 'Tarefa Arquivada' });
+    triggerNotification();
   };
   
   const handleUnarchiveTask = (taskId: string) => {
     setTasks(prev => prev.map(t => t.id === taskId ? { ...t, status: 'Aberto' } : t));
     toast({ title: 'Tarefa Restaurada' });
+    triggerNotification();
   };
 
   // --- Dialog Handlers ---
@@ -135,6 +147,13 @@ export default function LogbookPage() {
     <>
       <PageHeader title="Logbook" navId="minutes">
         <div className="flex items-center gap-2">
+            <Button variant="ghost" size="icon" className="relative rounded-full" onClick={() => setHasTaskNotification(false)}>
+              {hasTaskNotification && (
+                <span className="absolute top-1 right-1 h-3 w-3 rounded-full bg-destructive border-2 border-background" />
+              )}
+              <Bell className="h-5 w-5" />
+              <span className="sr-only">Ver notificações de tarefas</span>
+            </Button>
             <Button variant="outline" onClick={() => setIsWeeklyMeetingOpen(true)}>
               <NotebookPen className="mr-2" />
               Pauta Reunião Semanal
@@ -146,12 +165,12 @@ export default function LogbookPage() {
         </div>
       </PageHeader>
       
-      <Tabs defaultValue="quadro" className="flex-1 flex flex-col">
+      <Tabs defaultValue="minhas-tarefas" className="flex-1 flex flex-col">
         <TabsList>
-          <TabsTrigger value="quadro">Quadro Kanban</TabsTrigger>
+          <TabsTrigger value="minhas-tarefas">Minhas Tarefas</TabsTrigger>
           <TabsTrigger value="registro">Registro de Tarefas</TabsTrigger>
         </TabsList>
-        <TabsContent value="quadro" className="flex-1 -mx-4">
+        <TabsContent value="minhas-tarefas" className="flex-1 -mx-4">
             <ScrollArea className="h-full">
                 <div className="p-4">
                     <KanbanBoard tasks={activeTasks} onTaskMove={handleUpdateTaskStatus} onViewTask={setTaskToView} onArchiveTask={handleArchiveTask} />
@@ -187,6 +206,8 @@ export default function LogbookPage() {
             task={taskToView}
             onEdit={handleEditTaskRequest}
             onDelete={handleDeleteTaskRequest}
+            onUpdateTask={handleUpdateTask}
+            onArchiveTask={handleArchiveTask}
         />
       )}
 
@@ -204,7 +225,7 @@ export default function LogbookPage() {
         open={isWeeklyMeetingOpen}
         onOpenChange={setIsWeeklyMeetingOpen}
         tasks={tasks}
-        onSaveAta={() => {}}
+        onSaveAta={(ata: Ata) => { /* Logic to save meeting minutes is now deprecated or handled elsewhere */ }}
         onSaveTasks={handleSaveTasksFromAgenda}
       />
 

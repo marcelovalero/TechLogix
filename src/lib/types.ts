@@ -75,6 +75,13 @@ export type Ata = {
 export type TaskStatus = 'Aberto' | 'Em Andamento' | 'Concluído' | 'Cancelado' | 'Pendente' | 'Arquivado';
 export type TaskPriority = 'High' | 'Medium' | 'Low' | 'None';
 
+export type AssigneeStatus = 'Pendente' | 'Concluído';
+
+export type Assignee = {
+  member: TeamMember;
+  status: AssigneeStatus;
+};
+
 export type Task = {
   id: string;
   date: string; // Due Date
@@ -85,7 +92,7 @@ export type Task = {
   status: TaskStatus;
   summary?: string; // Description
   priority: TaskPriority;
-  assignees: TeamMember[];
+  assignees: Assignee[];
   comments: Comment[];
 };
 

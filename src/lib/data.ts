@@ -153,7 +153,7 @@ export const tasks: Task[] = [
     status: 'Arquivado',
     summary: 'Informada que a emissão ARQ EP R00 de embasamento deve ser mantida em 08/08 pois não poderá ocorrer atraso na entrega do PL (previsto para 20/10/25);',
     priority: 'High',
-    assignees: teamMembers.filter(m => ['Cyrela Produto'].includes(m.company)),
+    assignees: teamMembers.filter(m => ['Cyrela Produto'].includes(m.company)).map(member => ({ member, status: 'Concluído' })),
     comments: [],
   },
   {
@@ -166,7 +166,7 @@ export const tasks: Task[] = [
     status: 'Arquivado',
     summary: 'Informado desejo interno de adiantar 1 semana a entrega do Projeto Legal. PRD informou que a data de 20/10 está mantida;',
     priority: 'Medium',
-    assignees: teamMembers.filter(m => ['Cyrela Produto'].includes(m.company)),
+    assignees: teamMembers.filter(m => ['Cyrela Produto'].includes(m.company)).map(member => ({ member, status: 'Concluído' })),
     comments: [],
   },
   {
@@ -179,7 +179,7 @@ export const tasks: Task[] = [
     status: 'Pendente',
     summary: 'Informado que PRJ contratará o projeto de irrigação após definição das floreiras; Após validação do custo, as floreiras previstas na fachada serão confirmadas;',
     priority: 'High',
-    assignees: teamMembers.filter(m => ['Berton Engenharia', 'Cyrela Produto'].includes(m.company)),
+    assignees: teamMembers.filter(m => ['Berton Engenharia', 'Cyrela Produto'].includes(m.company)).map(member => ({ member, status: 'Pendente' })),
     comments: [],
   },
   {
@@ -192,7 +192,7 @@ export const tasks: Task[] = [
     status: 'Concluído',
     summary: 'Conforme informação de PRJ, o projeto de caixilho, impermeabilização e acústica está em fase de concorrência;',
     priority: 'Medium',
-    assignees: teamMembers.filter(m => ['Berton Engenharia'].includes(m.company)),
+    assignees: teamMembers.filter(m => ['Berton Engenharia'].includes(m.company)).map(member => ({ member, status: 'Concluído' })),
     comments: [],
   },
   {
@@ -205,7 +205,7 @@ export const tasks: Task[] = [
     status: 'Em Andamento',
     summary: 'BERTON acompanhará junto à PRJ a definição do prazo de entrega dos projetos de esquadria, para garantir o atendimento da obra;',
     priority: 'High',
-    assignees: teamMembers.filter(m => ['Berton Engenharia'].includes(m.company)),
+    assignees: teamMembers.filter(m => ['Berton Engenharia'].includes(m.company)).map(member => ({ member, status: 'Pendente' })),
     comments: [],
   },
    {
@@ -218,7 +218,7 @@ export const tasks: Task[] = [
     status: 'Em Andamento',
     summary: 'O cliente solicitou que o trilho da cortina da sala de estar fique embutido no forro de gesso. É necessário revisar o detalhe do forro para criar um cortineiro iluminado.',
     priority: 'Medium',
-    assignees: teamMembers.filter(m => m.company === 'MCAA'),
+    assignees: teamMembers.filter(m => m.company === 'MCAA').map(member => ({ member, status: 'Pendente' })),
     comments: [],
   },
   {
@@ -231,7 +231,7 @@ export const tasks: Task[] = [
     status: 'Pendente',
     summary: 'Cliente questionou se o pilar no canto da sala é estrutural e se pode ser removido para ampliar o ambiente. Engenheiro de estruturas precisa analisar a planta e dar um parecer.',
     priority: 'High',
-    assignees: teamMembers.filter(m => m.company === 'MCAA'),
+    assignees: teamMembers.filter(m => m.company === 'MCAA').map((member, index) => ({ member, status: index % 2 === 0 ? 'Concluído' : 'Pendente' })),
     comments: [],
   },
   {
@@ -244,7 +244,7 @@ export const tasks: Task[] = [
     status: 'Aberto',
     summary: 'Aguardando layout final da Cyrela para posicionar os pontos de rede, tomadas de piso e alimentação das estações de trabalho.',
     priority: 'High',
-    assignees: teamMembers.filter(m => m.company === 'Berton Engenharia'),
+    assignees: teamMembers.filter(m => m.company === 'Berton Engenharia').map(member => ({ member, status: 'Pendente' })),
     comments: [],
   },
 ];
@@ -761,7 +761,7 @@ export const checklists: Checklist[] = [
   { id: 'ARQ-177', disciplineId: 'ARQ', name: 'Sempre que houver piscina enterrada, verificar a necessidade de um sistema específico de drenagem e de impermeabilização.', description: '', status: 'pending' },
   { id: 'ARQ-178', disciplineId: 'ARQ', name: 'A platibanda da cobertura deve ser de concreto.', description: '', status: 'pending' },
   { id: 'ARQ-179', disciplineId: 'ARQ', name: 'Indicar a numeração de apartamentos.', description: '', status: 'pending' },
-  { id: 'ARQ-180', disciplineId: 'ARQ', name: 'Indicar em plantas caminhamento da exaustão mecânica.', description: '', status: 'pending' },
+  { id: 'ARQ-180', disciplineId: 'ARQ', name: 'Indicar em planta caminhamento da exaustão mecânica.', description: '', status: 'pending' },
   { id: 'ARQ-181', disciplineId: 'ARQ', name: 'Garantir medidas de aproximação para apartamentos PNE.', description: '', status: 'pending' },
   { id: 'ARQ-182', disciplineId: 'ARQ', name: 'Locação dos eixos de peças sanitárias em planta.', description: '', status: 'pending' },
   { id: 'ARQ-183', disciplineId: 'ARQ', name: 'Solicitar cortes parciais das varandas com detalhes de molduras de fachada.', description: '', status: 'pending' },

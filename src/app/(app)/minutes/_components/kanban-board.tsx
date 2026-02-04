@@ -37,10 +37,18 @@ export function KanbanBoard({ tasks, onTaskMove, onViewTask, onArchiveTask }: Ka
     const newContainers = new Map<string, TaskContainer>();
     
     columns.forEach(status => {
+      let statusTasks = tasks.filter(task => task.status === status);
+
+      if (status === 'Concluído') {
+        // Sort by due date (as a proxy for completion date) and take the last 10
+        statusTasks.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+        statusTasks = statusTasks.slice(0, 10);
+      }
+      
       newContainers.set(status, {
         id: status,
         title: status,
-        tasks: tasks.filter(task => task.status === status),
+        tasks: statusTasks,
       });
     });
 
