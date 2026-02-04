@@ -44,9 +44,7 @@ export type GenerateMinutesOutput = z.infer<typeof GenerateMinutesOutputSchema>;
 export async function generateMinutesFromAudio(
   input: GenerateMinutesInput
 ): Promise<GenerateMinutesOutput> {
-  // Temporarily disable AI call to prevent errors from missing tokens/config.
-  throw new Error('AI_NOT_CONFIGURED');
-  // return generateMinutesFlow(input);
+  return generateMinutesFlow(input);
 }
 
 const prompt = ai.definePrompt({

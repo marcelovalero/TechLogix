@@ -35,9 +35,7 @@ export type BertaChatOutput = z.infer<typeof BertaChatOutputSchema>;
 export async function askBerta(
   input: BertaChatInput
 ): Promise<BertaChatOutput> {
-    // Temporarily disable AI call to prevent errors from missing tokens/config.
-    throw new Error('AI_NOT_CONFIGURED');
-    // return bertaChatFlow(input);
+    return bertaChatFlow(input);
 }
 
 
