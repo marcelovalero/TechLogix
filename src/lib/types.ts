@@ -268,3 +268,30 @@ export type Prompt = {
   preferredAIId?: string;
   fallbackAIId?: string;
 };
+
+// --- ESTRUTURAS PARA ECOSSISTEMA DE RH ---
+
+export type EvaluationStatus = 'Pendente' | 'Concluído';
+export type EvaluatorRole = 'Self' | 'Peer' | 'Manager' | 'Direct Report';
+
+export type EvaluationQuestion = {
+  id: string;
+  text: string;
+  type: 'rating' | 'text'; // Escala de 1-5 ou resposta aberta
+};
+
+export type EvaluationAnswer = {
+  questionId: string;
+  rating?: number; // Para perguntas do tipo 'rating'
+  text?: string;   // Para perguntas do tipo 'text'
+};
+
+export type Evaluation360 = {
+  id: string;
+  evaluationCycle: string; // Ex: "Q3 2024"
+  evaluated_id: string;   // ID do usuário avaliado
+  evaluator_id: string;   // ID do usuário que está avaliando
+  evaluator_role: EvaluatorRole;
+  status: EvaluationStatus;
+  answers: EvaluationAnswer[];
+};

@@ -1,5 +1,7 @@
-import type { Task, TeamMember, Comment, RenovationStage, Budget, BudgetItem, Revision, AIIntegration, FinancialProject, CashFlowData, CostCategory, AccountEntry, Competency, Objective, DevelopmentPoint, DisciplineInfo, Checklist, Ata, KeyIndicator, CollaborationMetric, CulturalFit } from './types';
+import type { Task, TeamMember, Comment, RenovationStage, Budget, BudgetItem, Revision, AIIntegration, FinancialProject, CashFlowData, CostCategory, AccountEntry, Competency, Objective, DevelopmentPoint, DisciplineInfo, Checklist, Ata, KeyIndicator, CollaborationMetric, CulturalFit, Evaluation360 } from './types';
 import { PlaceHolderImages } from './placeholder-images';
+import { evaluationQuestions } from './prompts-data';
+
 
 const getAvatar = (id: string) => {
   const img = PlaceHolderImages.find(p => p.id === id);
@@ -10,13 +12,32 @@ const getAvatar = (id: string) => {
 }
 
 const elkeCompetencies: Competency[] = [
-  { name: 'Comunicação', score: 4, description: 'Comunicação clara e eficaz com stakeholders.' },
-  { name: 'Liderança', score: 3, description: 'Capacidade de liderar e motivar a equipe do projeto.' },
-  { name: 'Resolução de Problemas', score: 5, description: 'Excelente na identificação e resolução de problemas complexos.' },
-  { name: 'Gestão de Projetos', score: 4, description: 'Forte conhecimento em metodologias e ferramentas de GP.' },
-  { name: 'Visão de Negócio', score: 2, description: 'Necessita desenvolver uma maior compreensão do impacto do projeto no negócio.' },
-  { name: 'Adaptabilidade', score: 4, description: 'Adapta-se bem a mudanças e novos desafios.' },
+  { name: 'Comunicação', score: 4, description: 'Capacidade de síntese e escuta ativa.' },
+  { name: 'Liderança', score: 3, description: 'Influência positiva e mentoria.' },
+  { name: 'Resolução de Problemas', score: 5, description: 'Agilidade e criatividade em crises.' },
+  { name: 'Gestão de Projetos', score: 4, description: 'Organização, prazos e metodologia.' },
+  { name: 'Visão de Negócio', score: 2, description: 'Alinhamento com KPIs e mercado.' },
+  { name: 'Adaptabilidade', score: 4, description: 'Flexibilidade frente a mudanças.' },
 ];
+
+const anaCompetencies: Competency[] = [
+  { name: 'Comunicação', score: 5, description: 'Excelente em articular a visão do produto para a equipe e stakeholders.' },
+  { name: 'Liderança', score: 4, description: 'Inspira a equipe através de um forte senso de propósito e ownership.' },
+  { name: 'Resolução de Problemas', score: 4, description: 'Boa em mediar conflitos e encontrar soluções ganha-ganha.' },
+  { name: 'Gestão de Projetos', score: 3, description: 'Poderia melhorar na priorização de backlogs complexos.' },
+  { name: 'Visão de Negócio', score: 5, description: 'Profundo entendimento do mercado e das necessidades do cliente.' },
+  { name: 'Adaptabilidade', score: 4, description: 'Responde bem a feedbacks e mudanças de mercado.' },
+];
+
+const marceloCompetencies: Competency[] = [
+  { name: 'Comunicação', score: 3, description: 'Comunicação direta, mas pode ser mais proativo ao compartilhar o status do projeto.' },
+  { name: 'Liderança', score: 4, description: 'Líder técnico respeitado, ótimo em desbloquear a equipe.' },
+  { name: 'Resolução de Problemas', score: 5, description: 'Capacidade excepcional de resolver problemas técnicos complexos rapidamente.' },
+  { name: 'Gestão de Projetos', score: 4, description: 'Excelente na gestão de sprints e entregas técnicas.' },
+  { name: 'Visão de Negócio', score: 3, description: 'Focado no "como", precisa conectar mais com o "porquê".' },
+  { name: 'Adaptabilidade', score: 3, description: 'Prefere estabilidade, mas se adapta quando necessário.' },
+];
+
 
 const elkeObjectives: Objective[] = [
   {
@@ -62,9 +83,9 @@ const elkeCulture: CulturalFit[] = [
 ]
 
 export const teamMembers: TeamMember[] = [
+  { id: 'TM02', name: 'Marcelo Valero', email: 'marcelo.v@berton.eng.br', avatarUrl: getAvatar('avatar-2').url, avatarHint: getAvatar('avatar-2').hint, function: 'Coordenador', discipline: 'Desenvolvimento', company: 'Berton Engenharia', status: 'Active', role: 'Admin', whatsapp: '5511999999901', competencies: marceloCompetencies },
   { id: 'TM11', name: 'Elke Bochniak', email: 'elke.b@berton.eng.br', avatarUrl: getAvatar('avatar-elke').url, avatarHint: getAvatar('avatar-elke').hint, function: 'Gestora de Projeto', discipline: 'Coordenação', company: 'Berton Engenharia', status: 'Active', role: 'Gestor de Projetos', whatsapp: '55119999999907', competencies: elkeCompetencies, objectives: elkeObjectives, developmentPlan: elkeDevelopmentPlan, keyIndicators: elkeKpis, collaborationMetrics: elkeCollaboration, culturalFit: elkeCulture },
-  { id: 'TM02', name: 'Marcelo Valero', email: 'marcelo.v@berton.eng.br', avatarUrl: getAvatar('avatar-2').url, avatarHint: getAvatar('avatar-2').hint, function: 'Coordenador', discipline: 'Coordenação', company: 'Berton Engenharia', status: 'Active', role: 'Admin', whatsapp: '5511999999901' },
-  { id: 'TM03', name: 'Ana Carolina Passos', email: 'ana.p@cyrela.com.br', avatarUrl: getAvatar('avatar-3').url, avatarHint: getAvatar('avatar-3').hint, function: 'Product Lead', discipline: 'Cliente', company: 'Cyrela Produto', status: 'Active', role: 'Projetos', whatsapp: '5511999999902' },
+  { id: 'TM03', name: 'Ana Carolina Passos', email: 'ana.p@cyrela.com.br', avatarUrl: getAvatar('avatar-3').url, avatarHint: getAvatar('avatar-3').hint, function: 'Product Owner', discipline: 'Produto', company: 'Cyrela Produto', status: 'Active', role: 'Projetos', whatsapp: '5511999999902', competencies: anaCompetencies },
   { id: 'TM04', name: 'Juliana Palhuca', email: 'juliana.p@mcaa.com.br', avatarUrl: getAvatar('avatar-4').url, avatarHint: getAvatar('avatar-4').hint, function: 'Lead Architect', discipline: 'Arquitetura', company: 'MCAA', status: 'Active', role: 'Gestor de Projetos', whatsapp: '5511999999903' },
   { id: 'TM05', name: 'Thais Mouco', email: 'thais.m@berton.eng.br', avatarUrl: getAvatar('avatar-5').url, avatarHint: getAvatar('avatar-5').hint, function: 'Coordenador de Obra', discipline: 'Coordenação', company: 'Berton Engenharia', status: 'Active', role: 'Gestor de Obra', whatsapp: '5511999999904' },
   { id: 'TM06', name: 'Berton Engenharia', email: 'contato@berton.eng.br', avatarUrl: getAvatar('avatar-6').url, avatarHint: getAvatar('avatar-6').hint, function: 'Contractor', discipline: 'Coordenação', company: 'Berton', status: 'Active', role: 'Admin' },
@@ -80,6 +101,52 @@ export const comments: Comment[] = [
     { id: 'CM02', author: teamMembers[0], date: '2024-07-28', text: 'Good point @Charlie. Yes, let\'s add that to the requirements.' },
     { id: 'CM03', author: teamMembers[0], date: '2024-07-29', text: 'I can pick that up. I will create a sub-task for it.' },
 ];
+
+export const evaluations360: Evaluation360[] = [
+  // Avaliação da Elke (Gestora) para o Marcelo (Coordenador/Admin)
+  {
+    id: 'EVAL01',
+    evaluationCycle: 'Q3 2024',
+    evaluated_id: 'TM02', // Marcelo
+    evaluator_id: 'TM11', // Elke
+    evaluator_role: 'Manager',
+    status: 'Concluído',
+    answers: [
+      { questionId: 'manager_1', rating: 5 },
+      { questionId: 'manager_2', text: 'Marcelo consistentemente entrega resultados que superam as expectativas. Sua liderança técnica foi crucial para o sucesso do Projeto Phoenix.' },
+      { questionId: 'manager_3', rating: 4 },
+      { questionId: 'manager_4', text: 'Sugiro que Marcelo se envolva mais nas discussões estratégicas de produto para alinhar ainda mais a tecnologia com os objetivos de negócio.' },
+    ],
+  },
+  // Autoavaliação do Marcelo
+  {
+    id: 'EVAL02',
+    evaluationCycle: 'Q3 2024',
+    evaluated_id: 'TM02', // Marcelo
+    evaluator_id: 'TM02', // Marcelo
+    evaluator_role: 'Self',
+    status: 'Concluído',
+    answers: [
+      { questionId: 'self_1', text: 'Entreguei a arquitetura do novo sistema de pagamentos e liderei a equipe na implementação, cumprindo o prazo.' },
+      { questionId: 'self_2', text: 'O maior desafio foi a integração com o sistema legado, que exigiu um esforço extra de depuração.' },
+    ],
+  },
+  // Avaliação da Ana (PO) para o Marcelo (Coordenador)
+  {
+    id: 'EVAL03',
+    evaluationCycle: 'Q3 2024',
+    evaluated_id: 'TM02', // Marcelo
+    evaluator_id: 'TM03', // Ana
+    evaluator_role: 'Peer',
+    status: 'Concluído',
+    answers: [
+      { questionId: 'peer_1', rating: 5 },
+      { questionId: 'peer_2', text: 'Marcelo é um parceiro incrível. Ele sempre traduz os requisitos de negócio em soluções técnicas viáveis e de alta qualidade. A comunicação é sempre clara e direta.' },
+      { questionId: 'peer_3', rating: 4 },
+    ],
+  },
+];
+
 
 export const atas: Ata[] = [
   {
@@ -905,7 +972,6 @@ export const checklists: Checklist[] = [
   { id: 'IMP-9', disciplineId: 'IMP', name: 'Caderno de especificações e serviços de impermeabilização.', description: '', status: 'pending' },
   { id: 'IMP-10', disciplineId: 'IMP', name: 'Especificação das áreas e sistemas para isolamentos térmicos.', description: '', status: 'pending' },
   { id: 'IMP-11', disciplineId: 'IMP', name: 'Especificação dos tipos de proteção mecânica x áreas.', description: '', status: 'pending' },
-  { id: 'IMP-12', disciplineId: 'IMP', name: 'Especificação de camadas drenantes.', description: '', status: 'pending' },
   { id: 'IMP-14', disciplineId: 'IMP', name: 'Especificação de tela tri galvanizada em proteção mecânica para piscinas (paredes).', description: '', status: 'pending' },
   { id: 'IMP-15', disciplineId: 'IMP', name: 'Soleira em pedra com o “castelinho” que forma o “L “. NÃO é necessário impermeabilização dupla por baixo e por cima do contramarco.', description: '', status: 'pending' },
   { id: 'IMP-16', disciplineId: 'IMP', name: 'Conferir no detalhe de escada está previsto canícula em todas as junções de pedra (Corte e Perspectiva).', description: '', status: 'pending' },
