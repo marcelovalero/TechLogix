@@ -1,6 +1,6 @@
 'use client';
 import { SvgLogo } from '@/components/app/logo';
-import { Seal } from 'lucide-react';
+import { Award } from 'lucide-react';
 import React from 'react';
 
 interface CertificateTemplateProps {
@@ -48,7 +48,7 @@ export const CertificateTemplate = React.forwardRef<HTMLDivElement, CertificateT
             <p>A validade deste certificado pode ser verificada internamente.</p>
           </div>
           <div className="flex flex-col items-center">
-            <Seal className="w-20 h-20 text-primary/80" />
+            <Award className="w-20 h-20 text-primary/80" />
             <p className="text-sm font-semibold">Selo de Conclusão</p>
           </div>
         </div>
