@@ -4,13 +4,34 @@ export type AssessmentInfo = {
     id: string;
     title: AssessmentTestType;
     description: string;
+    prompt_logic?: string;
 }
 
 export const assessments: AssessmentInfo[] = [
-  { id: 'bigFive', title: 'Big Five', description: 'Analisa os cinco grandes traços de personalidade que moldam nossas interações e percepções.' },
-  { id: 'disc', title: 'DISC', description: 'Mapeia seu perfil comportamental em quatro eixos: Dominância, Influência, Estabilidade e Cautela.' },
-  { id: 'mbti', title: 'MBTI', description: 'Descubra seu tipo de personalidade baseado nas teorias de Carl Jung (simulado).' },
-  { id: 'strengths', title: 'Pontos Fortes', description: 'Identifique seus principais talentos e pontos fortes, no estilo Gallup.' },
+  { 
+    id: 'bigFive', 
+    title: 'Big Five', 
+    description: 'Analisa os cinco grandes traços de personalidade que moldam nossas interações e percepções.',
+    prompt_logic: 'Analise estes resultados do Big Five e forneça insights sobre como o colaborador pode alavancar seus pontos fortes em um ambiente de equipe.'
+  },
+  { 
+    id: 'disc', 
+    title: 'DISC', 
+    description: 'Mapeia seu perfil comportamental em quatro eixos: Dominância, Influência, Estabilidade e Cautela.',
+    prompt_logic: 'Baseado neste perfil DISC, sugira estratégias de comunicação para que este gestor se conecte melhor com perfis comportamentais diferentes do seu.'
+  },
+  { 
+    id: 'mbti', 
+    title: 'MBTI', 
+    description: 'Descubra seu tipo de personalidade baseado nas teorias de Carl Jung (simulado).',
+    prompt_logic: 'A partir deste resultado MBTI, indique potenciais pontos de sinergia e conflito com um colega de perfil oposto (ex: INTJ vs ESFP).'
+  },
+  { 
+    id: 'strengths', 
+    title: 'Pontos Fortes', 
+    description: 'Identifique seus principais talentos e pontos fortes, no estilo Gallup.',
+    prompt_logic: 'Com base nestes pontos fortes, proponha 3 tipos de projetos ou responsabilidades onde este colaborador poderia gerar o máximo impacto.'
+  },
 ];
 
 export const assessmentQuestions: Record<string, AssessmentQuestion[]> = {

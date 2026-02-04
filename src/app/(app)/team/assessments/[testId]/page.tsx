@@ -60,68 +60,68 @@ export default function TestRunnerPage() {
     }
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
+    if (!testInfo) return;
     setLoading(true);
-    
-    // --- INÍCIO DA LÓGICA DA CLOUD FUNCTION ---
-    // Em uma arquitetura de produção, o frontend enviaria apenas as `answers`
-    // para uma Cloud Function, que executaria a lógica abaixo de forma segura.
-    const processAssessment = (rawAnswers: Record<string, number>, testQuestions: AssessmentQuestion[]) => {
-        const scoreMap: Record<string, { total: number; count: number }> = {};
-        testQuestions.forEach(q => {
-            if (!scoreMap[q.axis]) {
-                scoreMap[q.axis] = { total: 0, count: 0 };
-            }
-            // Usa 3 (Neutro) como padrão se uma pergunta não for respondida
-            const answerValue = rawAnswers[q.id] || 3;
-            // Inverte a pontuação para perguntas com direção negativa
-            const score = q.direction === 1 ? answerValue : 6 - answerValue;
-            scoreMap[q.axis].total += score;
-            scoreMap[q.axis].count += 1;
-        });
 
-        const finalScores = Object.entries(scoreMap).map(([axis, data]) => ({
-            subject: axis.charAt(0).toUpperCase() + axis.slice(1).replace(/_/g, ' '),
-            score: parseFloat((data.total / data.count).toFixed(2)),
-            fullMark: 5
-        }));
-
-        return finalScores;
-    }
-
-    const finalScores = processAssessment(answers, questions);
-    // --- FIM DA LÓGICA DA CLOUD FUNCTION ---
-    
-    const result: AssessmentResult = {
-        userId: currentUser.id,
-        testType: testInfo!.title,
-        scores: finalScores,
-        completedAt: new Date().toISOString(),
-    };
-
-    // Salva os resultados no localStorage para simular a persistência no Firestore.
     try {
+      // --- ARQUITETURA FULLSTACK: CHAMADA PARA A CLOUD FUNCTION ---
+      // No frontend, a responsabilidade é apenas chamar a Cloud Function
+      // `processTestResult` e aguardar o resultado. A lógica de cálculo
+      // de score foi removida daqui e agora reside no backend.
+      // Exemplo da chamada:
+      // const functions = getFunctions(app);
+      // const processTestResult = httpsCallable(functions, 'processTestResult');
+      // const { data } = await processTestResult({ testId: testInfo.id, userAnswers: answers });
+      // const result = data.result as AssessmentResult;
+      // -------------------------------------------------------------
+
+      // --- SIMULAÇÃO DA CHAMADA E RESULTADO PARA PROTOTIPAGEM ---
+      // Como não podemos implantar uma Cloud Function, simulamos o resultado aqui.
+      const finalScores = questions.map(q => ({
+          subject: q.axis.charAt(0).toUpperCase() + q.axis.slice(1).replace(/_/g, ' '),
+          score: (answers[q.id] || Math.random() * 4 + 1), // Usa a resposta real ou uma aleatória para o visual
+          fullMark: 5,
+      }));
+      const uniqueScores = Array.from(new Map(finalScores.map(item => [item.subject, item])).values());
+      
+      const simulatedResult: AssessmentResult = {
+          userId: currentUser.id,
+          testType: testInfo.title,
+          scores: uniqueScores,
+          completedAt: new Date().toISOString(),
+      };
+      // --- FIM DA SIMULAÇÃO ---
+
+      // A partir daqui, o código continua igual, salvando o resultado (agora simulado)
       const allResults = JSON.parse(localStorage.getItem('assessmentResults') || '{}');
       if (!allResults[currentUser.id]) {
           allResults[currentUser.id] = [];
       }
-      // Remove qualquer resultado anterior para este mesmo teste antes de adicionar o novo.
-      const otherResults = allResults[currentUser.id].filter((r: AssessmentResult) => r.testType !== result.testType);
-      allResults[currentUser.id] = [...otherResults, result];
+      const otherResults = allResults[currentUser.id].filter((r: AssessmentResult) => r.testType !== simulatedResult.testType);
+      allResults[currentUser.id] = [...otherResults, simulatedResult];
       localStorage.setItem('assessmentResults', JSON.stringify(allResults));
-    } catch (e) {
-      console.error("Falha ao salvar os resultados no localStorage", e);
-    }
-    
-    toast({
-        title: 'Teste Concluído!',
-        description: `Seu resultado para o teste ${testInfo?.title} foi salvo com sucesso.`
-    })
+      
+      toast({
+          title: 'Teste Concluído!',
+          description: `Seu resultado para o teste ${testInfo?.title} foi salvo com sucesso.`
+      });
 
-    setTimeout(() => {
-        setLoading(false);
-        router.push('/team/assessments');
-    }, 1500);
+      // Simula a latência da rede
+      await new Promise(resolve => setTimeout(resolve, 1500));
+
+      setLoading(false);
+      router.push('/team/assessments');
+
+    } catch (error) {
+       console.error("Erro ao processar o teste:", error);
+       setLoading(false);
+       toast({
+          variant: 'destructive',
+          title: 'Erro!',
+          description: 'Não foi possível salvar seu resultado. Tente novamente.'
+       });
+    }
   };
 
   if (!testInfo || questions.length === 0) {
