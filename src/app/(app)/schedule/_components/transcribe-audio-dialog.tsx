@@ -13,11 +13,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import type { ScheduleTask, Ata, AIIntegration } from '@/lib/types';
+import type { ScheduleTask, AIIntegration, Task, AssigneeStatus } from '@/lib/types';
 import { generateMinutesFromAudio } from '@/ai/flows/generate-minutes-from-audio-flow';
 import { BotIcon } from '@/components/icons/bot-icon';
 import { Loader2, Upload } from 'lucide-react';
-import { tasks as initialTasks, disciplines as initialDisciplines } from '@/lib/data';
+import { teamMembers } from '@/lib/data';
 
 interface TranscribeAudioDialogProps {
   open: boolean;
@@ -54,7 +54,6 @@ export function TranscribeAudioDialog({
   const handleGenerate = async () => {
     if (!task || !audioFile) return;
 
-    // Defensive check for AI integration status
     try {
       const storedIntegrations = localStorage.getItem('aiIntegrationsData');
       const integrations: AIIntegration[] = storedIntegrations ? JSON.parse(storedIntegrations) : [];
@@ -87,23 +86,42 @@ export function TranscribeAudioDialog({
       try {
         const base64Audio = reader.result as string;
 
-        const newMinute = await generateMinutesFromAudio({
+        const minuteData = await generateMinutesFromAudio({
           taskName: task.name,
           audioDataUri: base64Audio,
         });
+        
+        const responsiblesAsAssignees = teamMembers
+          .filter(member => minuteData.responsibles.includes(member.name))
+          .map(member => ({ member, status: 'Pendente' as AssigneeStatus }));
 
-        const storedTasks: Ata[] = JSON.parse(
+        const newTask: Task = {
+            id: minuteData.id,
+            date: new Date(new Date().setDate(new Date().getDate() + 7)).toISOString().split('T')[0],
+            project: task.resource || 'Não especificado',
+            discipline: minuteData.discipline ? [minuteData.discipline] : [],
+            subject: minuteData.subject,
+            responsibles: minuteData.responsibles,
+            status: 'Aberto',
+            summary: minuteData.summary,
+            priority: 'Medium',
+            assignees: responsiblesAsAssignees,
+            comments: [],
+        };
+
+        const storedTasks: Task[] = JSON.parse(
           localStorage.getItem('tasksData') || '[]'
         );
-        storedTasks.unshift({
-            ...newMinute,
-            project: task.resource || 'Não especificado', // Use task resource as project
-        });
+        
+        storedTasks.unshift(newTask);
+        
         localStorage.setItem('tasksData', JSON.stringify(storedTasks));
+        localStorage.setItem('new-task-notification', 'true');
+        window.dispatchEvent(new Event('task-notification'));
 
         toast({
-          title: 'Transcrição Concluída!',
-          description: `A ata da reunião para "${task.name}" foi gerada com sucesso.`,
+          title: 'Tarefa Gerada por IA!',
+          description: `Uma nova tarefa baseada na ata de "${task.name}" foi criada no Logbook.`,
         });
 
         onTranscriptionComplete();
@@ -143,7 +161,6 @@ export function TranscribeAudioDialog({
 
   const handleClose = (isOpen: boolean) => {
     if (!isOpen) {
-      // Reset state on close
       setAudioFile(null);
       setLoading(false);
     }
@@ -160,7 +177,7 @@ export function TranscribeAudioDialog({
           </DialogTitle>
           <DialogDescription>
             Faça o upload do arquivo de áudio da reunião sobre a tarefa: "
-            {task?.name}".
+            {task?.name}". A IA irá transcrever, resumir e criar uma nova tarefa acionável no Logbook.
           </DialogDescription>
         </DialogHeader>
 
@@ -198,7 +215,7 @@ export function TranscribeAudioDialog({
             ) : (
               <Upload className="mr-2" />
             )}
-            {loading ? 'Gerando...' : 'Gerar Ata'}
+            {loading ? 'Gerando...' : 'Gerar Tarefa'}
           </Button>
         </DialogFooter>
       </DialogContent>

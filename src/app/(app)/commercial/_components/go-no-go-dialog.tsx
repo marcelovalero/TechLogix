@@ -27,6 +27,10 @@ export function GoNoGoDialog({ open, onOpenChange }: GoNoGoDialogProps) {
   const { toast } = useToast();
   const [checkedItems, setCheckedItems] = React.useState<Record<string, boolean>>({});
 
+  const totalQuestions = goNoGoQuestions.length;
+  const checkedCount = Object.values(checkedItems).filter(Boolean).length;
+  const allChecked = totalQuestions === checkedCount;
+
   const handleCheckChange = (question: string) => {
     setCheckedItems(prev => ({...prev, [question]: !prev[question]}));
   };
@@ -43,6 +47,12 @@ export function GoNoGoDialog({ open, onOpenChange }: GoNoGoDialogProps) {
     (acc[item.category] = acc[item.category] || []).push(item.question);
     return acc;
   }, {} as Record<GoNoGoCategory, string[]>);
+
+  React.useEffect(() => {
+    if (!open) {
+      setCheckedItems({});
+    }
+  }, [open]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -78,7 +88,7 @@ export function GoNoGoDialog({ open, onOpenChange }: GoNoGoDialogProps) {
           <Button type="button" variant="destructive" onClick={() => handleDecision('No-Go')}>
             No-Go
           </Button>
-          <Button type="button" onClick={() => handleDecision('Go')}>
+          <Button type="button" onClick={() => handleDecision('Go')} disabled={!allChecked}>
             Go
           </Button>
         </DialogFooter>
