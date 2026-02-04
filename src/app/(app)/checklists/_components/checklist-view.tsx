@@ -1,39 +1,20 @@
 'use client';
 
 import * as React from 'react';
-import {
-  DndContext,
-  useSensor,
-  useSensors,
-  PointerSensor,
-  DragOverlay,
-  useDraggable,
-  useDroppable,
-  type DragStartEvent,
-  type DragEndEvent,
-} from '@dnd-kit/core';
-import { CSS } from '@dnd-kit/utilities';
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from '@/components/ui/accordion';
-import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import type { Checklist, ChecklistItemStatus, DisciplineInfo } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import { Check, X, Minus, GripVertical } from 'lucide-react';
+import { Check, X, Minus } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Label } from '@/components/ui/label';
 
 interface ChecklistViewProps {
   checklists: Checklist[];
   disciplines: DisciplineInfo[];
   onStatusChange: (checklistId: string, newStatus: ChecklistItemStatus) => void;
-  onChecklistMove: (checklistId: string, newDisciplineId: string) => void;
 }
 
-const DraggableItemContent = ({ item, onStatusChange }: { item: Checklist, onStatusChange: ChecklistViewProps['onStatusChange'] }) => {
+const ChecklistItem = ({ item, onStatusChange }: { item: Checklist, onStatusChange: ChecklistViewProps['onStatusChange'] }) => {
   const getStatusClass = (status: ChecklistItemStatus) => {
     switch (status) {
       case 'checked': return 'text-muted-foreground line-through';
@@ -87,61 +68,11 @@ const DraggableItemContent = ({ item, onStatusChange }: { item: Checklist, onSta
         )}
       </div>
     </div>
-  )
-}
-
-const DraggableChecklistItem = ({ item, onStatusChange }: { item: Checklist; onStatusChange: ChecklistViewProps['onStatusChange'] }) => {
-    const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
-      id: item.id,
-      data: item,
-    });
-  
-    const style = {
-      transform: CSS.Translate.toString(transform),
-    };
-  
-    return (
-      <div ref={setNodeRef} style={style} className={cn('flex items-stretch bg-card', isDragging && 'opacity-50 z-50')}>
-        <div {...listeners} {...attributes} className="flex items-center px-4 cursor-grab touch-none text-muted-foreground/50 hover:text-muted-foreground border-r">
-          <GripVertical className="h-5 w-5" />
-        </div>
-        <DraggableItemContent item={item} onStatusChange={onStatusChange} />
-      </div>
-    );
+  );
 };
 
 
-export function ChecklistView({ checklists, disciplines, onStatusChange, onChecklistMove }: ChecklistViewProps) {
-  const [activeItem, setActiveItem] = React.useState<Checklist | null>(null);
-
-  const sensors = useSensors(
-    useSensor(PointerSensor, {
-      activationConstraint: {
-        distance: 5,
-      },
-    })
-  );
-
-  const handleDragStart = (event: DragStartEvent) => {
-    setActiveItem(event.active.data.current as Checklist);
-  };
-
-  const handleDragEnd = (event: DragEndEvent) => {
-    const { active, over } = event;
-    setActiveItem(null);
-    if (over && active.id !== over.id) {
-      const checklistId = active.id.toString();
-      const newDisciplineId = over.id.toString();
-      const originalDisciplineId = (active.data.current as Checklist)?.disciplineId;
-
-      if (originalDisciplineId && newDisciplineId && originalDisciplineId !== newDisciplineId) {
-        if (disciplines.some(d => d.id === newDisciplineId)) {
-          onChecklistMove(checklistId, newDisciplineId);
-        }
-      }
-    }
-  };
-
+export function ChecklistView({ checklists, disciplines, onStatusChange }: ChecklistViewProps) {
   const groupedChecklists = checklists.reduce((acc, checklist) => {
     (acc[checklist.disciplineId] = acc[checklist.disciplineId] || []).push(checklist);
     return acc;
@@ -165,66 +96,46 @@ export function ChecklistView({ checklists, disciplines, onStatusChange, onCheck
       </Card>
     );
   }
+  
+  const sortedDisciplines = disciplines
+    .filter(d => groupedChecklists[d.id] && groupedChecklists[d.id].length > 0)
+    .sort((a, b) => a.name.localeCompare(b.name));
 
   return (
     <TooltipProvider>
-      <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
-        <Card>
-          <CardHeader>
-            <CardTitle>Checklists de Disciplinas</CardTitle>
-            <CardDescription>
-              Acompanhe a verificação dos itens essenciais. Para mover um item, arraste-o e solte-o sobre o título da disciplina desejada.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Accordion type="single" collapsible className="w-full space-y-2">
-              {Object.entries(groupedChecklists).map(([disciplineId, items]) => {
-                const discipline = disciplines.find(d => d.id === disciplineId);
-                const { setNodeRef, isOver } = useDroppable({ id: disciplineId });
-                const bgColor = discipline?.color ? discipline.color.replace('hsl(', 'hsla(').replace(')', ', 0.15)') : undefined;
-                const overBgColor = discipline?.color ? discipline.color.replace('hsl(', 'hsla(').replace(')', ', 0.4)') : 'hsl(var(--accent))';
+      <Card>
+        <CardHeader>
+          <CardTitle>Checklists de Disciplinas</CardTitle>
+          <CardDescription>
+            Acompanhe a verificação dos itens essenciais de cada disciplina.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          {sortedDisciplines.map((discipline) => {
+            const items = groupedChecklists[discipline.id];
+            const bgColor = discipline.color ? discipline.color.replace('hsl(', 'hsla(').replace(')', ', 0.15)') : undefined;
 
-                return (
-                  <AccordionItem value={disciplineId} key={disciplineId} className="border-b-0 border border-border/50 rounded-lg overflow-hidden">
-                    <AccordionTrigger
-                      ref={setNodeRef}
-                      className={cn("hover:no-underline p-4 transition-colors")}
-                      style={{ backgroundColor: isOver ? overBgColor : bgColor }}
-                    >
-                      <div className="flex items-center gap-3">
-                        {discipline && (
-                          <span className="w-4 h-4 rounded-full" style={{ backgroundColor: discipline.color }} />
-                        )}
-                        <h3 className="font-bold text-lg text-foreground/90">{(discipline?.name || 'Sem Disciplina').toUpperCase()}</h3>
-                        <span className="text-sm font-normal text-muted-foreground bg-background/50 h-6 w-6 flex items-center justify-center rounded-full">
-                          {items.length}
-                        </span>
-                      </div>
-                    </AccordionTrigger>
-                    <AccordionContent className="p-0 bg-card">
-                      <div className="divide-y divide-border/30">
-                          {items.map(item => (
-                            <DraggableChecklistItem key={item.id} item={item} onStatusChange={onStatusChange} />
-                          ))}
-                      </div>
-                    </AccordionContent>
-                  </AccordionItem>
-                );
-              })}
-            </Accordion>
-          </CardContent>
-        </Card>
-        <DragOverlay>
-          {activeItem ? (
-            <div className="bg-card shadow-xl rounded-lg border border-primary/50 flex items-stretch">
-                <div className="flex items-center px-4 cursor-grabbing text-primary border-r">
-                    <GripVertical className="h-5 w-5" />
+            return (
+              <div key={discipline.id}>
+                <div className="flex items-center gap-3 p-3 rounded-t-lg" style={{ backgroundColor: bgColor }}>
+                  {discipline && (
+                    <span className="w-4 h-4 rounded-full" style={{ backgroundColor: discipline.color }} />
+                  )}
+                  <h3 className="font-bold text-lg text-foreground/90">{(discipline.name).toUpperCase()}</h3>
+                  <span className="text-sm font-normal text-muted-foreground bg-background/50 h-6 w-6 flex items-center justify-center rounded-full">
+                    {items.length}
+                  </span>
                 </div>
-                <DraggableItemContent item={activeItem} onStatusChange={() => {}} />
-            </div>
-          ) : null}
-        </DragOverlay>
-      </DndContext>
+                <div className="divide-y divide-border/30 border border-t-0 rounded-b-lg">
+                  {items.map(item => (
+                    <ChecklistItem key={item.id} item={item} onStatusChange={onStatusChange} />
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </CardContent>
+      </Card>
     </TooltipProvider>
   );
 }

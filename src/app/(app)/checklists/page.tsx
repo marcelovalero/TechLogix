@@ -76,30 +76,6 @@ export default function ChecklistsPage() {
       })
     );
   };
-  
-  const handleChecklistMove = (checklistId: string, newDisciplineId: string) => {
-    let movedItemName = '';
-    setChecklists(prevChecklists => {
-      const itemIndex = prevChecklists.findIndex(c => c.id === checklistId);
-      if (itemIndex === -1) return prevChecklists;
-      
-      movedItemName = prevChecklists[itemIndex].name;
-      
-      const updatedItem = { ...prevChecklists[itemIndex], disciplineId: newDisciplineId };
-      const newChecklists = [...prevChecklists];
-      newChecklists[itemIndex] = updatedItem;
-      return newChecklists;
-    });
-
-    const toDiscipline = disciplines.find(d => d.id === newDisciplineId)?.name;
-
-    if (movedItemName && toDiscipline) {
-      toast({
-        title: 'Item Movido',
-        description: `O item foi movido para a disciplina "${toDiscipline}".`
-      });
-    }
-  };
 
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -140,8 +116,7 @@ export default function ChecklistsPage() {
             <ChecklistView 
                 checklists={checklists} 
                 disciplines={disciplines}
-                onStatusChange={handleStatusChange} 
-                onChecklistMove={handleChecklistMove}
+                onStatusChange={handleStatusChange}
             />
         </div>
         <div className="lg:col-span-1">
