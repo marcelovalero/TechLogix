@@ -73,7 +73,7 @@ export default function SchedulePage() {
 
   return (
     <>
-      <PageHeader title="Cronograma" navId="schedule" />
+      <PageHeader title="Cronograma" navId="planning" />
       <Card>
         <CardHeader>
           <CardTitle>Cronograma do Projeto</CardTitle>

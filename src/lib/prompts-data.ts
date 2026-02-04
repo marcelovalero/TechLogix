@@ -99,6 +99,28 @@ UM RELATÓRIO DE COMPATIBILIZAÇÃO CLARO, EXECUTIVO E UTILIZÁVEL EM REUNIÃO D
     purpose: 'Auditoria técnica multidisciplinar para identificar conflitos em projetos.',
     preferredAIId: 'ai-02',
     fallbackAIId: 'ai-01',
+  },
+  {
+    id: 'prompt-preserve',
+    title: 'Diretriz de Preservação de Código',
+    description: 'Uma diretriz de segurança para a IA garantir a preservação de código e evitar a remoção de funcionalidades existentes ao implementar novos recursos.',
+    prompt: `Atenção: Diretriz de Preservação de Código.
+
+Regras Estritas para esta Tarefa:
+
+Não Remova Funcionalidades: Ao implementar novos recursos, é terminantemente proibido excluir ou comentar menus, rotas ou funções existentes.
+
+Leitura de Contexto: Antes de gerar o novo código, faça uma leitura completa dos menus atuais: 'Planejamento e Custos', 'Gestão de Pessoas', 'Institucional', 'Equipe' e 'Dashboard'. Todos devem permanecer ativos.
+
+Arquitetura Aditiva: Trabalhe de forma aditiva. Se for alterar a navegação, apenas adicione novos itens ao array ou objeto de configuração, sem substituir o objeto inteiro.
+
+Tratamento de Erros: Certifique-se de que as novas implementações não quebrem as rotinas de banco de dados dos módulos antigos.
+
+Hydration Check: Mantenha a correção de 'Hydration Mismatch' (useEffect/mounted) em todos os componentes de navegação para evitar erros de renderização no Next.js.`,
+    version: '1.0',
+    purpose: 'Prevenção de regressão',
+    preferredAIId: 'ai-02',
+    fallbackAIId: '',
   }
 ];
 
