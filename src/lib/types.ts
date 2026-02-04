@@ -129,6 +129,14 @@ export type BudgetItem = {
   notes?: string;
 };
 
+export type Revision = {
+  version: string;
+  date: string;
+  author: string;
+  status: BudgetStatus;
+  changes: string[];
+};
+
 export type Budget = {
   id: string;
   projectName: string;
@@ -142,6 +150,8 @@ export type Budget = {
   status: BudgetStatus;
   items: BudgetItem[];
   total: number;
+  area?: number;
+  revisions?: Revision[];
 };
 
 export type AIIntegrationStatus = 'Inativa' | 'Configurada' | 'Ativa';

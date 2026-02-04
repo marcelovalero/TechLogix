@@ -18,9 +18,11 @@ const statusColors: Record<BudgetStatus, string> = {
 };
 
 export function BudgetsList({ budgets, onSelectBudget }: BudgetsListProps) {
+  const sortedBudgets = [...budgets].sort((a, b) => a.projectName.localeCompare(b.projectName));
+  
   return (
     <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-      {budgets.map((budget) => (
+      {sortedBudgets.map((budget) => (
         <Card key={budget.id} className="flex flex-col hover:border-primary/50 transition-colors">
           <CardHeader>
             <div className="flex justify-between items-start">

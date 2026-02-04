@@ -1,4 +1,4 @@
-import type { Task, TeamMember, Comment, RenovationStage, Budget, AIIntegration, FinancialProject, CashFlowData, CostCategory, AccountEntry, Competency, Objective, DevelopmentPoint, DisciplineInfo, Checklist, Ata } from './types';
+import type { Task, TeamMember, Comment, RenovationStage, Budget, BudgetItem, Revision, AIIntegration, FinancialProject, CashFlowData, CostCategory, AccountEntry, Competency, Objective, DevelopmentPoint, DisciplineInfo, Checklist, Ata } from './types';
 import { PlaceHolderImages } from './placeholder-images';
 
 const getAvatar = (id: string) => {
@@ -213,7 +213,7 @@ export const renovationStages: RenovationStage[] = [
   },
 ];
 
-const budgetItems = [
+const budgetItems: BudgetItem[] = [
   { id: 'BI01', code: '1.01', category: 'Demolição', description: 'Demolição de alvenaria para integração de ambientes', quantity: 1, unit: 'vb', unitPrice: 2500, totalPrice: 2500, supplier: 'Empreiteira Silva' },
   { id: 'BI02', code: '2.01', category: 'Elétrica', description: 'Ponto elétrico adicional para nova tomada', quantity: 5, unit: 'un', unitPrice: 150, totalPrice: 750, supplier: 'Eletro Service' },
   { id: 'BI03', code: '2.02', category: 'Elétrica', description: 'Instalação de novo quadro de disjuntores', quantity: 1, unit: 'un', unitPrice: 800, totalPrice: 800, supplier: 'Eletro Service' },
@@ -223,6 +223,27 @@ const budgetItems = [
   { id: 'BI07', code: '5.01', category: 'Pintura', description: 'Pintura de paredes com tinta acrílica fosca', quantity: 80, unit: 'm²', unitPrice: 35, totalPrice: 2800, supplier: 'Pinturas & Arte' },
   { id: 'BI08', code: '6.01', category: 'Marcenaria', description: 'Armário de cozinha planejado em MDF', quantity: 1, unit: 'vb', unitPrice: 15000, totalPrice: 15000, supplier: 'Marcenaria Ideal' },
 ];
+
+const morumbiBudgetItems: BudgetItem[] = [
+  { id: 'MBI01', code: '1.0', category: 'Serviços Preliminares', description: 'Tapumes, proteção de áreas adjacentes e demolição de quiosques existentes', quantity: 1, unit: 'vb', unitPrice: 45000, totalPrice: 45000, supplier: 'Construtora XYZ' },
+  { id: 'MBI02', code: '2.1', category: 'Pisos e Revestimentos', description: 'Piso em granito flameado para área de circulação', quantity: 250, unit: 'm²', unitPrice: 450, totalPrice: 112500, supplier: 'Marmoraria Pedra Bela' },
+  { id: 'MBI03', code: '2.2', category: 'Pisos e Revestimentos', description: 'Revestimento de parede em painel cimentício', quantity: 80, unit: 'm²', unitPrice: 280, totalPrice: 22400, supplier: 'Decore & Cia' },
+  { id: 'MBI04', code: '3.1', category: 'Instalações Elétricas', description: 'Pontos de força e lógica para 8 quiosques de alimentação', quantity: 8, unit: 'un', unitPrice: 3500, totalPrice: 28000, supplier: 'Eletro Alta Tensão' },
+  { id: 'MBI05', code: '3.2', category: 'Instalações Elétricas', description: 'Iluminação de LED para área comum e de mesas', quantity: 1, unit: 'vb', unitPrice: 38000, totalPrice: 38000, supplier: 'Ilumina SP' },
+  { id: 'MBI06', code: '4.1', category: 'Instalações Hidráulicas', description: 'Pontos de água e esgoto para 8 quiosques', quantity: 8, unit: 'un', unitPrice: 2200, totalPrice: 17600, supplier: 'Hidro Mestre' },
+  { id: 'MBI07', code: '5.1', category: 'Forros e Drywall', description: 'Forro de gesso acartonado com sanca de iluminação', quantity: 300, unit: 'm²', unitPrice: 150, totalPrice: 45000, supplier: 'Gesso Rápido' },
+  { id: 'MBI08', code: '6.1', category: 'Mobiliário', description: 'Conjuntos de mesas e cadeiras para 150 pessoas', quantity: 1, unit: 'vb', unitPrice: 75000, totalPrice: 75000, supplier: 'Móveis Design' },
+  { id: 'MBI09', code: '7.1', category: 'Comunicação Visual', description: 'Sinalização e totens informativos', quantity: 1, unit: 'vb', unitPrice: 22000, totalPrice: 22000, supplier: 'Comunica' },
+];
+
+const morumbiRevisions: Revision[] = [
+  { version: 'R00', date: '2024-06-15', author: 'Juliana Palhuca', status: 'Em Estudo', changes: ['Criação da versão inicial do orçamento.'] },
+  { version: 'R01', date: '2024-07-02', author: 'Marcelo Valero', status: 'Revisado', changes: ['Ajuste no custo do piso em granito.', 'Adição de verba para comunicação visual.'] },
+  { version: 'R02', date: '2024-07-20', author: 'Marcelo Valero', status: 'Fechado', changes: ['Aprovação final do cliente.', 'Alteração do status para "Fechado".'] },
+];
+
+const morumbiTotal = morumbiBudgetItems.reduce((acc, item) => acc + item.totalPrice, 0);
+
 
 export const budgets: Budget[] = [
   {
@@ -237,7 +258,12 @@ export const budgets: Budget[] = [
     version: 'R01',
     status: 'Em Estudo',
     items: budgetItems,
-    total: budgetItems.reduce((acc, item) => acc + item.totalPrice, 0)
+    total: budgetItems.reduce((acc, item) => acc + item.totalPrice, 0),
+    area: 85,
+    revisions: [
+      { version: 'R00', date: '2024-07-28', author: 'Juliana Palhuca', status: 'Em Estudo', changes: ['Versão inicial com base no levantamento.'] },
+      { version: 'R01', date: '2024-07-30', author: 'Juliana Palhuca', status: 'Em Estudo', changes: ['Inclusão de marcenaria e alteração do revestimento da cozinha.'] },
+    ]
   },
   {
     id: 'BUD02',
@@ -251,7 +277,27 @@ export const budgets: Budget[] = [
     version: 'R00',
     status: 'Fechado',
     items: [],
-    total: 150000
+    total: 150000,
+    area: 200,
+    revisions: [
+      { version: 'R00', date: '2024-07-25', author: 'Marcelo Valero', status: 'Fechado', changes: ['Versão única aprovada.'] }
+    ]
+  },
+  {
+    id: 'BUD03',
+    projectName: 'Praça de Alimentação Morumbi',
+    projectType: 'Reforma Comercial (Shopping)',
+    clients: ['Morumbi Shopping'],
+    responsibleOffice: 'Berton Engenharia',
+    architect: 'MCAA',
+    address: 'Av. Roque Petroni Júnior, 1089 - Jardim das Acácias, São Paulo - SP',
+    revisionDate: '2024-07-20',
+    version: 'R02',
+    status: 'Fechado',
+    items: morumbiBudgetItems,
+    total: morumbiTotal,
+    area: 300,
+    revisions: morumbiRevisions,
   },
 ];
 
@@ -841,7 +887,7 @@ export const checklists: Checklist[] = [
   { id: 'IMP-9', disciplineId: 'IMP', name: 'Caderno de especificações e serviços de impermeabilização.', description: '', status: 'pending' },
   { id: 'IMP-10', disciplineId: 'IMP', name: 'Especificação das áreas e sistemas para isolamentos térmicos.', description: '', status: 'pending' },
   { id: 'IMP-11', disciplineId: 'IMP', name: 'Especificação dos tipos de proteção mecânica x áreas.', description: '', status: 'pending' },
-  { id: 'IMP-12', disciplineId: 'IMP', name: 'Especificações de camadas drenantes.', description: '', status: 'pending' },
+  { id: 'IMP-12', disciplineId: 'IMP', name: 'Especificação de camadas drenantes.', description: '', status: 'pending' },
   { id: 'IMP-14', disciplineId: 'IMP', name: 'Especificação de tela tri galvanizada em proteção mecânica para piscinas (paredes).', description: '', status: 'pending' },
   { id: 'IMP-15', disciplineId: 'IMP', name: 'Soleira em pedra com o “castelinho” que forma o “L “. NÃO é necessário impermeabilização dupla por baixo e por cima do contramarco.', description: '', status: 'pending' },
   { id: 'IMP-16', disciplineId: 'IMP', name: 'Conferir no detalhe de escada está previsto canícula em todas as junções de pedra (Corte e Perspectiva).', description: '', status: 'pending' },
