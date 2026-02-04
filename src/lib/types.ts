@@ -1,3 +1,5 @@
+import type { LucideIcon } from 'lucide-react';
+
 export type UserRole = 'Admin' | 'Gestor de Projetos' | 'Gestor de Obra' | 'Projetos' | 'Obra';
 
 export type Skill = {
@@ -338,26 +340,22 @@ export type UserProgress = {
   certificateId?: string;
 };
 
-// --- COMMERCIAL MODULE ---
-export type ProposalStatus = 'Análise de Viabilidade' | 'Em Elaboração' | 'Enviada' | 'Em Negociação' | 'Ganha' | 'Perdida' | 'Declinada';
+// --- INSTITUTIONAL & PORTFOLIO ---
 
-export type GoNoGoCategory = 'Capacidade Técnica' | 'Saúde Financeira' | 'Relação Estratégica' | 'Prazo e Logística' | 'Concorrência';
-
-export type GoNoGoAssessment = {
-  id: string;
-  scores: { category: GoNoGoCategory; score: number }[];
-  finalScore: number;
-  decision: 'Go' | 'Analytic' | 'No-Go';
-  createdAt: string;
-  createdBy: string;
+export type InstitutionalValue = {
+  icon: LucideIcon;
+  title: string;
+  description: string;
 };
 
-export type CommercialProposal = {
+export type PortfolioProject = {
   id: string;
   projectName: string;
-  client: string;
-  status: ProposalStatus;
-  value: number;
-  goNoGoAssessmentId?: string;
-  createdAt: string;
+  description: string;
+  imageUrl: string;
+  imageHint: string;
+  category: string;
+  teamMemberIds: string[]; // Array of TeamMember IDs
+  clientTestimonial?: string;
+  clientAuthor?: string;
 };

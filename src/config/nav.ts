@@ -10,6 +10,9 @@ import {
   Terminal,
   PencilRuler,
   GraduationCap,
+  Landmark,
+  HeartHandshake,
+  Award,
 } from 'lucide-react';
 import type { UserRole } from '@/lib/types';
 
@@ -46,6 +49,16 @@ export const navItems: NavItem[] = [
     ]
   },
   {
+    id: 'institutional',
+    icon: Landmark,
+    label: 'Institucional',
+    color: '210 40% 55%',
+    subItems: [
+        { id: 'institutional-culture', href: '/institutional', icon: HeartHandshake, label: 'Nossa Cultura' },
+        { id: 'institutional-portfolio', href: '/institutional/portfolio', icon: Award, label: 'Portfólio de Projetos' },
+    ]
+  },
+  {
     id: 'ai-management',
     icon: BrainCircuit,
     label: 'Gestão de IA',
@@ -58,9 +71,9 @@ export const navItems: NavItem[] = [
 ];
 
 export const permissions: Record<UserRole, string[]> = {
-    'Admin': ['dashboard', 'schedule', 'minutes', 'checklists', 'team', 'ai-management', 'ai-connectors', 'ai-prompts', 'team-members', 'team-assessments', 'team-university'],
-    'Gestor de Obra': ['dashboard', 'schedule', 'minutes', 'checklists', 'team', 'ai-management', 'ai-connectors', 'ai-prompts', 'team-members', 'team-assessments', 'team-university'],
-    'Gestor de Projetos': ['dashboard', 'schedule', 'minutes', 'checklists', 'team', 'ai-management', 'ai-connectors', 'ai-prompts', 'team-members', 'team-assessments', 'team-university'],
-    'Obra': ['schedule', 'minutes', 'checklists', 'team', 'team-members', 'team-assessments', 'team-university'],
-    'Projetos': ['schedule', 'minutes', 'checklists', 'team', 'team-members', 'team-assessments', 'team-university'],
+    'Admin': ['dashboard', 'schedule', 'minutes', 'checklists', 'team', 'ai-management', 'institutional', 'institutional-culture', 'institutional-portfolio', 'ai-connectors', 'ai-prompts', 'team-members', 'team-assessments', 'team-university'],
+    'Gestor de Obra': ['dashboard', 'schedule', 'minutes', 'checklists', 'team', 'ai-management', 'institutional', 'institutional-culture', 'institutional-portfolio', 'ai-connectors', 'ai-prompts', 'team-members', 'team-assessments', 'team-university'],
+    'Gestor de Projetos': ['dashboard', 'schedule', 'minutes', 'checklists', 'team', 'ai-management', 'institutional', 'institutional-culture', 'institutional-portfolio', 'ai-connectors', 'ai-prompts', 'team-members', 'team-assessments', 'team-university'],
+    'Obra': ['schedule', 'minutes', 'checklists', 'team', 'institutional', 'institutional-culture', 'institutional-portfolio', 'team-members', 'team-assessments', 'team-university'],
+    'Projetos': ['schedule', 'minutes', 'checklists', 'team', 'institutional', 'institutional-culture', 'institutional-portfolio', 'team-members', 'team-assessments', 'team-university'],
 };

@@ -12,6 +12,7 @@ import { SkillsRadarChart } from './_components/skills-radar-chart';
 import { ObjectivesProgress } from './_components/objectives-progress';
 import { DevelopmentPlan } from './_components/development-plan';
 import { CollaborationAndCulture } from './_components/collaboration-and-culture';
+import { portfolioProjects } from '@/lib/portfolio-data';
 
 // Mock current user. In a real app, this would come from an auth context.
 const currentUser: TeamMember = teamMembers.find(m => m.role === 'Admin') ?? teamMembers[0];
@@ -21,11 +22,16 @@ export default function MemberProfilePage() {
   const params = useParams();
   const { memberId } = params;
   const [member, setMember] = React.useState<TeamMember | null>(null);
+  const [projectCount, setProjectCount] = React.useState(0);
 
   React.useEffect(() => {
     if (memberId) {
       const foundMember = teamMembers.find(m => m.id === memberId);
       setMember(foundMember || null);
+
+      // Calculate project count
+      const count = portfolioProjects.filter(p => p.teamMemberIds.includes(memberId as string)).length;
+      setProjectCount(count);
     }
   }, [memberId]);
 
@@ -51,7 +57,7 @@ export default function MemberProfilePage() {
       </PageHeader>
 
       <div className="space-y-8">
-        <MemberProfileHeader member={member} />
+        <MemberProfileHeader member={member} projectCount={projectCount} />
         
         {/* Manager-only advanced metrics */}
         {isManagerView && (

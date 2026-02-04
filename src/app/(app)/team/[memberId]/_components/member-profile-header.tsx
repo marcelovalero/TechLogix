@@ -3,13 +3,14 @@
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import type { TeamMember } from '@/lib/types';
-import { Building, Briefcase, Mail } from 'lucide-react';
+import { Building, Briefcase, Mail, Award } from 'lucide-react';
 
 interface MemberProfileHeaderProps {
   member: TeamMember;
+  projectCount: number;
 }
 
-export function MemberProfileHeader({ member }: MemberProfileHeaderProps) {
+export function MemberProfileHeader({ member, projectCount }: MemberProfileHeaderProps) {
   return (
     <div className="flex flex-col sm:flex-row items-center gap-6">
       <Avatar className="h-32 w-32 border-4 border-primary/50">
@@ -31,6 +32,12 @@ export function MemberProfileHeader({ member }: MemberProfileHeaderProps) {
             <Mail className="w-4 h-4" />
             <span>{member.email}</span>
           </div>
+          {projectCount > 0 && (
+            <div className="flex items-center gap-2">
+              <Award className="w-4 h-4" />
+              <span>{projectCount} Projeto(s) no Portfólio</span>
+            </div>
+          )}
         </div>
          <Badge variant={member.status === 'Active' ? 'secondary' : 'outline'}>{member.status}</Badge>
       </div>

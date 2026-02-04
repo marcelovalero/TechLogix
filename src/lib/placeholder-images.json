@@ -47,6 +47,24 @@
       "description": "Photo of a kitchen under renovation",
       "imageUrl": "https://images.unsplash.com/photo-1599696845612-NP1342f59245?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxraXRjaGVuJTIwcmVub3ZhdGlvbnxlbnwwfHx8fDE3MjE4MzY4MTF8MA&ixlib=rb-4.0.3&q=80&w=1080",
       "imageHint": "kitchen renovation"
+    },
+    {
+      "id": "project-1",
+      "description": "Modern building exterior",
+      "imageUrl": "https://images.unsplash.com/photo-1594495894542-a46cc73e081a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBidWlsZGluZ3xlbnwwfHx8fDE3MjE4MzY4MTF8MA&ixlib=rb-4.0.3&q=80&w=1080",
+      "imageHint": "modern building"
+    },
+    {
+      "id": "project-2",
+      "description": "Interior of a corporate office",
+      "imageUrl": "https://images.unsplash.com/photo-1573496130488-f3bd8b3e4a46?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxjb3Jwb3JhdGUlMjBvZmZpY2V8ZW58MHx8fHwxNzIxODM2ODExfDA&ixlib=rb-4.0.3&q=80&w=1080",
+      "imageHint": "corporate office"
+    },
+    {
+      "id": "project-3",
+      "description": "Logistics warehouse",
+      "imageUrl": "https://images.unsplash.com/photo-1565610214489-9b15b57c1dec?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxsb2dpc3RpY3MlMjB3YXJlaG91c2V8ZW58MHx8fHwxNzIxODM2ODExfDA&ixlib=rb-4.0.3&q=80&w=1080",
+      "imageHint": "logistics warehouse"
     }
   ]
 }
