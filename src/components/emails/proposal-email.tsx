@@ -25,7 +25,7 @@ export const ProposalEmail: React.FC<Readonly<ProposalEmailProps>> = ({
       Conforme solicitado, estamos enviando a proposta comercial referente ao projeto <strong>{projectName}</strong> (versão <strong>{version}</strong>), elaborado em conjunto com o arquiteto(a) {architectName}.
     </p>
     <p>
-      O valor total da proposta é de <strong>R$ {totalValue}</strong>.
+      O valor total da proposta é de <strong>{totalValue}</strong>.
     </p>
     <p>
       O documento detalhado com todos os itens do orçamento está em anexo nesta mensagem.

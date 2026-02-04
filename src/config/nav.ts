@@ -39,7 +39,7 @@ export const navItems: NavItem[] = [
   {
     id: 'planning',
     icon: Wallet,
-    label: 'Planejamento',
+    label: 'Planejamento e Custos',
     color: '210 80% 60%',
     subItems: [
         { id: 'schedule', href: '/schedule', icon: GanttChartSquare, label: 'Cronograma' },
