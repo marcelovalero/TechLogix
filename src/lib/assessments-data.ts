@@ -35,5 +35,19 @@ export const assessmentQuestions: Record<string, AssessmentQuestion[]> = {
     { id: 'dc_06', text: 'Sou conhecido(a) por ser um(a) bom(a) ouvinte e por apoiar meus colegas.', axis: 'estabilidade', direction: 1 },
     { id: 'dc_07', text: 'Analiso todos os detalhes e riscos antes de tomar uma decisão importante.', axis: 'cautela', direction: 1 },
     { id: 'dc_08', text: 'Sigo as regras e os procedimentos à risca para garantir a qualidade do trabalho.', axis: 'cautela', direction: 1 },
+  ],
+  mbti: [
+    { id: 'mbti_01', text: 'Você se sente mais energizado(a) interagindo com um grupo grande ou em uma conversa a sós?', axis: 'extroversao_introversao', direction: 1 },
+    { id: 'mbti_02', text: 'Ao aprender algo novo, você prefere focar em fatos concretos e detalhes práticos?', axis: 'sensacao_intuicao', direction: 1 },
+    { id: 'mbti_03', text: 'Suas decisões são mais guiadas pela lógica e princípios objetivos do que por sentimentos e impacto nas pessoas?', axis: 'pensamento_sentimento', direction: 1 },
+    { id: 'mbti_04', text: 'Você prefere ter um plano claro e estruturado em vez de deixar as opções abertas e decidir no momento?', axis: 'julgamento_percepcao', direction: 1 },
+    { id: 'mbti_05', text: 'Você se considera mais uma pessoa prática e realista do que imaginativa e focada em possibilidades futuras?', axis: 'sensacao_intuicao', direction: -1 },
+  ],
+  strengths: [
+    { id: 'str_01', text: 'Você naturalmente assume a liderança em uma situação de grupo.', axis: 'lideranca', direction: 1 },
+    { id: 'str_02', text: 'Você sente uma satisfação genuína em ajudar seus colegas a terem sucesso.', axis: 'desenvolvedor', direction: 1 },
+    { id: 'str_03', text: 'Diante de um problema complexo, você consegue facilmente enxergar padrões e conexões que outros não veem.', axis: 'estrategico', direction: 1 },
+    { id: 'str_04', text: 'Você tem uma necessidade intrínseca de analisar dados e tomar decisões baseadas em evidências.', axis: 'analitico', direction: 1 },
+    { id: 'str_05', text: 'Você é bom em organizar tarefas, cronogramas e recursos para atingir um objetivo.', axis: 'organizador', direction: 1 },
   ]
 };

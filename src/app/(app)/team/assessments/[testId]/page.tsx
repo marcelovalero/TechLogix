@@ -10,7 +10,7 @@ import { Progress } from '@/components/ui/progress';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
-import { ArrowLeft, Loader2 } from 'lucide-react';
+import { ArrowLeft, Loader2, ArrowRight } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 // Mock current user
@@ -63,23 +63,34 @@ export default function TestRunnerPage() {
   const handleSubmit = () => {
     setLoading(true);
     
-    // Calculate scores
-    const scoreMap: Record<string, { total: number, count: number }> = {};
-    questions.forEach(q => {
-        if (!scoreMap[q.axis]) {
-            scoreMap[q.axis] = { total: 0, count: 0 };
-        }
-        const answerValue = answers[q.id] || 3; // Default to neutral if not answered
-        const score = q.direction === 1 ? answerValue : 6 - answerValue;
-        scoreMap[q.axis].total += score;
-        scoreMap[q.axis].count += 1;
-    });
+    // --- INÍCIO DA LÓGICA DA CLOUD FUNCTION ---
+    // Em uma arquitetura de produção, o frontend enviaria apenas as `answers`
+    // para uma Cloud Function, que executaria a lógica abaixo de forma segura.
+    const processAssessment = (rawAnswers: Record<string, number>, testQuestions: AssessmentQuestion[]) => {
+        const scoreMap: Record<string, { total: number; count: number }> = {};
+        testQuestions.forEach(q => {
+            if (!scoreMap[q.axis]) {
+                scoreMap[q.axis] = { total: 0, count: 0 };
+            }
+            // Usa 3 (Neutro) como padrão se uma pergunta não for respondida
+            const answerValue = rawAnswers[q.id] || 3;
+            // Inverte a pontuação para perguntas com direção negativa
+            const score = q.direction === 1 ? answerValue : 6 - answerValue;
+            scoreMap[q.axis].total += score;
+            scoreMap[q.axis].count += 1;
+        });
 
-    const finalScores = Object.entries(scoreMap).map(([axis, data]) => ({
-        subject: axis.charAt(0).toUpperCase() + axis.slice(1),
-        score: parseFloat((data.total / data.count).toFixed(2)),
-        fullMark: 5
-    }));
+        const finalScores = Object.entries(scoreMap).map(([axis, data]) => ({
+            subject: axis.charAt(0).toUpperCase() + axis.slice(1).replace(/_/g, ' '),
+            score: parseFloat((data.total / data.count).toFixed(2)),
+            fullMark: 5
+        }));
+
+        return finalScores;
+    }
+
+    const finalScores = processAssessment(answers, questions);
+    // --- FIM DA LÓGICA DA CLOUD FUNCTION ---
     
     const result: AssessmentResult = {
         userId: currentUser.id,
@@ -88,23 +99,29 @@ export default function TestRunnerPage() {
         completedAt: new Date().toISOString(),
     };
 
-    // Save to localStorage
-    const allResults = JSON.parse(localStorage.getItem('assessmentResults') || '{}');
-    if (!allResults[currentUser.id]) {
-        allResults[currentUser.id] = [];
+    // Salva os resultados no localStorage para simular a persistência no Firestore.
+    try {
+      const allResults = JSON.parse(localStorage.getItem('assessmentResults') || '{}');
+      if (!allResults[currentUser.id]) {
+          allResults[currentUser.id] = [];
+      }
+      // Remove qualquer resultado anterior para este mesmo teste antes de adicionar o novo.
+      const otherResults = allResults[currentUser.id].filter((r: AssessmentResult) => r.testType !== result.testType);
+      allResults[currentUser.id] = [...otherResults, result];
+      localStorage.setItem('assessmentResults', JSON.stringify(allResults));
+    } catch (e) {
+      console.error("Falha ao salvar os resultados no localStorage", e);
     }
-    allResults[currentUser.id] = allResults[currentUser.id].filter((r: AssessmentResult) => r.testType !== result.testType);
-    allResults[currentUser.id].push(result);
-    localStorage.setItem('assessmentResults', JSON.stringify(allResults));
     
     toast({
         title: 'Teste Concluído!',
-        description: `Seu resultado para o teste ${testInfo?.title} foi salvo.`
+        description: `Seu resultado para o teste ${testInfo?.title} foi salvo com sucesso.`
     })
 
     setTimeout(() => {
+        setLoading(false);
         router.push('/team/assessments');
-    }, 1000);
+    }, 1500);
   };
 
   if (!testInfo || questions.length === 0) {
