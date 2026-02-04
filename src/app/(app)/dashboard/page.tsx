@@ -8,10 +8,8 @@ import {
   Clock,
   MessageSquareWarning,
   ShieldAlert,
-  DollarSign,
 } from 'lucide-react';
 import { PageHeader } from '@/components/page-header';
-import { Button } from '@/components/ui/button';
 import { HealthCard } from './_components/health-card';
 import { ScheduleEvolutionChart } from './_components/project-health-trend-chart';
 import { CriticalProjectsList } from './_components/critical-projects-list';
@@ -95,16 +93,7 @@ const currentUser: TeamMember = teamMembers.find(m => m.role === 'Admin') ?? tea
 export default function DashboardPage() {
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Dashboard de Saúde da Operação" navId="dashboard">
-        {currentUser.role === 'Admin' && (
-            <Button asChild>
-              <Link href="/financial">
-                <DollarSign className="mr-2" />
-                Acessar Financeiro
-              </Link>
-            </Button>
-        )}
-      </PageHeader>
+      <PageHeader title="Dashboard de Saúde da Operação" navId="dashboard" />
 
       {/* Health Indicators */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">

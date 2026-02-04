@@ -3,13 +3,10 @@
 import * as React from 'react';
 import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { MinutesTable } from './_components/minutes-table';
-import { atas as initialAtas, tasks as initialTasks } from '@/lib/data';
-import type { Ata, AtaStatus, Task, TaskStatus } from '@/lib/types';
+import { tasks as initialTasks } from '@/lib/data';
+import type { Task, TaskStatus } from '@/lib/types';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, NotebookPen, KanbanSquare, Archive } from 'lucide-react';
-import { MinuteDetailsDialog } from './_components/minute-details-dialog';
-import { EditMinuteDialog } from './_components/edit-minute-dialog';
+import { PlusCircle, NotebookPen } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { KanbanBoard } from './_components/kanban-board';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -31,12 +28,6 @@ import {
 
 export default function LogbookPage() {
   const { toast } = useToast();
-
-  // State for Atas (minutes)
-  const [minutes, setMinutes] = React.useState<Ata[]>(initialAtas);
-  const [selectedMinute, setSelectedMinute] = React.useState<Ata | null>(null);
-  const [minuteToEdit, setMinuteToEdit] = React.useState<Partial<Ata> | null>(null);
-  const [isEditAtaOpen, setIsEditAtaOpen] = React.useState(false);
   
   // State for Tasks
   const [tasks, setTasks] = React.useState<Task[]>(initialTasks);
@@ -55,10 +46,6 @@ export default function LogbookPage() {
       localStorage.removeItem('new-task-notification');
       window.dispatchEvent(new Event('task-notification'));
 
-      const storedMinutes = localStorage.getItem('minutesData');
-      if (storedMinutes) {
-        setMinutes(JSON.parse(storedMinutes));
-      }
       const storedTasks = localStorage.getItem('tasksData');
       if (storedTasks) {
         setTasks(JSON.parse(storedTasks));
@@ -68,15 +55,8 @@ export default function LogbookPage() {
     }
   }, []);
 
-  // Save state to localStorage whenever it changes
-  React.useEffect(() => {
-    try {
-      localStorage.setItem('minutesData', JSON.stringify(minutes));
-    } catch (e) {
-      console.error("Failed to save minutes to localStorage", e);
-    }
-  }, [minutes]);
 
+  // Save state to localStorage whenever it changes
   React.useEffect(() => {
     try {
       localStorage.setItem('tasksData', JSON.stringify(tasks));
@@ -85,30 +65,6 @@ export default function LogbookPage() {
     }
   }, [tasks]);
 
-
-  // --- Ata Management ---
-  const handleOpenEditAtaDialog = (minute: Partial<Ata> | null = null) => {
-    setMinuteToEdit(minute);
-    setIsEditAtaOpen(true);
-  };
-  
-  const handleSaveAta = (ata: Ata) => {
-    setMinutes(prev => {
-      const exists = prev.some(m => m.id === ata.id);
-      if (exists) {
-        return prev.map(m => m.id === ata.id ? ata : m);
-      }
-      return [ata, ...prev];
-    });
-  }
-
-  const handleDeleteAta = (minuteId: string) => {
-    setMinutes(prev => prev.filter(m => m.id !== minuteId));
-    toast({
-        title: 'Ata Excluída',
-        description: 'O registro foi removido do logbook.'
-    })
-  }
 
   // --- Task Management ---
   const handleOpenEditTaskDialog = (task: Task | null = null) => {
@@ -190,24 +146,17 @@ export default function LogbookPage() {
         </div>
       </PageHeader>
       
-      <Tabs defaultValue="quadro" className="flex-1 flex flex-col">
+      <Tabs defaultValue="registro" className="flex-1 flex flex-col">
         <TabsList>
-          <TabsTrigger value="quadro">Quadro de Tarefas</TabsTrigger>
-          <TabsTrigger value="arquivadas">Tarefas Arquivadas</TabsTrigger>
+          <TabsTrigger value="registro">Registro de Tarefas</TabsTrigger>
+          <TabsTrigger value="quadro">Quadro Kanban</TabsTrigger>
         </TabsList>
-        <TabsContent value="quadro" className="flex-1 -mx-4">
-            <ScrollArea className="h-full">
-                <div className="p-4">
-                    <KanbanBoard tasks={activeTasks} onTaskMove={handleUpdateTaskStatus} onViewTask={setTaskToView} onArchiveTask={handleArchiveTask} />
-                </div>
-            </ScrollArea>
-        </TabsContent>
-        <TabsContent value="arquivadas">
+        <TabsContent value="registro">
              <Card>
                 <CardHeader>
-                    <CardTitle>Tarefas Arquivadas</CardTitle>
+                    <CardTitle>Registro de Tarefas Arquivadas</CardTitle>
                     <CardDescription>
-                    Histórico de tarefas que foram concluídas e arquivadas.
+                    Histórico de tarefas que foram concluídas e arquivadas para consulta.
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -222,21 +171,14 @@ export default function LogbookPage() {
                 </CardContent>
             </Card>
         </TabsContent>
+        <TabsContent value="quadro" className="flex-1 -mx-4">
+            <ScrollArea className="h-full">
+                <div className="p-4">
+                    <KanbanBoard tasks={activeTasks} onTaskMove={handleUpdateTaskStatus} onViewTask={setTaskToView} onArchiveTask={handleArchiveTask} />
+                </div>
+            </ScrollArea>
+        </TabsContent>
       </Tabs>
-
-
-      <MinuteDetailsDialog 
-        open={!!selectedMinute} 
-        onOpenChange={(open) => !open && setSelectedMinute(null)}
-        minute={selectedMinute}
-      />
-      
-      <EditMinuteDialog
-        open={isEditAtaOpen}
-        onOpenChange={setIsEditAtaOpen}
-        minute={minuteToEdit}
-        onSave={handleSaveAta}
-      />
 
       {taskToView && (
         <TaskDialog
@@ -262,7 +204,7 @@ export default function LogbookPage() {
         open={isWeeklyMeetingOpen}
         onOpenChange={setIsWeeklyMeetingOpen}
         tasks={tasks}
-        onSaveAta={handleSaveAta}
+        onSaveAta={() => {}}
         onSaveTasks={handleSaveTasksFromAgenda}
       />
 
