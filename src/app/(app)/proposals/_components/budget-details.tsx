@@ -4,19 +4,15 @@ import * as React from 'react';
 import type { Budget } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Button } from '@/components/ui/button';
-import { Mail } from 'lucide-react';
 import { BudgetItemsTable } from './budget-items-table';
 import { BudgetSummary } from './budget-summary';
 import { BudgetRevisions } from './budget-revisions';
-import { GenerateProposalEmailDialog } from './generate-proposal-email-dialog';
 
 interface BudgetDetailsProps {
   budget: Budget;
 }
 
 export function BudgetDetails({ budget }: BudgetDetailsProps) {
-  const [isEmailDialogOpen, setIsEmailDialogOpen] = React.useState(false);
 
   return (
     <>
@@ -30,10 +26,6 @@ export function BudgetDetails({ budget }: BudgetDetailsProps) {
                   {budget.projectType} - Versão: {budget.version}
                 </CardDescription>
               </div>
-              <Button onClick={() => setIsEmailDialogOpen(true)}>
-                <Mail className="mr-2" />
-                Enviar Proposta
-              </Button>
             </div>
           </CardHeader>
           <CardContent>
@@ -87,11 +79,6 @@ export function BudgetDetails({ budget }: BudgetDetailsProps) {
           </TabsContent>
         </Tabs>
       </div>
-      <GenerateProposalEmailDialog
-        open={isEmailDialogOpen}
-        onOpenChange={setIsEmailDialogOpen}
-        budget={budget}
-      />
     </>
   );
 }

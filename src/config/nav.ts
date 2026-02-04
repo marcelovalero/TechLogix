@@ -47,6 +47,7 @@ export const navItems: NavItem[] = [
   { id: 'minutes', href: '/minutes', icon: BookCopy, label: 'Logbook', color: '140 80% 45%' },
   { id: 'checklists', href: '/checklists', icon: ListChecks, label: 'Checklists', color: '45 100% 55%' },
   { id: 'team', href: '/team', icon: Users, label: 'Equipe', color: '320 80% 60%' },
+  { id: 'financial', href: '/financial', icon: DollarSign, label: 'Financeiro', color: '210 80% 60%' },
   {
     id: 'ai-management',
     icon: BrainCircuit,
@@ -60,7 +61,7 @@ export const navItems: NavItem[] = [
 ];
 
 export const permissions: Record<UserRole, string[]> = {
-    'Admin': ['dashboard', 'planning-costs', 'proposals', 'schedule', 'minutes', 'checklists', 'team', 'ai-management', 'ai-connectors', 'ai-prompts'],
+    'Admin': ['dashboard', 'planning-costs', 'proposals', 'schedule', 'minutes', 'checklists', 'team', 'financial', 'ai-management', 'ai-connectors', 'ai-prompts'],
     'Gestor de Obra': ['dashboard', 'planning-costs', 'proposals', 'schedule', 'minutes', 'checklists', 'team', 'ai-management', 'ai-connectors', 'ai-prompts'],
     'Gestor de Projetos': ['dashboard', 'planning-costs', 'schedule', 'minutes', 'checklists', 'ai-management', 'ai-connectors', 'ai-prompts'],
     'Obra': ['planning-costs', 'proposals', 'schedule', 'minutes', 'checklists', 'ai-management', 'ai-connectors', 'ai-prompts'],

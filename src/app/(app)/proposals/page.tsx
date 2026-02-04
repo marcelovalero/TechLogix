@@ -14,7 +14,7 @@ export default function ProposalsPage() {
 
   return (
     <>
-      <PageHeader title="Orçamentos & Custos da Obra" navId="proposals">
+      <PageHeader title="Orçamentos" navId="proposals">
         <div className="flex items-center gap-2">
           {selectedBudget && (
              <Button variant="outline" onClick={() => setSelectedBudget(null)}>

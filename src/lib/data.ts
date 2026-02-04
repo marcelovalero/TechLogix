@@ -72,6 +72,7 @@ export const teamMembers: TeamMember[] = [
   { id: 'TM08', name: 'MCAA', email: 'contato@mcaa.com.br', avatarUrl: getAvatar('avatar-1').url, avatarHint: getAvatar('avatar-1').hint, function: 'Architect', discipline: 'Arquitetura', company: 'MCAA', status: 'Active', role: 'Projetos' },
   { id: 'TM09', name: 'Julia Oliveira', email: 'julia.o@cyrela.com.br', avatarUrl: getAvatar('avatar-3').url, avatarHint: getAvatar('avatar-3').hint, function: 'Stakeholder', discipline: 'Cliente', company: 'Cyrela Produto', status: 'Active', role: 'Obra', whatsapp: '5511999999905' },
   { id: 'TM10', name: 'Caio Bruzetti', email: 'caio.b@cyrela.com.br', avatarUrl: getAvatar('avatar-4').url, avatarHint: getAvatar('avatar-4').hint, function: 'Stakeholder', discipline: 'Cliente', company: 'Cyrela Projeto', status: 'Active', role: 'Obra', whatsapp: '5511999999906' },
+  { id: 'TM12', name: 'Morumbi Shopping', email: 'contato@morumbishopping.com.br', avatarUrl: getAvatar('avatar-1').url, avatarHint: getAvatar('avatar-1').hint, function: 'Client', discipline: 'Cliente', company: 'Morumbi Shopping', status: 'Active', role: 'Projetos' },
 ];
 
 export const comments: Comment[] = [
@@ -821,7 +822,7 @@ export const checklists: Checklist[] = [
   { id: 'HID-72', disciplineId: 'HID', name: 'Ralos ou grelhas para casa de bombas.', description: '', status: 'pending' },
   { id: 'HID-73', disciplineId: 'HID', name: 'Ralo + rebaixo de estrutura para plataformas transfers.', description: '', status: 'pending' },
   { id: 'HID-74', disciplineId: 'HID', name: 'Prever drenagem macdren para todas as cortinas.', description: '', status: 'pending' },
-  { id: 'HID-75', disciplineId: 'HID', name: 'Pontos de hidráulica para paredes verdes.', description: '', status: 'pending' },
+  { id: 'HID-75', disciplineId: 'HID', name: 'Pontos hidráulicos para paredes verdes.', description: '', status: 'pending' },
   { id: 'HID-76', disciplineId: 'HID', name: 'Inserir eixos de construção (X,Y) conforme adotado pela estrutura, quando tiver vedações adotar o indicado pela vedações.', description: '', status: 'pending' },
   { id: 'HID-77', disciplineId: 'HID', name: 'Indicar enchimentos, vazios, ralos e shafts.', description: '', status: 'pending' },
   { id: 'HID-78', disciplineId: 'HID', name: 'Indicar hidrantes e compatibilizar com Projeto de Bombeiros.', description: '', status: 'pending' },
@@ -1084,3 +1085,5 @@ export const checklists: Checklist[] = [
   { id: 'BOM-9', disciplineId: 'BOM', name: 'Revisar e indicar os acionadores de alarme e central de alarme sinalização em projeto, ao lado dos hidrantes acionador manual e sirenes.', description: '', status: 'pending' },
   { id: 'BOM-10', disciplineId: 'BOM', name: 'Prever borracha na PCF para vedar 100% na casa da pressurização na porta principal.', description: '', status: 'pending' },
 ];
+
+export const logEntries: any[] = [];
