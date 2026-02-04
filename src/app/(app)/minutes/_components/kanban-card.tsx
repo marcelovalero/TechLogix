@@ -4,19 +4,22 @@ import * as React from 'react';
 import { useDraggable } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
 import { format } from 'date-fns';
-import { Flag, MessageSquare, Users, Calendar } from 'lucide-react';
-import type { Task, TaskPriority } from '@/lib/types';
+import { Flag, MessageSquare, Users, Calendar, CheckCircle, Archive } from 'lucide-react';
+import type { Task, TaskPriority, TaskStatus } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Button } from '@/components/ui/button';
 
 interface KanbanCardProps {
   task: Task;
   onView: (task: Task) => void;
   isOverlay?: boolean;
+  onTaskMove: (taskId: string, newStatus: TaskStatus) => void;
+  onArchiveTask: (taskId: string) => void;
 }
 
-export function KanbanCard({ task, onView, isOverlay }: KanbanCardProps) {
+export function KanbanCard({ task, onView, isOverlay, onTaskMove, onArchiveTask }: KanbanCardProps) {
   const {
     attributes,
     listeners,
@@ -47,21 +50,48 @@ export function KanbanCard({ task, onView, isOverlay }: KanbanCardProps) {
     <div
       ref={setNodeRef}
       style={style}
-      {...attributes}
-      {...listeners}
       onClick={() => {
         if (!isDragging) {
             onView(task);
         }
       }}
       className={cn(
-        'bg-card p-4 rounded-lg border border-border/50 shadow-sm cursor-grab active:cursor-grabbing',
+        'bg-card p-4 rounded-lg border border-border/50 shadow-sm cursor-grab active:cursor-grabbing relative group',
         isDragging && 'opacity-50 z-50',
         isOverlay && 'shadow-2xl'
       )}
     >
+      <div {...attributes} {...listeners} className="absolute inset-0" />
+      
+      <div className="absolute top-2 right-2 flex items-center gap-1 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
+            {task.status !== 'Concluído' && (
+                <TooltipProvider>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button variant="ghost" size="icon" className="h-7 w-7 text-green-500 hover:text-green-500 hover:bg-green-500/10" onClick={(e) => { e.stopPropagation(); onTaskMove(task.id, 'Concluído'); }}>
+                                <CheckCircle className="h-5 w-5" />
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent><p>Marcar como Concluído</p></TooltipContent>
+                    </Tooltip>
+                </TooltipProvider>
+            )}
+            {task.status === 'Concluído' && (
+                <TooltipProvider>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-foreground" onClick={(e) => { e.stopPropagation(); onArchiveTask(task.id); }}>
+                                <Archive className="h-4 w-4" />
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent><p>Arquivar Tarefa</p></TooltipContent>
+                    </Tooltip>
+                </TooltipProvider>
+            )}
+        </div>
+      
       <div className="flex justify-between items-start">
-        <h4 className="font-medium text-foreground/90 leading-tight pr-2">{task.subject}</h4>
+        <h4 className="font-medium text-foreground/90 leading-tight pr-8">{task.subject}</h4>
         <TooltipProvider>
             <Tooltip>
                 <TooltipTrigger>

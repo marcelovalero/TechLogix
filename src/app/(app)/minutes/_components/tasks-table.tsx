@@ -27,7 +27,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { Button, buttonVariants } from '@/components/ui/button';
-import { MoreHorizontal } from 'lucide-react';
+import { MoreHorizontal, ArchiveRestore } from 'lucide-react';
 import type { Task, TaskStatus, TaskPriority } from '@/lib/types';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
@@ -39,15 +39,18 @@ interface TasksTableProps {
   data: Task[];
   onUpdateTaskStatus: (taskId: string, status: TaskStatus) => void;
   onDeleteTask: (taskId: string) => void;
+  isArchivedView?: boolean;
+  onUnarchiveTask?: (taskId: string) => void;
 }
 
-export function TasksTable({ data, onUpdateTaskStatus, onDeleteTask }: TasksTableProps) {
+export function TasksTable({ data, onUpdateTaskStatus, onDeleteTask, isArchivedView, onUnarchiveTask }: TasksTableProps) {
   const [taskToDelete, setTaskToDelete] = React.useState<Task | null>(null);
   const [taskToView, setTaskToView] = React.useState<Task | null>(null);
 
   const getStatusVariant = (status: Task['status']) => {
     switch (status) {
       case 'Concluído':
+      case 'Arquivado':
         return 'secondary';
       case 'Em Andamento':
         return 'default';
@@ -132,9 +135,16 @@ export function TasksTable({ data, onUpdateTaskStatus, onDeleteTask }: TasksTabl
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      <DropdownMenuItem onClick={() => onUpdateTaskStatus(task.id, 'Concluído')} disabled={task.status === 'Concluído'}>
-                        Marcar como Concluído
-                      </DropdownMenuItem>
+                      {isArchivedView ? (
+                        <DropdownMenuItem onClick={() => onUnarchiveTask?.(task.id)}>
+                            <ArchiveRestore className="mr-2 h-4 w-4" />
+                            Restaurar Tarefa
+                        </DropdownMenuItem>
+                      ) : (
+                        <DropdownMenuItem onClick={() => onUpdateTaskStatus(task.id, 'Concluído')} disabled={task.status === 'Concluído'}>
+                            Marcar como Concluído
+                        </DropdownMenuItem>
+                      )}
                       <DropdownMenuItem className="text-destructive focus:text-destructive focus:bg-destructive/10" onClick={() => setTaskToDelete(task)}>
                         Excluir Tarefa
                       </DropdownMenuItem>
@@ -148,7 +158,7 @@ export function TasksTable({ data, onUpdateTaskStatus, onDeleteTask }: TasksTabl
       </div>
       
       {taskToView && (
-        <TaskDialog open={!!taskToView} onOpenChange={(open) => !open && setTaskToView(null)} task={taskToView} />
+        <TaskDialog open={!!taskToView} onOpenChange={(open) => !open && setTaskToView(null)} task={taskToView} onDelete={() => {}} onEdit={() => {}}/>
       )}
 
       <AlertDialog open={!!taskToDelete} onOpenChange={(open) => !open && setTaskToDelete(null)}>

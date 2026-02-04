@@ -7,7 +7,7 @@ import { MinutesTable } from './_components/minutes-table';
 import { atas as initialAtas, tasks as initialTasks } from '@/lib/data';
 import type { Ata, AtaStatus, Task, TaskStatus } from '@/lib/types';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, NotebookPen } from 'lucide-react';
+import { PlusCircle, NotebookPen, KanbanSquare, Archive } from 'lucide-react';
 import { MinuteDetailsDialog } from './_components/minute-details-dialog';
 import { EditMinuteDialog } from './_components/edit-minute-dialog';
 import { useToast } from '@/hooks/use-toast';
@@ -17,6 +17,7 @@ import { WeeklyMeetingAgenda } from './_components/weekly-meeting-agenda';
 import { EditTaskDialog } from './_components/edit-task-dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { TaskDialog } from './_components/task-dialog';
+import { TasksTable } from './_components/tasks-table';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -51,6 +52,9 @@ export default function LogbookPage() {
   // Load state from localStorage on initial render
   React.useEffect(() => {
     try {
+      localStorage.removeItem('new-task-notification');
+      window.dispatchEvent(new Event('task-notification'));
+
       const storedMinutes = localStorage.getItem('minutesData');
       if (storedMinutes) {
         setMinutes(JSON.parse(storedMinutes));
@@ -118,6 +122,10 @@ export default function LogbookPage() {
       if (exists) {
         return prev.map(t => (t.id === task.id ? task : t));
       }
+       if (!taskToEdit) { 
+        localStorage.setItem('new-task-notification', 'true');
+        window.dispatchEvent(new Event('task-notification'));
+      }
       return [task, ...prev];
     });
     toast({
@@ -141,6 +149,16 @@ export default function LogbookPage() {
       description: 'A tarefa foi removida com sucesso.',
     });
   };
+  
+  const handleArchiveTask = (taskId: string) => {
+    setTasks(prev => prev.map(t => t.id === taskId ? { ...t, status: 'Arquivado' } : t));
+    toast({ title: 'Tarefa Arquivada' });
+  };
+  
+  const handleUnarchiveTask = (taskId: string) => {
+    setTasks(prev => prev.map(t => t.id === taskId ? { ...t, status: 'Aberto' } : t));
+    toast({ title: 'Tarefa Restaurada' });
+  };
 
   // --- Dialog Handlers ---
   const handleEditTaskRequest = (task: Task) => {
@@ -153,6 +171,9 @@ export default function LogbookPage() {
     setTaskToDelete(task);
   };
 
+  const activeTasks = tasks.filter(t => t.status !== 'Arquivado');
+  const archivedTasks = tasks.filter(t => t.status === 'Arquivado');
+
 
   return (
     <>
@@ -162,43 +183,40 @@ export default function LogbookPage() {
               <NotebookPen className="mr-2" />
               Pauta Reunião Semanal
             </Button>
-            <Button variant="outline" onClick={() => handleOpenEditTaskDialog()}>
-              <PlusCircle className="mr-2" />
-              Nova Tarefa
-            </Button>
-            <Button onClick={() => handleOpenEditAtaDialog()}>
+            <Button onClick={() => handleOpenEditTaskDialog()}>
                 <PlusCircle className="mr-2" />
-                Nova Ata
+                Nova Tarefa
             </Button>
         </div>
       </PageHeader>
       
-      <Tabs defaultValue="atas" className="flex-1 flex flex-col">
+      <Tabs defaultValue="quadro" className="flex-1 flex flex-col">
         <TabsList>
-          <TabsTrigger value="atas">Registro de Tarefas</TabsTrigger>
           <TabsTrigger value="quadro">Quadro de Tarefas</TabsTrigger>
+          <TabsTrigger value="arquivadas">Tarefas Arquivadas</TabsTrigger>
         </TabsList>
         <TabsContent value="quadro" className="flex-1 -mx-4">
             <ScrollArea className="h-full">
                 <div className="p-4">
-                    <KanbanBoard tasks={tasks} onTaskMove={handleUpdateTaskStatus} onViewTask={setTaskToView} />
+                    <KanbanBoard tasks={activeTasks} onTaskMove={handleUpdateTaskStatus} onViewTask={setTaskToView} onArchiveTask={handleArchiveTask} />
                 </div>
             </ScrollArea>
         </TabsContent>
-        <TabsContent value="atas">
+        <TabsContent value="arquivadas">
              <Card>
                 <CardHeader>
-                    <CardTitle>Lista de Tarefas</CardTitle>
+                    <CardTitle>Tarefas Arquivadas</CardTitle>
                     <CardDescription>
-                    Aqui estão todos os pontos e tarefas registrados nas atas de reunião e no logbook.
+                    Histórico de tarefas que foram concluídas e arquivadas.
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <MinutesTable 
-                    data={minutes} 
-                    onView={setSelectedMinute}
-                    onEdit={handleOpenEditAtaDialog}
-                    onDelete={handleDeleteAta}
+                    <TasksTable 
+                      data={archivedTasks} 
+                      onUpdateTaskStatus={handleUpdateTaskStatus}
+                      onDeleteTask={handleDeleteTask}
+                      onUnarchiveTask={handleUnarchiveTask}
+                      isArchivedView={true}
                     />
                 </CardContent>
             </Card>

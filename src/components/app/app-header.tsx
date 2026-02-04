@@ -160,9 +160,30 @@ function NavMenu({ isMobile = false }: { isMobile?: boolean }) {
 
 export function AppHeader() {
   const [isMounted, setIsMounted] = React.useState(false);
+  const [hasNotification, setHasNotification] = React.useState(false);
 
   React.useEffect(() => {
     setIsMounted(true);
+    
+    const checkNotification = () => {
+        if (localStorage.getItem('new-task-notification') === 'true') {
+            setHasNotification(true);
+        } else {
+            setHasNotification(false);
+        }
+    };
+
+    checkNotification();
+
+    const handleStorageChange = () => checkNotification();
+
+    window.addEventListener('storage', handleStorageChange);
+    window.addEventListener('task-notification', handleStorageChange);
+
+    return () => {
+        window.removeEventListener('storage', handleStorageChange);
+        window.removeEventListener('task-notification', handleStorageChange);
+    };
   }, []);
 
   return (
@@ -192,7 +213,10 @@ export function AppHeader() {
       </div>
 
       <div className="flex w-full items-center gap-4 md:ml-auto md:w-auto justify-end">
-        <Button variant="ghost" size="icon" className="rounded-full">
+        <Button variant="ghost" size="icon" className="relative rounded-full">
+            {hasNotification && (
+              <span className="absolute top-1 right-1 h-3 w-3 rounded-full bg-destructive border-2 border-background" />
+            )}
             <Bell className="h-5 w-5" />
             <span className="sr-only">Alternar notificações</span>
         </Button>

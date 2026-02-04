@@ -59,7 +59,7 @@ export type Ata = {
   isGenerated?: boolean;
 };
 
-export type TaskStatus = 'Aberto' | 'Em Andamento' | 'Concluído' | 'Cancelado' | 'Pendente';
+export type TaskStatus = 'Aberto' | 'Em Andamento' | 'Concluído' | 'Cancelado' | 'Pendente' | 'Arquivado';
 export type TaskPriority = 'High' | 'Medium' | 'Low' | 'None';
 
 export type Task = {

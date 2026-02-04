@@ -25,9 +25,10 @@ interface KanbanBoardProps {
   tasks: Task[];
   onTaskMove: (taskId: string, newStatus: TaskStatus) => void;
   onViewTask: (task: Task) => void;
+  onArchiveTask: (taskId: string) => void;
 }
 
-export function KanbanBoard({ tasks, onTaskMove, onViewTask }: KanbanBoardProps) {
+export function KanbanBoard({ tasks, onTaskMove, onViewTask, onArchiveTask }: KanbanBoardProps) {
   const [taskContainers, setTaskContainers] = React.useState<Map<string, TaskContainer>>(new Map());
   const [activeTask, setActiveTask] = React.useState<Task | null>(null);
 
@@ -107,11 +108,11 @@ export function KanbanBoard({ tasks, onTaskMove, onViewTask }: KanbanBoardProps)
     >
       <div className="flex gap-6 pb-4">
         {Array.from(taskContainers.values()).map(container => (
-          <KanbanColumn key={container.id} id={container.id} title={container.title} tasks={container.tasks} onViewTask={onViewTask} />
+          <KanbanColumn key={container.id} id={container.id} title={container.title} tasks={container.tasks} onViewTask={onViewTask} onTaskMove={onTaskMove} onArchiveTask={onArchiveTask} />
         ))}
       </div>
       <DragOverlay>
-        {activeTask ? <KanbanCard task={activeTask} isOverlay onView={() => {}} /> : null}
+        {activeTask ? <KanbanCard task={activeTask} isOverlay onView={() => {}} onTaskMove={() => {}} onArchiveTask={() => {}} /> : null}
       </DragOverlay>
     </DndContext>
   );
