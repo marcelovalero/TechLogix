@@ -20,9 +20,11 @@ interface ColumnProps {
   id: string;
   title: string;
   proposals: CommercialProposal[];
+  onEdit: (proposal: CommercialProposal) => void;
+  onDelete: (proposalId: string) => void;
 }
 
-function KanbanColumn({ id, title, proposals }: ColumnProps) {
+function KanbanColumn({ id, title, proposals, onEdit, onDelete }: ColumnProps) {
     const { setNodeRef, isOver } = useDroppable({ id });
     const totalValue = proposals.reduce((acc, p) => acc + p.value, 0);
     const formatCurrency = (value: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', notation: 'compact' }).format(value);
@@ -42,7 +44,7 @@ function KanbanColumn({ id, title, proposals }: ColumnProps) {
           >
             <div className="space-y-2 min-h-[100px]">
               {proposals.map(p => (
-                <ProposalCard key={p.id} proposal={p} />
+                <ProposalCard key={p.id} proposal={p} onEdit={onEdit} onDelete={onDelete} />
               ))}
             </div>
           </ScrollArea>
@@ -61,9 +63,11 @@ type ProposalContainer = {
 interface ProposalPipelineProps {
   proposals: CommercialProposal[];
   onProposalMove: (proposalId: string, newStatus: ProposalStatus) => void;
+  onEdit: (proposal: CommercialProposal) => void;
+  onDelete: (proposalId: string) => void;
 }
 
-export function ProposalPipeline({ proposals, onProposalMove }: ProposalPipelineProps) {
+export function ProposalPipeline({ proposals, onProposalMove, onEdit, onDelete }: ProposalPipelineProps) {
   const [proposalContainers, setProposalContainers] = React.useState<Map<string, ProposalContainer>>(new Map());
   const [activeProposal, setActiveProposal] = React.useState<CommercialProposal | null>(null);
 
@@ -124,12 +128,19 @@ export function ProposalPipeline({ proposals, onProposalMove }: ProposalPipeline
         <ScrollArea className="w-full whitespace-nowrap">
             <div className="flex gap-6 p-1">
                 {Array.from(proposalContainers.values()).map(container => (
-                    <KanbanColumn key={container.id} id={container.id} title={container.title} proposals={container.proposals} />
+                    <KanbanColumn 
+                        key={container.id} 
+                        id={container.id} 
+                        title={container.title} 
+                        proposals={container.proposals}
+                        onEdit={onEdit}
+                        onDelete={onDelete}
+                    />
                 ))}
             </div>
         </ScrollArea>
       <DragOverlay>
-        {activeProposal ? <ProposalCard proposal={activeProposal} isOverlay /> : null}
+        {activeProposal ? <ProposalCard proposal={activeProposal} isOverlay onEdit={() => {}} onDelete={() => {}} /> : null}
       </DragOverlay>
     </DndContext>
   );

@@ -1,6 +1,7 @@
 import type { Task, TeamMember, Comment, RenovationStage, Budget, BudgetItem, Revision, AIIntegration, FinancialProject, CashFlowData, CostCategory, AccountEntry, Competency, Objective, DevelopmentPoint, DisciplineInfo, Checklist, Ata, CollaborationMetric, CulturalFit, Evaluation360, AssessmentResult, GoNoGoCategory, CommercialProposal, ProposalStatus } from './types';
 import { PlaceHolderImages } from './placeholder-images';
 import { evaluationQuestions } from './prompts-data';
+import { standardScopes } from './scopes-data';
 
 
 const getAvatar = (id: string) => {
@@ -468,7 +469,7 @@ export const aiIntegrations: AIIntegration[] = [
     type: 'IA Analítica',
     category: 'Análise',
     accessMethod: 'sdk',
-    status: 'Configurada',
+    status: 'Ativa',
     config: { model: 'gemini-2.5-flash-preview-tts' },
     notes: 'Internal SDK call, no external API key needed in this UI.'
   },
@@ -479,7 +480,7 @@ export const aiIntegrations: AIIntegration[] = [
     type: 'API Externa',
     category: 'Orquestração',
     accessMethod: 'api',
-    status: 'Inativa',
+    status: 'Ativa',
     config: { endpoint: 'https://api.resend.com' },
     notes: 'Used for sending proposal emails to clients.'
   }
@@ -1242,9 +1243,9 @@ export const goNoGoQuestions: { category: GoNoGoCategory; question: string }[] =
 ];
 
 export const commercialProposals: CommercialProposal[] = [
-    { id: 'PROP001', projectName: 'Nova Sede Corporativa', client: 'Empresa X', status: 'Em Elaboração', value: 2500000, createdAt: '2024-07-01', validityDate: '2024-08-30' },
-    { id: 'PROP002', projectName: 'Retrofit de Fachada', client: 'Condomínio Central', status: 'Enviada', value: 750000, createdAt: '2024-06-25', validityDate: '2024-07-25' },
-    { id: 'PROP003', projectName: 'Construção de Galpão Logístico', client: 'Logística Total', status: 'Em Negociação', value: 5000000, createdAt: '2024-06-15', validityDate: '2024-07-15' },
-    { id: 'PROP004', projectName: 'Reforma de Escritório', client: 'Startup Inovadora', status: 'Ganha', value: 300000, createdAt: '2024-05-20' },
-    { id: 'PROP005', projectName: 'Planta Industrial', client: 'Indústria Pesada S.A.', status: 'Perdida', value: 15000000, createdAt: '2024-05-10' },
+    { id: 'PROP001', projectName: 'Nova Sede Corporativa', client: 'Empresa X', status: 'Em Elaboração', value: 2500000, createdAt: '2024-07-01', validityDate: '2024-08-30', discipline: 'Gerenciamento de Obra', scope: standardScopes['Gerenciamento de Obra'] },
+    { id: 'PROP002', projectName: 'Retrofit de Fachada', client: 'Condomínio Central', status: 'Enviada', value: 750000, createdAt: '2024-06-25', validityDate: '2024-07-25', discipline: 'Arquitetura', scope: standardScopes['Arquitetura'] },
+    { id: 'PROP003', projectName: 'Construção de Galpão Logístico', client: 'Logística Total', status: 'Em Negociação', value: 5000000, createdAt: '2024-06-15', validityDate: '2024-07-15', discipline: 'Estrutural', scope: standardScopes['Estrutural'] },
+    { id: 'PROP004', projectName: 'Reforma de Escritório', client: 'Startup Inovadora', status: 'Ganha', value: 300000, createdAt: '2024-05-20', discipline: 'Elétrica', scope: standardScopes['Elétrica'] },
+    { id: 'PROP005', projectName: 'Planta Industrial', client: 'Indústria Pesada S.A.', status: 'Perdida', value: 15000000, createdAt: '2024-05-10', discipline: 'Gerenciamento de Obra', scope: standardScopes['Gerenciamento de Obra'] },
 ];

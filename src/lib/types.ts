@@ -374,4 +374,6 @@ export type CommercialProposal = {
   value: number;
   createdAt: string; // ISO date string
   validityDate?: string; // ISO date string
+  discipline?: string;
+  scope?: string;
 };
