@@ -34,14 +34,12 @@ import type { TeamMember } from '@/lib/types';
 import { navItems, permissions } from '@/config/nav';
 import { SvgLogo } from './logo';
 
-// Mock current user. In a real app, this would come from an auth context.
-// Ex: Marcelo (Admin), Elke (Gerente), Juliana (Gestor de Projetos), Ana (Usuário)
 const currentUser: TeamMember = teamMembers.find(m => m.role === 'Admin') ?? teamMembers[0]; 
 
 function Logo() {
   return (
-    <Link href="/dashboard" className="flex items-center mr-4">
-      <div className="w-56">
+    <Link href="/dashboard" className="flex items-center mr-2 shrink-0">
+      <div className="w-40 lg:w-48 transition-all">
         <SvgLogo />
       </div>
     </Link>
@@ -71,8 +69,8 @@ function NavMenu({ isMobile = false }: { isMobile?: boolean }) {
     <Comp
       className={cn(
         isMobile
-          ? 'grid gap-2 text-lg font-medium'
-          : 'hidden md:flex items-center gap-8 text-lg font-medium'
+          ? 'grid gap-2 text-lg font-medium p-4'
+          : 'hidden md:flex items-center gap-1 lg:gap-2 text-sm font-semibold flex-1 justify-center'
       )}
     >
       {isMobile && <Logo />}
@@ -120,11 +118,14 @@ function NavMenu({ isMobile = false }: { isMobile?: boolean }) {
               <DropdownMenuTrigger asChild>
                 <Button 
                     variant="ghost" 
-                    className={cn('nav-link p-6 text-xl font-bold', isParentActive && 'active')}
+                    className={cn(
+                      'nav-link px-2 lg:px-3 h-9 text-sm lg:text-base font-bold whitespace-nowrap shrink', 
+                      isParentActive && 'active'
+                    )}
                     style={{ '--nav-color-hsl': item.color } as React.CSSProperties}
                 >
-                  <span translate="no">{item.label}</span>
-                  <ChevronDown className="h-4 w-4 ml-1" />
+                  <span translate="no" className="truncate">{item.label}</span>
+                  <ChevronDown className="h-3 w-3 ml-1 shrink-0" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent>
@@ -143,17 +144,17 @@ function NavMenu({ isMobile = false }: { isMobile?: boolean }) {
 
         return (
           <Link
-            key={item.href}
+            key={item.href || item.id}
             href={item.href!}
             className={cn(
-              'nav-link px-6 py-2 text-xl font-bold',
-              isMobile && 'flex items-center px-4 py-3',
+              'nav-link px-2 lg:px-3 py-2 text-sm lg:text-base font-bold whitespace-nowrap shrink',
+              isMobile && 'flex items-center px-4 py-3 text-lg',
               pathname === item.href && 'active'
             )}
             style={{ '--nav-color-hsl': item.color } as React.CSSProperties}
           >
             {isMobile && <item.icon className="h-5 w-5 mr-4" />}
-            <span translate="no">{item.label}</span>
+            <span translate="no" className="truncate">{item.label}</span>
           </Link>
         );
       })}
@@ -167,22 +168,13 @@ export function AppHeader() {
 
   React.useEffect(() => {
     setMounted(true);
-    
     const checkNotification = () => {
-        if (localStorage.getItem('new-task-notification') === 'true') {
-            setHasNotification(true);
-        } else {
-            setHasNotification(false);
-        }
+        setHasNotification(localStorage.getItem('new-task-notification') === 'true');
     };
-
     checkNotification();
-
     const handleStorageChange = () => checkNotification();
-
     window.addEventListener('storage', handleStorageChange);
     window.addEventListener('task-notification', handleStorageChange);
-
     return () => {
         window.removeEventListener('storage', handleStorageChange);
         window.removeEventListener('task-notification', handleStorageChange);
@@ -192,13 +184,11 @@ export function AppHeader() {
   if (!mounted) {
       return (
         <header className="sticky top-0 z-50 flex h-16 items-center gap-4 border-b border-border/40 bg-background/95 px-4 md:px-6 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-            <div className="flex items-center">
-                <div className="md:hidden mr-2">
-                    <div className="h-10 w-10 shrink-0" />
-                </div>
+            <div className="flex items-center flex-1">
+                <div className="md:hidden mr-2 h-10 w-10 shrink-0" />
                 <Logo />
             </div>
-            <div className="flex w-full items-center gap-4 md:ml-auto md:w-auto justify-end">
+            <div className="flex items-center gap-4 justify-end">
                 <div className="h-9 w-9 rounded-full bg-muted/50" />
                 <div className="h-9 w-9 rounded-full bg-muted/50" />
             </div>
@@ -207,21 +197,16 @@ export function AppHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-50 flex h-16 items-center gap-4 border-b border-border/40 bg-background/95 px-4 md:px-6 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="flex items-center">
+    <header className="sticky top-0 z-50 flex h-16 items-center border-b border-border/40 bg-background/95 px-4 md:px-6 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <div className="flex items-center flex-1 min-w-0">
         <div className="md:hidden mr-2">
             <Sheet>
               <SheetTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="shrink-0"
-                >
+                <Button variant="ghost" size="icon" className="shrink-0">
                   <PanelLeft className="h-5 w-5" />
-                  <span className="sr-only">Alternar menu de navegação</span>
                 </Button>
               </SheetTrigger>
-              <SheetContent side="left" className="flex flex-col p-0">
+              <SheetContent side="left" className="flex flex-col p-0 w-72">
                 <NavMenu isMobile={true} />
               </SheetContent>
             </Sheet>
@@ -230,48 +215,38 @@ export function AppHeader() {
         <NavMenu />
       </div>
 
-      <div className="flex w-full items-center gap-4 md:ml-auto md:w-auto justify-end">
-          <>
-            <Button variant="ghost" size="icon" className="relative rounded-full">
-                {hasNotification && (
-                  <span className="absolute top-1 right-1 h-3 w-3 rounded-full bg-destructive border-2 border-background" />
-                )}
-                <Bell className="h-5 w-5" />
-                <span className="sr-only">Alternar notificações</span>
-            </Button>
+      <div className="flex items-center gap-2 ml-2 shrink-0">
+        <Button variant="ghost" size="icon" className="relative rounded-full">
+            {hasNotification && (
+              <span className="absolute top-1 right-1 h-3 w-3 rounded-full bg-destructive border-2 border-background" />
+            )}
+            <Bell className="h-5 w-5" />
+        </Button>
 
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  className="relative h-9 w-9 rounded-full"
-                >
-                  <Avatar className="h-9 w-9">
-                    <AvatarImage
-                      src={currentUser.avatarUrl}
-                      alt={currentUser.name}
-                      data-ai-hint={currentUser.avatarHint}
-                    />
-                    <AvatarFallback>{currentUser.name.charAt(0)}</AvatarFallback>
-                  </Avatar>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuLabel>Minha Conta ({currentUser.role})</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link href={`/team/${currentUser.id}`}><User className="mr-2"/>Perfil</Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link href="/settings"><Settings className="mr-2"/>Configurações</Link>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link href="/login"><LogOut className="mr-2"/>Sair</Link>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" className="relative h-9 w-9 rounded-full">
+              <Avatar className="h-9 w-9">
+                <AvatarImage src={currentUser.avatarUrl} alt={currentUser.name} />
+                <AvatarFallback>{currentUser.name.charAt(0)}</AvatarFallback>
+              </Avatar>
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-56">
+            <DropdownMenuLabel>Minha Conta ({currentUser.role})</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem asChild>
+              <Link href={`/team/${currentUser.id}`} className="cursor-pointer"><User className="mr-2 h-4 w-4"/>Perfil</Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href="/settings" className="cursor-pointer"><Settings className="mr-2 h-4 w-4"/>Configurações</Link>
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem asChild>
+              <Link href="/login" className="cursor-pointer"><LogOut className="mr-2 h-4 w-4"/>Sair</Link>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </header>
   );
