@@ -116,25 +116,27 @@ export function KanbanCard({ task, onView, isOverlay, onTaskMove, onArchiveTask 
         </div>
         <div className="flex -space-x-2">
             <TooltipProvider>
-                {task.assignees.map(assignee => (
-                <Tooltip key={assignee.member.id}>
-                    <TooltipTrigger>
-                        <div className="relative">
-                            <Avatar className="h-6 w-6 border-2 border-card">
-                                <AvatarImage src={assignee.member.avatarUrl} alt={assignee.member.name} data-ai-hint={assignee.member.avatarHint} />
-                                <AvatarFallback>{assignee.member.name.charAt(0)}</AvatarFallback>
-                            </Avatar>
-                            {assignee.status === 'Concluído' && (
-                                <div className="absolute -bottom-1 -right-1 bg-card rounded-full">
-                                    <CheckCircle className="h-3 w-3 text-green-500" />
-                                </div>
-                            )}
-                        </div>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                        <p>{assignee.member.name} ({assignee.status})</p>
-                    </TooltipContent>
-                </Tooltip>
+                {task.assignees?.map(assignee => (
+                assignee && assignee.member && (
+                    <Tooltip key={assignee.member.id}>
+                        <TooltipTrigger>
+                            <div className="relative">
+                                <Avatar className="h-6 w-6 border-2 border-card">
+                                    <AvatarImage src={assignee.member.avatarUrl} alt={assignee.member.name} data-ai-hint={assignee.member.avatarHint} />
+                                    <AvatarFallback>{assignee.member.name.charAt(0)}</AvatarFallback>
+                                </Avatar>
+                                {assignee.status === 'Concluído' && (
+                                    <div className="absolute -bottom-1 -right-1 bg-card rounded-full">
+                                        <CheckCircle className="h-3 w-3 text-green-500" />
+                                    </div>
+                                )}
+                            </div>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            <p>{assignee.member.name} ({assignee.status})</p>
+                        </TooltipContent>
+                    </Tooltip>
+                )
                 ))}
             </TooltipProvider>
         </div>

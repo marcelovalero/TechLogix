@@ -1,330 +1,128 @@
-export type UserRole = 'Admin' | 'Gestor de Projetos' | 'Gestor de Obra' | 'Projetos' | 'Obra';
+'use client';
 
-export type Skill = {
-  name: string;
-  score: number; // 1-5
-  description: string;
-};
+import * as React from 'react';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+  DialogClose,
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useToast } from '@/hooks/use-toast';
+import type { Budget } from '@/lib/types';
+import { sendProposalEmail } from '@/app/actions/send-proposal-email';
+import { Loader2, Send } from 'lucide-react';
 
-export type CollaborationMetric = {
-  name: 'Mentoria Ativa' | 'Contribuição Cross-Team' | 'Feedback Construtivo';
-  value: string; // e.g., "5 sessões" or "3 PRs"
-  description: string;
+interface GenerateProposalEmailDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  budget: Budget | null;
 }
 
-export type CulturalFit = {
-  name: 'Proatividade' | 'Ownership' | 'Foco no Cliente';
-  description: string;
-  evidence: string; // Example of behavior
+export function GenerateProposalEmailDialog({ open, onOpenChange, budget }: GenerateProposalEmailDialogProps) {
+  const { toast } = useToast();
+  const [clientName, setClientName] = React.useState('');
+  const [clientEmail, setClientEmail] = React.useState('');
+  const [isLoading, setIsLoading] = React.useState(false);
+
+  React.useEffect(() => {
+    if (budget) {
+      setClientName(budget.clients[0] || '');
+      // In a real app, you'd fetch the client's email from a CRM or have it in the budget data.
+      // For now, we'll leave it blank.
+      setClientEmail('');
+    }
+  }, [budget]);
+
+  const handleSend = async () => {
+    if (!budget || !clientName || !clientEmail) {
+      toast({
+        variant: 'destructive',
+        title: 'Campos obrigatórios',
+        description: 'Por favor, preencha o nome e o e-mail do cliente.',
+      });
+      return;
+    }
+    
+    setIsLoading(true);
+
+    const formatCurrency = (value: number) =>
+      new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+
+    const result = await sendProposalEmail({
+      clientName,
+      clientEmail,
+      projectName: budget.projectName,
+      architectName: budget.architect,
+      totalValue: formatCurrency(budget.total),
+      version: budget.version,
+    });
+
+    setIsLoading(false);
+
+    if (result.success) {
+      toast({
+        title: 'E-mail Enviado!',
+        description: `Proposta para "${budget.projectName}" enviada para ${clientEmail}.`,
+      });
+      onOpenChange(false);
+    } else {
+      toast({
+        variant: 'destructive',
+        title: 'Falha no Envio',
+        description: result.error || 'Não foi possível enviar o e-mail. Tente novamente.',
+      });
+    }
+  };
+
+  if (!budget) return null;
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Enviar Proposta por E-mail</DialogTitle>
+          <DialogDescription>
+            Prepare e envie a proposta comercial para o cliente.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-4 py-4">
+          <div className="grid grid-cols-4 items-center gap-4">
+            <Label htmlFor="project" className="text-right">
+              Projeto
+            </Label>
+            <Input id="project" value={budget.projectName} disabled className="col-span-3" />
+          </div>
+          <div className="grid grid-cols-4 items-center gap-4">
+            <Label htmlFor="name" className="text-right">
+              Nome do Cliente
+            </Label>
+            <Input id="name" value={clientName} onChange={(e) => setClientName(e.target.value)} className="col-span-3" />
+          </div>
+           <div className="grid grid-cols-4 items-center gap-4">
+            <Label htmlFor="email" className="text-right">
+              E-mail do Cliente
+            </Label>
+            <Input id="email" type="email" value={clientEmail} onChange={(e) => setClientEmail(e.target.value)} className="col-span-3" placeholder="cliente@email.com" />
+          </div>
+        </div>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button type="button" variant="outline" disabled={isLoading}>
+              Cancelar
+            </Button>
+          </DialogClose>
+          <Button type="button" onClick={handleSend} disabled={isLoading}>
+            {isLoading ? <Loader2 className="mr-2 animate-spin" /> : <Send className="mr-2" />}
+            {isLoading ? 'Enviando...' : 'Enviar Proposta'}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
 }
-
-export type Competency = Skill;
-export type Objective = {
-  title: string;
-  keyResults: {
-    description: string;
-    progress: number;
-  }[];
-};
-export type DevelopmentPoint = {
-  type: 'strength' | 'opportunity';
-  text: string;
-};
-
-
-export type TeamMember = {
-  id: string;
-  name: string;
-  avatarUrl: string;
-  avatarHint: string;
-  function: string;
-  discipline: string;
-  company: string;
-  status: 'Active' | 'Inactive';
-  role: UserRole;
-  email: string;
-  whatsapp?: string;
-  competencies?: Competency[];
-  objectives?: Objective[];
-  developmentPlan?: DevelopmentPoint[];
-  collaborationMetrics?: CollaborationMetric[];
-  culturalFit?: CulturalFit[];
-};
-
-export type Comment = {
-  id: string;
-  author: TeamMember;
-  date: string;
-  text: string;
-};
-
-// Represents the minutes of a meeting or a logbook entry
-export type AtaStatus = 'Informativo' | 'Concluído' | 'Pendente' | 'Em Andamento' | 'Cancelado' | 'Aberto';
-export type Ata = {
-  id: string;
-  date: string;
-  project: string;
-  discipline: string[];
-  subject: string;
-  responsibles: string[];
-  status: AtaStatus;
-  summary?: string;
-  isGenerated?: boolean;
-};
-
-export type TaskStatus = 'Aberto' | 'Em Andamento' | 'Concluído' | 'Cancelado' | 'Pendente' | 'Arquivado';
-export type TaskPriority = 'High' | 'Medium' | 'Low' | 'None';
-
-export type Task = {
-  id: string;
-  date: string; // Due Date
-  project: string;
-  discipline: string[];
-  subject: string; // Title
-  responsibles: string[]; // Main responsible people
-  status: TaskStatus;
-  summary?: string; // Description
-  priority: TaskPriority;
-  assignees: TeamMember[];
-  comments: Comment[];
-};
-
-export type ScheduleTask = {
-  id: number;
-  predecessors?: string;
-  name: string;
-  resource?: string;
-  duration: string;
-  start: string;
-  end: string;
-  progress: number;
-  isSummary?: boolean;
-  isSubHeader?: boolean;
-  meetingLink?: string;
-  children?: ScheduleTask[];
-};
-
-export type RenovationItem = {
-  id: string;
-  name: string;
-  done: boolean;
-};
-
-export type RenovationStage = {
-  id: string;
-  title: string;
-  description: string;
-  materials: RenovationItem[];
-  processes: RenovationItem[];
-  clientUpdate?: {
-    photoUrl: string;
-    photoHint: string;
-    notes: string;
-  };
-};
-
-export type BudgetStatus = 'Em Estudo' | 'Fechado' | 'Revisado';
-
-export type BudgetItem = {
-  id: string;
-  code: string;
-  category: string;
-  description: string;
-  quantity: number;
-  unit: string;
-  unitPrice: number;
-  totalPrice: number;
-  deadline?: string;
-  paymentCondition?: string;
-  supplier?: string;
-  contactName?: string;
-  contactPhone?: string;
-  notes?: string;
-};
-
-export type Revision = {
-  version: string;
-  date: string;
-  author: string;
-  status: BudgetStatus;
-  changes: string[];
-};
-
-export type Budget = {
-  id: string;
-  projectName: string;
-  projectType: string;
-  clients: string[];
-  responsibleOffice: string;
-  architect: string;
-  address: string;
-  revisionDate: string;
-  version: string;
-  status: BudgetStatus;
-  items: BudgetItem[];
-  total: number;
-  area?: number;
-  revisions?: Revision[];
-};
-
-export type AIIntegrationStatus = 'Inativa' | 'Configurada' | 'Ativa';
-export type AIType = 'IA Generativa' | 'IA Analítica' | 'API Externa';
-export type AICategory = 'Análise' | 'Classificação' | 'Geração de texto' | 'Validação' | 'Orquestração' | 'Outro';
-export type AIAccessMethod = 'api' | 'webhook' | 'sdk';
-
-export type AIIntegration = {
-  id: string;
-  name: string;
-  type: AIType;
-  category: AICategory;
-  accessMethod: AIAccessMethod;
-  status: AIIntegrationStatus;
-  description: string;
-  config: {
-    apiKey?: string;
-    endpoint?: string;
-    model?: string;
-  };
-  notes?: string;
-};
-
-export type AIOrchestratorConfig = Record<string, string>;
-
-export type ProjectHealthStatus = 'good' | 'warning' | 'danger' | 'neutral';
-
-export type ProjectHealth = {
-  id: string;
-  name: string;
-  isp: number; // Índice de Saúde do Projeto (0-100)
-  costDeviation: number; // in percent
-  scheduleAdherence: number; // in percent
-  reworkIndex: number; // in percent
-  pendingDecisions: number;
-  status: ProjectHealthStatus;
-  mainRisk: 'Custo' | 'Prazo' | 'Qualidade' | 'Escopo';
-};
-
-export type FinancialProject = {
-  id: string;
-  name: string;
-  totalRevenue: number;
-  budgetedCost: number;
-  actualCost: number;
-  profit: number;
-  margin: number;
-};
-
-export type CashFlowData = {
-  month: string;
-  revenue: number;
-  costs: number;
-};
-
-export type CostCategory = {
-  name: string;
-  value: number;
-};
-
-export type AccountEntry = {
-  id: string;
-  description: string;
-  dueDate: string;
-  amount: number;
-  type: 'Payable' | 'Receivable';
-  status: 'Pending' | 'Paid' | 'Received' | 'Overdue';
-};
-
-export type DisciplineInfo = {
-  id: string; // Acronym e.g. 'ARQ'
-  name: string; // Full name e.g. 'Arquitetura'
-  color: string; // HSL color string for the tag
-};
-
-export type ChecklistItemStatus = 'pending' | 'checked' | 'unchecked' | 'not_applicable';
-
-export type Checklist = {
-  id: string;
-  disciplineId: string;
-  name: string; // This is the "Item" from user's request
-  description: string;
-  imageUrl?: string;
-  status: ChecklistItemStatus;
-};
-
-export type Prompt = {
-  id: string;
-  title: string;
-  description: string;
-  prompt: string;
-  version: string;
-  purpose: string;
-  preferredAIId?: string;
-  fallbackAIId?: string;
-};
-
-// --- ESTRUTURAS PARA ECOSSISTEMA DE RH ---
-
-export type EvaluationStatus = 'Pendente' | 'Concluído';
-export type EvaluatorRole = 'Self' | 'Peer' | 'Manager' | 'Direct Report';
-
-export type EvaluationQuestion = {
-  id: string;
-  text: string;
-  type: 'rating' | 'text'; // Escala de 1-5 ou resposta aberta
-};
-
-export type EvaluationAnswer = {
-  questionId: string;
-  rating?: number; // Para perguntas do tipo 'rating'
-  text?: string;   // Para perguntas do tipo 'text'
-};
-
-export type Evaluation360 = {
-  id: string;
-  evaluationCycle: string; // Ex: "Q3 2024"
-  evaluated_id: string;   // ID do usuário avaliado
-  evaluator_id: string;   // ID do usuário que está avaliando
-  evaluator_role: EvaluatorRole;
-  status: EvaluationStatus;
-  answers: EvaluationAnswer[];
-};
-
-export type AssessmentTestType = 'Big Five' | 'DISC' | 'MBTI' | 'Pontos Fortes';
-
-export type AssessmentQuestion = {
-  id: string;
-  text: string;
-  axis: string; // e.g., 'openness', 'dominance'
-  direction: 1 | -1; // How the score affects the axis
-};
-
-export type AssessmentResult = {
-  userId: string;
-  testType: AssessmentTestType;
-  scores: { subject: string; score: number; fullMark: number }[]; // For radar chart
-  completedAt: string;
-};
-
-// --- COMMERCIAL MODULE ---
-export type ProposalStatus = 'Análise de Viabilidade' | 'Em Elaboração' | 'Enviada' | 'Em Negociação' | 'Ganha' | 'Perdida' | 'Declinada';
-
-export type GoNoGoCategory = 'Capacidade Técnica' | 'Saúde Financeira' | 'Relação Estratégica' | 'Prazo e Logística' | 'Concorrência';
-
-export type GoNoGoAssessment = {
-  id: string;
-  scores: { category: GoNoGoCategory; score: number }[];
-  finalScore: number;
-  decision: 'Go' | 'Analytic' | 'No-Go';
-  createdAt: string;
-  createdBy: string;
-};
-
-export type CommercialProposal = {
-  id: string;
-  projectName: string;
-  client: string;
-  status: ProposalStatus;
-  value: number;
-  goNoGoAssessmentId?: string;
-  createdAt: string;
-};

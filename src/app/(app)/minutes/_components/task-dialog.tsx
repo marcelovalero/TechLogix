@@ -107,7 +107,7 @@ export function TaskDialog({ open, onOpenChange, task, onEdit, onDelete, onUpdat
             <div className="col-span-2 space-y-6">
                 <div>
                     <h4 className="font-semibold mb-2">Descrição</h4>
-                    <p className="text-muted-foreground">{task.summary || 'N/A'}</p>
+                    <p className="text-muted-foreground whitespace-pre-wrap">{task.summary || 'N/A'}</p>
                 </div>
 
                 {/* Shared Task Progress */}
@@ -188,7 +188,8 @@ export function TaskDialog({ open, onOpenChange, task, onEdit, onDelete, onUpdat
                 <div>
                     <h4 className="font-semibold mb-2 text-muted-foreground flex items-center"><Users className="w-4 h-4 mr-2"/> Designados</h4>
                     <div className="space-y-2">
-                    {task.assignees.map(assignee => (
+                    {task.assignees?.map(assignee => (
+                      assignee && assignee.member && (
                         <div key={assignee.member.id} className="flex items-center gap-2">
                             <Avatar className="h-8 w-8">
                                 <AvatarImage src={assignee.member.avatarUrl} alt={assignee.member.name} data-ai-hint={assignee.member.avatarHint} />
@@ -199,6 +200,7 @@ export function TaskDialog({ open, onOpenChange, task, onEdit, onDelete, onUpdat
                                 <p className="text-xs text-muted-foreground">{assignee.member.function}</p>
                             </div>
                         </div>
+                      )
                     ))}
                     </div>
                 </div>
