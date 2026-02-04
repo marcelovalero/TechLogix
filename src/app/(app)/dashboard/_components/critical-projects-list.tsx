@@ -48,7 +48,7 @@ export function CriticalProjectsList({ projects }: CriticalProjectsListProps) {
                   </TableCell>
                   <TableCell className="text-muted-foreground">{project.mainRisk}</TableCell>
                   <TableCell className="text-right">
-                    <Link href="/proposals" className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}>
+                    <Link href="/minutes" className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}>
                       Analisar
                     </Link>
                   </TableCell>

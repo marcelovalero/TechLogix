@@ -7,6 +7,9 @@ import {
   ChevronDown,
   PanelLeft,
   Bell,
+  User,
+  Settings,
+  LogOut,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
@@ -240,11 +243,15 @@ export function AppHeader() {
           <DropdownMenuContent align="end">
             <DropdownMenuLabel>Minha Conta ({currentUser.role})</DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>Perfil</DropdownMenuItem>
-            <DropdownMenuItem>Configurações</DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href={`/team/${currentUser.id}`}><User className="mr-2"/>Perfil</Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href="/settings"><Settings className="mr-2"/>Configurações</Link>
+            </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
-              <Link href="/login">Sair</Link>
+              <Link href="/login"><LogOut className="mr-2"/>Sair</Link>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

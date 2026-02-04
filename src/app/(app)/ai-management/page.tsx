@@ -10,11 +10,13 @@ import type { AIIntegration, AIIntegrationStatus } from '@/lib/types';
 import { AIIntegrationsTable } from './_components/ai-integrations-table';
 import { EditAIIntegrationDialog } from './_components/edit-ai-integration-dialog';
 import { AIOrchestratorCard } from './_components/ai-orchestrator-card';
+import { useToast } from '@/hooks/use-toast';
 
 export default function AImanagementPage() {
   const [integrations, setIntegrations] = React.useState<AIIntegration[]>(initialIntegrations);
   const [isDialogOpen, setIsDialogOpen] = React.useState(false);
   const [selectedIntegration, setSelectedIntegration] = React.useState<AIIntegration | null>(null);
+  const { toast } = useToast();
 
   // Load state from localStorage on initial render
   React.useEffect(() => {
@@ -59,6 +61,14 @@ export default function AImanagementPage() {
     );
   };
 
+  const handleDeleteIntegration = (id: string) => {
+    setIntegrations(prev => prev.filter(i => i.id !== id));
+    toast({
+        title: 'Integração Removida',
+        description: 'O conector foi removido com sucesso.',
+    });
+  };
+
   return (
     <>
       <PageHeader title="Gestão de IA" navId="ai-management">
@@ -83,6 +93,7 @@ export default function AImanagementPage() {
                   integrations={integrations}
                   onEdit={handleOpenDialog}
                   onStatusChange={handleStatusChange}
+                  onDelete={handleDeleteIntegration}
               />
           </CardContent>
         </Card>

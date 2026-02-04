@@ -2,13 +2,8 @@ import type { LucideIcon } from 'lucide-react';
 import {
   BookCopy,
   LayoutDashboard,
-  FileText,
   Users,
-  KanbanSquare,
   GanttChartSquare,
-  Hammer,
-  DollarSign,
-  Calculator,
   BrainCircuit,
   ListChecks,
   Plug,
@@ -35,17 +30,7 @@ export type NavItem = {
 
 export const navItems: NavItem[] = [
   { id: 'dashboard', href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard', color: '195 100% 45%' },
-  {
-    id: 'planning-costs',
-    icon: FileText,
-    label: 'Planejamento e Custos',
-    color: '140 80% 45%',
-    subItems: [
-        { id: 'proposals', href: '/proposals', icon: Calculator, label: 'Orçamentos' },
-        { id: 'schedule', href: '/schedule', icon: GanttChartSquare, label: 'Cronograma' },
-        { id: 'commercial', href: '/commercial', icon: DollarSign, label: 'Comercial' },
-    ]
-  },
+  { id: 'schedule', href: '/schedule', icon: GanttChartSquare, label: 'Cronograma', color: '140 80% 45%' },
   { id: 'minutes', href: '/minutes', icon: BookCopy, label: 'Logbook', color: '140 80% 45%' },
   { id: 'checklists', href: '/checklists', icon: ListChecks, label: 'Checklists', color: '45 100% 55%' },
   {
@@ -71,9 +56,9 @@ export const navItems: NavItem[] = [
 ];
 
 export const permissions: Record<UserRole, string[]> = {
-    'Admin': ['dashboard', 'planning-costs', 'proposals', 'schedule', 'commercial', 'minutes', 'checklists', 'team', 'ai-management', 'ai-connectors', 'ai-prompts', 'team-members', 'team-assessments'],
-    'Gestor de Obra': ['dashboard', 'planning-costs', 'proposals', 'schedule', 'commercial', 'minutes', 'checklists', 'team', 'ai-management', 'ai-connectors', 'ai-prompts', 'team-members', 'team-assessments'],
-    'Gestor de Projetos': ['dashboard', 'planning-costs', 'schedule', 'commercial', 'minutes', 'checklists', 'ai-management', 'ai-connectors', 'ai-prompts', 'team-members', 'team-assessments'],
-    'Obra': ['planning-costs', 'proposals', 'schedule', 'commercial', 'minutes', 'checklists', 'ai-management', 'ai-connectors', 'ai-prompts', 'team-members', 'team-assessments'],
-    'Projetos': ['planning-costs', 'schedule', 'commercial', 'minutes', 'checklists', 'ai-management', 'ai-connectors', 'ai-prompts', 'team-members', 'team-assessments'],
+    'Admin': ['dashboard', 'schedule', 'minutes', 'checklists', 'team', 'ai-management', 'ai-connectors', 'ai-prompts', 'team-members', 'team-assessments'],
+    'Gestor de Obra': ['dashboard', 'schedule', 'minutes', 'checklists', 'team', 'ai-management', 'ai-connectors', 'ai-prompts', 'team-members', 'team-assessments'],
+    'Gestor de Projetos': ['dashboard', 'schedule', 'minutes', 'checklists', 'ai-management', 'ai-connectors', 'ai-prompts', 'team-members', 'team-assessments'],
+    'Obra': ['schedule', 'minutes', 'checklists', 'ai-management', 'ai-connectors', 'ai-prompts', 'team-members', 'team-assessments'],
+    'Projetos': ['schedule', 'minutes', 'checklists', 'ai-management', 'ai-connectors', 'ai-prompts', 'team-members', 'team-assessments'],
 };
