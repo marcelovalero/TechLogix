@@ -162,11 +162,11 @@ function NavMenu({ isMobile = false }: { isMobile?: boolean }) {
 }
 
 export function AppHeader() {
-  const [isMounted, setIsMounted] = React.useState(false);
+  const [mounted, setMounted] = React.useState(false);
   const [hasNotification, setHasNotification] = React.useState(false);
 
   React.useEffect(() => {
-    setIsMounted(true);
+    setMounted(true);
     
     const checkNotification = () => {
         if (localStorage.getItem('new-task-notification') === 'true') {
@@ -189,11 +189,29 @@ export function AppHeader() {
     };
   }, []);
 
+  if (!mounted) {
+      return (
+        <header className="sticky top-0 z-50 flex h-16 items-center gap-4 border-b border-border/40 bg-background/95 px-4 md:px-6 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+            <div className="flex items-center">
+                <div className="md:hidden mr-2">
+                    <Button variant="ghost" size="icon" className="shrink-0" disabled>
+                        <PanelLeft className="h-5 w-5" />
+                    </Button>
+                </div>
+                <Logo />
+            </div>
+            <div className="flex w-full items-center gap-4 md:ml-auto md:w-auto justify-end">
+                <div className="h-9 w-9 rounded-full bg-muted/50" />
+                <div className="h-9 w-9 rounded-full bg-muted/50" />
+            </div>
+       </header>
+      )
+  }
+
   return (
     <header className="sticky top-0 z-50 flex h-16 items-center gap-4 border-b border-border/40 bg-background/95 px-4 md:px-6 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="flex items-center">
         <div className="md:hidden mr-2">
-          {isMounted && (
             <Sheet>
               <SheetTrigger asChild>
                 <Button
@@ -209,14 +227,12 @@ export function AppHeader() {
                 <NavMenu isMobile={true} />
               </SheetContent>
             </Sheet>
-          )}
         </div>
         <Logo />
-        {isMounted && <NavMenu />}
+        <NavMenu />
       </div>
 
       <div className="flex w-full items-center gap-4 md:ml-auto md:w-auto justify-end">
-        {isMounted && (
           <>
             <Button variant="ghost" size="icon" className="relative rounded-full">
                 {hasNotification && (
@@ -258,7 +274,6 @@ export function AppHeader() {
               </DropdownMenuContent>
             </DropdownMenu>
           </>
-        )}
       </div>
     </header>
   );
