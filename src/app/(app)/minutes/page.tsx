@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { tasks as initialTasks, atas as initialAtas } from '@/lib/data';
 import type { Task, TaskStatus, Ata, Assignee, MeetingProcessingResult } from '@/lib/types';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, NotebookPen, Bell } from 'lucide-react';
+import { PlusCircle, NotebookPen, Bell, Info } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { KanbanBoard } from './_components/kanban-board';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -31,6 +31,7 @@ import { MinuteDetailsDialog } from './_components/minute-details-dialog';
 import { BotIcon } from '@/components/icons/bot-icon';
 import { ProcessVideoDialog } from './_components/process-video-dialog';
 import { CurationView } from './_components/curation-view';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 export default function LogbookPage() {
   const { toast } = useToast();
@@ -253,11 +254,23 @@ export default function LogbookPage() {
                         Histórico de todas as atas, manuais ou geradas por IA.
                         </CardDescription>
                       </div>
-                      <div className="flex gap-2">
-                         <Button onClick={() => setIsProcessVideoOpen(true)}>
-                          <BotIcon className="mr-2"/>
-                          Analisar Reunião (IA)
-                        </Button>
+                      <div className="flex gap-2 items-center">
+                        <div className="flex items-center gap-2">
+                            <Button onClick={() => setIsProcessVideoOpen(true)}>
+                                <BotIcon className="mr-2"/>
+                                Analisar Reunião (IA)
+                            </Button>
+                             <TooltipProvider>
+                                <Tooltip>
+                                    <TooltipTrigger>
+                                        <Info className="h-5 w-5 text-muted-foreground cursor-help" />
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                        <p>Capacidade máxima: vídeos de até 5h. O sistema processa os<br/>dados em blocos e funciona de forma mais ágil com vídeos curtos.</p>
+                                    </TooltipContent>
+                                </Tooltip>
+                            </TooltipProvider>
+                        </div>
                         <Button variant="outline" onClick={() => handleOpenEditAtaDialog()}>
                           <PlusCircle className="mr-2"/>
                           Adicionar Ata Manual
