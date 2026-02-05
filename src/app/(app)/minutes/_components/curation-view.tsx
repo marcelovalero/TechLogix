@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import Image from 'next/image';
 import { v4 as uuidv4 } from 'uuid';
 import { format } from 'date-fns';
 import type { MeetingProcessingResult, SuggestedTask, Task, Ata } from '@/lib/types';
@@ -8,12 +9,16 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/componen
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { FileText, ListTodo, RotateCcw, Save, AlertTriangle } from 'lucide-react';
+import { FileText, ListTodo, RotateCcw, Save, AlertTriangle, Paperclip, X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { createTaskFromSuggestion } from '@/lib/meeting-utils';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { HelperTooltip } from '@/components/ui/helper-tooltip';
+
+// Augment SuggestedTask with a local temporary ID and optional image
+type CuratedTask = SuggestedTask & { tempId: string; localImageUrl?: string };
 
 interface CurationViewProps {
   result: MeetingProcessingResult;
@@ -24,19 +29,26 @@ interface CurationViewProps {
 
 export function CurationView({ result, onSaveAta, onSaveTask, onReset }: CurationViewProps) {
   const { toast } = useToast();
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
+  const [activeTaskUploadId, setActiveTaskUploadId] = React.useState<string | null>(null);
+  
   const [editedMarkdown, setEditedMarkdown] = React.useState(result.ata_markdown);
-  const [tasksToCure, setTasksToCure] = React.useState(result.suggested_tasks);
-  const [selectedTaskTitles, setSelectedTaskTitles] = React.useState<Set<string>>(new Set(result.suggested_tasks.map(t => t.title)));
+  const [tasksToCure, setTasksToCure] = React.useState<CuratedTask[]>(
+    result.suggested_tasks.map(t => ({ ...t, tempId: uuidv4() }))
+  );
+  const [selectedTaskIds, setSelectedTaskIds] = React.useState<Set<string>>(
+    new Set(tasksToCure.map(t => t.tempId))
+  );
   
   const warnings = result.warnings && result.warnings.length > 0 ? result.warnings : null;
 
-  const handleToggleTaskSelection = (taskTitle: string) => {
-    setSelectedTaskTitles(prev => {
+  const handleToggleTaskSelection = (taskId: string) => {
+    setSelectedTaskIds(prev => {
       const newSet = new Set(prev);
-      if (newSet.has(taskTitle)) {
-        newSet.delete(taskTitle);
+      if (newSet.has(taskId)) {
+        newSet.delete(taskId);
       } else {
-        newSet.add(taskTitle);
+        newSet.add(taskId);
       }
       return newSet;
     });
@@ -54,14 +66,14 @@ export function CurationView({ result, onSaveAta, onSaveTask, onReset }: Curatio
         responsibles: [...new Set(result.suggested_tasks.map(t => t.assignee))],
         status: 'Concluído',
         isGenerated: true,
-        suggestedTasks: result.suggested_tasks, // Save original suggestions for potential re-curation
+        suggestedTasks: result.suggested_tasks,
     };
     onSaveAta(newAta);
     
     // 2. Create tasks only for the selected suggestions
-    const tasksToCreate = tasksToCure.filter(t => selectedTaskTitles.has(t.title));
-    tasksToCreate.forEach(suggestedTask => {
-        const newTask = createTaskFromSuggestion(suggestedTask, newAta.project);
+    const tasksToCreate = tasksToCure.filter(t => selectedTaskIds.has(t.tempId));
+    tasksToCreate.forEach(curatedTask => {
+        const newTask = createTaskFromSuggestion(curatedTask, newAta.project, curatedTask.localImageUrl);
         onSaveTask(newTask);
     });
 
@@ -70,82 +82,147 @@ export function CurationView({ result, onSaveAta, onSaveTask, onReset }: Curatio
         description: `A ata da reunião foi salva e ${tasksToCreate.length} tarefa(s) foram criadas no Logbook.` 
     });
 
-    onReset(); // Go back to the main logbook view
+    onReset();
+  };
+  
+  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file && activeTaskUploadId) {
+      if (!file.type.startsWith('image/')) {
+        toast({ variant: 'destructive', title: 'Arquivo inválido', description: 'Por favor, selecione um arquivo de imagem.' });
+        return;
+      }
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const imageUrl = reader.result as string;
+        setTasksToCure(prev => prev.map(t => t.tempId === activeTaskUploadId ? { ...t, localImageUrl: imageUrl } : t));
+      };
+      reader.readAsDataURL(file);
+    }
+    setActiveTaskUploadId(null);
+     if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+  
+  const triggerFileInput = (taskId: string) => {
+    setActiveTaskUploadId(taskId);
+    fileInputRef.current?.click();
   };
 
-  return (
-    <div className="space-y-6">
-      {warnings && (
-        <Alert variant="destructive">
-          <AlertTriangle className="h-4 w-4" />
-          <AlertTitle>Atenção: Divergência Detectada!</AlertTitle>
-          <AlertDescription>
-            <ul className="list-disc pl-5 space-y-1">
-              {warnings.map((warning, index) => (
-                <li key={index}>{warning}</li>
-              ))}
-            </ul>
-          </AlertDescription>
-        </Alert>
-      )}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Left Column: Editable Minutes */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2"><FileText /> 1. Revise a Ata da Reunião</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Textarea 
-              value={editedMarkdown} 
-              onChange={(e) => setEditedMarkdown(e.target.value)} 
-              className="h-[calc(100vh-30rem)] font-mono text-xs"
-              placeholder="Edite a ata gerada pela IA aqui..."
-            />
-          </CardContent>
-        </Card>
+  const removeImage = (taskId: string) => {
+     setTasksToCure(prev => prev.map(t => t.tempId === taskId ? { ...t, localImageUrl: undefined } : t));
+  }
 
-        {/* Right Column: Suggested Tasks */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2"><ListTodo /> 2. Selecione as Tarefas para Criar</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3 h-[calc(100vh-30rem)] overflow-y-auto pr-2">
-            {tasksToCure.length > 0 ? tasksToCure.map((task, index) => (
-              <div key={index} className="flex items-start gap-3 rounded-md border bg-secondary/50 p-4">
-                <Checkbox
-                  id={`task-select-${index}`}
-                  checked={selectedTaskTitles.has(task.title)}
-                  onCheckedChange={() => handleToggleTaskSelection(task.title)}
-                  className="mt-1"
-                />
-                <Label htmlFor={`task-select-${index}`} className="flex-1 cursor-pointer">
-                    <h4 className="font-semibold">{task.title}</h4>
-                    <p className="text-sm text-muted-foreground mt-1">{task.description}</p>
-                    <div className="text-xs space-x-4 mt-2">
-                      <span><span className="font-semibold">Responsável:</span> {task.assignee}</span>
-                      <span><span className="font-semibold">Prioridade:</span> <Badge variant="outline" className="ml-1">{task.priority}</Badge></span>
-                    </div>
-                </Label>
-              </div>
-            )) : (
-              <div className="text-center text-muted-foreground pt-16 flex flex-col items-center">
-                  <h3 className="font-semibold text-lg">Nenhuma Tarefa Sugerida</h3>
-                  <p className="text-sm">A IA não identificou itens de ação claros nesta reunião.</p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-        
-        {/* Footer Actions */}
-        <div className="lg:col-span-2">
+  const deleteTask = (taskId: string) => {
+    setTasksToCure(prev => prev.filter(t => t.tempId !== taskId));
+    setSelectedTaskIds(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(taskId);
+        return newSet;
+    })
+  }
+
+  return (
+    <>
+      <input
+        id="image-upload-curation"
+        type="file"
+        accept="image/*"
+        onChange={handleImageChange}
+        className="hidden"
+        ref={fileInputRef}
+      />
+      <div className="space-y-6">
+        {warnings && (
+          <Alert variant="destructive">
+            <AlertTriangle className="h-4 w-4" />
+            <AlertTitle>Atenção: Divergência Detectada!</AlertTitle>
+            <AlertDescription>
+              <ul className="list-disc pl-5 space-y-1">
+                {warnings.map((warning, index) => (
+                  <li key={index}>{warning}</li>
+                ))}
+              </ul>
+            </AlertDescription>
+          </Alert>
+        )}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <Card>
-              <CardFooter className="justify-between p-4">
-                <Button variant="ghost" onClick={onReset}><RotateCcw className="mr-2" /> Cancelar e Voltar</Button>
-                <Button onClick={handlePublish}><Save className="mr-2" /> Publicar Ata e Salvar Tarefas</Button>
-              </CardFooter>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2"><FileText /> 1. Revise a Ata da Reunião</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Textarea 
+                value={editedMarkdown} 
+                onChange={(e) => setEditedMarkdown(e.target.value)} 
+                className="h-[calc(100vh-30rem)] font-mono text-xs"
+                placeholder="Edite a ata gerada pela IA aqui..."
+              />
+            </CardContent>
           </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <ListTodo /> 2. Selecione e Edite as Tarefas para Criar
+                <HelperTooltip content="Clique para editar ou remover. Você também pode anexar fotos específicas a cada item antes de publicar." />
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3 h-[calc(100vh-30rem)] overflow-y-auto pr-2">
+              {tasksToCure.length > 0 ? tasksToCure.map((task) => (
+                <div key={task.tempId} className="flex items-start gap-3 rounded-md border bg-secondary/50 p-4">
+                  <Checkbox
+                    id={`task-select-${task.tempId}`}
+                    checked={selectedTaskIds.has(task.tempId)}
+                    onCheckedChange={() => handleToggleTaskSelection(task.tempId)}
+                    className="mt-1"
+                  />
+                  <div className="flex-1 space-y-2">
+                    <Label htmlFor={`task-select-${task.tempId}`} className="flex-1 cursor-pointer">
+                        <h4 className="font-semibold">{task.title}</h4>
+                        <p className="text-sm text-muted-foreground mt-1">{task.description}</p>
+                        <div className="text-xs space-x-4 mt-2">
+                          <span><span className="font-semibold">Responsável:</span> {task.assignee}</span>
+                          <span><span className="font-semibold">Prioridade:</span> <Badge variant="outline" className="ml-1">{task.priority}</Badge></span>
+                        </div>
+                    </Label>
+                    {task.localImageUrl ? (
+                       <div className="relative w-full h-32 mt-2 border rounded-md">
+                         <Image src={task.localImageUrl} alt="Preview" layout="fill" objectFit="contain" className="rounded-md" />
+                         <Button variant="destructive" size="icon" className="absolute top-1 right-1 h-6 w-6 z-10" onClick={() => removeImage(task.tempId)}>
+                           <X className="h-4 w-4" />
+                         </Button>
+                      </div>
+                    ) : (
+                      <Button variant="outline" size="sm" className="mt-2" onClick={() => triggerFileInput(task.tempId)}>
+                        <Paperclip className="mr-2" /> Anexar Evidência
+                      </Button>
+                    )}
+                  </div>
+                  <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive flex-shrink-0" onClick={() => deleteTask(task.tempId)}>
+                      <X className="w-4 h-4" />
+                  </Button>
+                </div>
+              )) : (
+                <div className="text-center text-muted-foreground pt-16 flex flex-col items-center">
+                    <h3 className="font-semibold text-lg">Nenhuma Tarefa Sugerida</h3>
+                    <p className="text-sm">A IA não identificou itens de ação claros nesta reunião.</p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+          
+          <div className="lg:col-span-2">
+            <Card>
+                <CardFooter className="justify-between p-4">
+                  <Button variant="ghost" onClick={onReset}><RotateCcw className="mr-2" /> Cancelar e Voltar</Button>
+                  <Button onClick={handlePublish}><Save className="mr-2" /> Publicar Ata e Salvar Tarefas</Button>
+                </CardFooter>
+            </Card>
+          </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }

@@ -17,8 +17,7 @@ import type { AIIntegration, MeetingProcessingResult } from '@/lib/types';
 import { processMeetingVideo } from '@/ai/flows/meeting-processor-flow';
 import { BotIcon } from '@/components/icons/bot-icon';
 import { ChevronDown, ChevronUp } from 'lucide-react';
-import { Loader2, Upload, Info } from 'lucide-react';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Loader2, Upload } from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { useFirebaseApp } from '@/firebase/provider';
@@ -173,7 +172,7 @@ export function ProcessVideoDialog({
             Analisar Reunião com IA
           </DialogTitle>
           <DialogDescription>
-            Forneça um vídeo, áudio ou transcrição. A IA irá gerar uma ata e um plano de ação para sua curadoria.
+            Faça o upload de um vídeo ou áudio. Para otimizar, processaremos apenas o áudio. Você pode adicionar uma transcrição de apoio para maior precisão.
           </DialogDescription>
         </DialogHeader>
 
@@ -181,10 +180,10 @@ export function ProcessVideoDialog({
           <div className="space-y-2">
             <div className="flex items-center gap-2">
               <Label htmlFor="media-upload">
-                Arquivo de Mídia (Opcional se a transcrição for fornecida)
+                Arquivo de Mídia (Vídeo ou Áudio)
               </Label>
                <HelperTooltip 
-                content="O vídeo é enviado de forma segura para o Firebase. Se o upload demorar, verifique sua conexão. O limite é de 5h."
+                content="Extraímos apenas o áudio para garantir um processamento ultra-rápido. Você poderá adicionar imagens manualmente na próxima tela."
                 side="top"
               />
             </div>

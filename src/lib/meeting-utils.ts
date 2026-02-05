@@ -6,9 +6,10 @@ import { teamMembers } from './data';
  * Creates a Task object from an AI-suggested task, ready to be injected into the system.
  * @param suggestedTask The task object suggested by the AI.
  * @param project The project context for the new task.
+ * @param imageUrl Optional image URL for the task evidence.
  * @returns A complete Task object.
  */
-export const createTaskFromSuggestion = (suggestedTask: SuggestedTask, project: string = "Reunião Processada por IA"): Task => {
+export const createTaskFromSuggestion = (suggestedTask: SuggestedTask, project: string = "Reunião Processada por IA", imageUrl?: string): Task => {
 
   // Find the assignee in the team members list
   const assigneeName = suggestedTask.assignee.toLowerCase();
@@ -30,6 +31,8 @@ export const createTaskFromSuggestion = (suggestedTask: SuggestedTask, project: 
     priority: suggestedTask.priority || 'Medium',
     comments: [],
     isGenerated: true,
+    imageUrl: imageUrl,
+    imageHint: imageUrl ? 'task evidence' : undefined,
   };
 
   return newTask;
