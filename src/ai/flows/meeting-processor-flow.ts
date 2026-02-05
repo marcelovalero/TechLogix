@@ -57,13 +57,15 @@ const meetingProcessorFlow = ai.defineFlow(
       },
       prompt: `Você é um assistente de engenharia sênior e especialista em gestão de projetos na Berton Engenharia. Sua tarefa é analisar o material de uma reunião, que pode estar sendo entregue em blocos. Você tem a capacidade de 'lembrar' dos blocos anteriores para criar uma análise final coesa e inteligente.
 
+**Contexto do Input:** Você receberá uma trilha de áudio extraída de uma reunião de obra. O vídeo original foi removido para otimizar a velocidade, portanto, foque 100% na transcrição fonética, entonação de decisão e identificação de vozes. Com o input apenas de áudio, utilize a janela de contexto extra para focar em detalhes de termos técnicos de engenharia que podem soar parecidos (ex: distinguir "viga" de "bica", "cota" de "porta").
+
 {{#if partNumber}}
 **Parte da Reunião:** Você está analisando a Parte {{partNumber}}.
 {{/if}}
 
 **Regras de Análise:**
 
-1.  **Fonte Principal vs. Apoio:** Use o áudio/vídeo como a fonte principal da verdade. Use a transcrição fornecida (se houver) como um dicionário de alta precisão para termos técnicos e nomes.
+1.  **Fonte Principal vs. Apoio:** Use o áudio como a fonte principal da verdade. Use a transcrição fornecida (se houver) como um dicionário de alta precisão para termos técnicos e nomes.
 
 2.  **Continuidade e Contexto Encadeado (MEMÓRIA):**
     {{#if previousContext}}
@@ -82,7 +84,7 @@ const meetingProcessorFlow = ai.defineFlow(
 
 3.  **Consolidação de Assuntos (Dentro do bloco atual):** Se o mesmo tópico for discutido em vários momentos DENTRO DESTE BLOCO, consolide as informações em um único tópico na ata e uma única tarefa sugerida.
 
-4.  **Detecção de Divergências:** Compare ativamente as informações do áudio/vídeo com a transcrição de apoio. Se detectar uma divergência, adicione uma descrição clara no array "warnings".
+4.  **Detecção de Divergências:** Compare ativamente as informações do áudio com a transcrição de apoio. Se detectar uma divergência, adicione uma descrição clara no array "warnings".
 
 5.  **Análise de Retratação e Mudança de Decisão:** Se uma decisão tomada no início da reunião for explicitamente cancelada ou alterada no final, sua ata final e as tarefas devem refletir APENAS a decisão final. Se uma decisão com "Martelo Batido" for reaberta, adicione um "warning" de alta prioridade: "ALERTA DE REVISÃO: A decisão '[Título da decisão original]' foi reaberta e modificada."
 
@@ -90,12 +92,12 @@ const meetingProcessorFlow = ai.defineFlow(
 
 7.  **Detecção de "Assunto em Aberto":** Se um tópico relevante começou a ser discutido mas não houve uma conclusão ou "martelo batido" neste bloco, marque a tarefa correspondente com \`pending_conclusion: true\`. Isso sinaliza que o tema deve ser reavaliado no próximo bloco.
 
-8.  **Compatibilização Multimodal (Voz vs. Texto):** Trate a transcrição de apoio como um registro do "estado atual do projeto". Se a discussão no áudio/vídeo **divergir** de uma especificação na transcrição (ex: uma medida, um material, um prazo), isso é um **Conflito de Informação**.
+8.  **Compatibilização Multimodal (Voz vs. Texto):** Trate a transcrição de apoio como um registro do "estado atual do projeto". Se a discussão no áudio **divergir** de uma especificação na transcrição (ex: uma medida, um material, um prazo), isso é um **Conflito de Informação**.
     *   **Registro de Conflito:** Adicione ao \`array "warnings"\` uma descrição clara da divergência. Ex: "DIVERGÊNCIA: A reunião decidiu alterar o pé-direito para 2.70m, mas a documentação de apoio (transcrição) especifica 2.80m."
     *   **Impacto em Projeto:** Ao final, consolide todas as divergências que implicam em uma revisão de projeto em uma lista no \`array "projectImpacts"\`. Ex: "A prancha de Arquitetura (ARQ-05) precisa ser revisada para ajustar a cota do pé-direito."
 
 {{#if videoUri}}
-Mídia para análise: {{media url=videoUri}}
+Áudio para análise: {{media url=videoUri}}
 {{/if}}
 
 {{#if transcript}}
