@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   ChevronDown,
   PanelLeft,
@@ -33,6 +33,8 @@ import { teamMembers } from '@/lib/data';
 import type { TeamMember } from '@/lib/types';
 import { navItems, permissions } from '@/config/nav';
 import { SvgLogo } from './logo';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { BotIcon } from '../icons/bot-icon';
 
 const currentUser: TeamMember = teamMembers.find(m => m.role === 'Admin') ?? teamMembers[0]; 
 
@@ -164,12 +166,30 @@ function NavMenu({ isMobile = false }: { isMobile?: boolean }) {
 
 export function AppHeader() {
   const [mounted, setMounted] = React.useState(false);
-  const [hasNotification, setHasNotification] = React.useState(false);
+  const [hasTaskNotification, setHasTaskNotification] = React.useState(false);
+  const [aiAnalysisResult, setAiAnalysisResult] = React.useState<{ meetingId: string; meetingTitle: string } | null>(null);
+  const router = useRouter();
 
   React.useEffect(() => {
     setMounted(true);
     const checkNotification = () => {
-        setHasNotification(localStorage.getItem('new-task-notification') === 'true');
+        setHasTaskNotification(localStorage.getItem('new-task-notification') === 'true');
+        
+        const analysisStatusRaw = localStorage.getItem('analysis_status');
+        if (analysisStatusRaw) {
+            try {
+                const analysisData = JSON.parse(analysisStatusRaw);
+                if (analysisData.status === 'completed') {
+                    setAiAnalysisResult({ meetingId: analysisData.meetingId, meetingTitle: analysisData.meetingTitle });
+                } else {
+                    setAiAnalysisResult(null);
+                }
+            } catch (e) {
+                setAiAnalysisResult(null);
+            }
+        } else {
+            setAiAnalysisResult(null);
+        }
     };
     checkNotification();
     const handleStorageChange = () => checkNotification();
@@ -180,6 +200,15 @@ export function AppHeader() {
         window.removeEventListener('task-notification', handleStorageChange);
     };
   }, []);
+
+  const handleReviewAiAnalysis = () => {
+    if (aiAnalysisResult) {
+        localStorage.setItem('routeToCuration', aiAnalysisResult.meetingId);
+        router.push('/minutes');
+    }
+  }
+
+  const hasAnyNotification = hasTaskNotification || !!aiAnalysisResult;
 
   if (!mounted) {
       return (
@@ -216,12 +245,44 @@ export function AppHeader() {
       </div>
 
       <div className="flex items-center gap-2 ml-2 shrink-0">
-        <Button variant="ghost" size="icon" className="relative rounded-full">
-            {hasNotification && (
-              <span className="absolute top-1 right-1 h-3 w-3 rounded-full bg-destructive border-2 border-background" />
-            )}
-            <Bell className="h-5 w-5" />
-        </Button>
+        <DropdownMenu>
+            <TooltipProvider>
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon" className="relative rounded-full">
+                                {hasAnyNotification && (
+                                <span className="absolute top-1 right-1 h-3 w-3 rounded-full bg-destructive border-2 border-background" />
+                                )}
+                                <Bell className="h-5 w-5" />
+                            </Button>
+                        </DropdownMenuTrigger>
+                    </TooltipTrigger>
+                    {aiAnalysisResult && <TooltipContent><p>Você tem uma análise de IA pronta para revisão.</p></TooltipContent>}
+                </Tooltip>
+            </TooltipProvider>
+            <DropdownMenuContent align="end" className="w-80">
+                <DropdownMenuLabel>Notificações</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                {aiAnalysisResult ? (
+                    <DropdownMenuItem className="flex items-start gap-3 cursor-pointer" onClick={handleReviewAiAnalysis}>
+                        <BotIcon className="w-5 h-5 text-primary mt-1" />
+                        <div>
+                            <p className="font-semibold">Análise de IA Concluída</p>
+                            <p className="text-xs text-muted-foreground truncate">A reunião "{aiAnalysisResult.meetingTitle}" está pronta para sua revisão.</p>
+                        </div>
+                    </DropdownMenuItem>
+                ) : hasTaskNotification ? (
+                    <DropdownMenuItem className="flex items-start gap-3" disabled>
+                        <p className="text-sm text-muted-foreground">Novas tarefas foram adicionadas ao logbook.</p>
+                    </DropdownMenuItem>
+                ) : (
+                    <DropdownMenuItem disabled>
+                        <p className="text-sm text-muted-foreground text-center w-full">Nenhuma nova notificação</p>
+                    </DropdownMenuItem>
+                )}
+            </DropdownMenuContent>
+        </DropdownMenu>
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

@@ -74,6 +74,9 @@ export default function LogbookPage() {
           const foundAta = JSON.parse(storedAtasForCuration).find((a: Ata) => a.id === routeToCurationId);
           if (foundAta) {
             setAtaToCure(foundAta);
+            // Clear the status that triggered the notification
+            localStorage.removeItem('analysis_status');
+            window.dispatchEvent(new Event('storage')); // Notify header to remove the dot
           }
         }
         localStorage.removeItem('routeToCuration');

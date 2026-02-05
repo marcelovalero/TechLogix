@@ -24,18 +24,19 @@ export function AnalysisNotifier() {
               onClick: () => {
                 localStorage.setItem('routeToCuration', data.meetingId);
                 router.push(`/minutes`);
+                // Do not remove status here. The target page will clear it.
               },
             },
             duration: 10000,
           });
-          localStorage.removeItem('analysis_status'); // Clean up
+          // Do not remove status, so the bell icon can remain active.
         }
         
         if (data?.status === 'error') {
           toast.error("Erro no Processamento", {
-            description: "Houve um problema ao analisar o vídeo. Tente novamente.",
+            description: data.message || "Houve um problema ao analisar o vídeo. Tente novamente.",
           });
-          localStorage.removeItem('analysis_status'); // Clean up
+          localStorage.removeItem('analysis_status'); // Clean up on error
         }
       } catch (e) {
         console.error("Failed to parse analysis status from localStorage", e);
