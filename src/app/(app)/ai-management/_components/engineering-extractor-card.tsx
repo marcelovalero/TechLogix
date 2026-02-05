@@ -102,7 +102,7 @@ export function EngineeringExtractorCard() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Bot className="text-primary" />
-          Motor de Engenharia (Extrator de PDF)
+          Analista de Projetos (Extrator de PDF)
         </CardTitle>
         <CardDescription>
           Faça o upload de um projeto estrutural em PDF para que a IA extraia vigas, lajes e suas coordenadas.

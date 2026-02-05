@@ -66,10 +66,10 @@ export function AICuratorCard() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Bot className="text-primary" />
-          Curador de Ferramentas de IA
+          Curador de Ferramentas do Assistente
         </CardTitle>
         <CardDescription>
-          Peça uma sugestão e a IA irá pesquisar e ranquear ferramentas por categoria.
+          Peça uma sugestão e o assistente irá pesquisar e ranquear ferramentas por categoria.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">

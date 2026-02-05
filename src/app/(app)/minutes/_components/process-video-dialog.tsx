@@ -159,7 +159,7 @@ export function ProcessVideoDialog({
                 (snapshot) => {
                     const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
                     setUploadProgress(progress);
-                    console.log(`Upload is ${progress}% done. ${snapshot.bytesTransferred} of ${snapshot.totalBytes} bytes transferred.`);
+                    console.log(`Upload is ${progress}% done. ${snapshot.bytesTransferred} of ${snapshot.totalBytes} transferred.`);
                 },
                 (error) => {
                     console.error('Upload failed:', error);
@@ -197,10 +197,10 @@ export function ProcessVideoDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <BotIcon className="w-5 h-5 text-primary" />
-            Analisar Reunião com IA
+            Analisar Reunião com o Assistente
           </DialogTitle>
           <DialogDescription>
-            Faça o upload de um vídeo ou áudio. Para otimizar, processaremos apenas o áudio. Você pode adicionar uma transcrição de apoio para maior precisão.
+            Faça o upload de um vídeo ou áudio. Para otimizar, o assistente processará apenas o áudio. Você pode adicionar uma transcrição para maior precisão.
           </DialogDescription>
         </DialogHeader>
 
@@ -278,7 +278,7 @@ export function ProcessVideoDialog({
             ) : (
               <Upload className="mr-2" />
             )}
-            {loading ? (uploadProgress !== null ? 'Enviando...' : 'Analisando...') : 'Analisar Reunião'}
+            {loading ? (uploadProgress !== null ? 'Enviando...' : 'Analisando...') : 'Analisar com o Assistente'}
           </Button>
         </DialogFooter>
       </DialogContent>

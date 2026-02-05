@@ -76,6 +76,14 @@ export default function LogbookPage() {
           }
         }
         localStorage.removeItem('routeToCuration');
+      } else {
+        const analysisStatusRaw = localStorage.getItem('analysis_status');
+        if (analysisStatusRaw) {
+          const analysisData = JSON.parse(analysisStatusRaw);
+          if (analysisData.status === 'processing' && analysisData.meetingId) {
+            handleStartLiveAnalysis(analysisData.meetingId);
+          }
+        }
       }
 
       localStorage.removeItem('new-task-notification');
@@ -92,6 +100,7 @@ export default function LogbookPage() {
     } catch (e) {
       console.error("Failed to load data from localStorage", e);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
 

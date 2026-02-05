@@ -82,7 +82,7 @@ export function AIOrchestratorCard() {
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                         <BrainCircuit className="text-primary" />
-                        Distribuição de Tarefas (Avaliações)
+                        Distribuição de Tarefas do Assistente
                     </CardTitle>
                     <CardDescription>
                         Defina qual assistente de IA será responsável por analisar os resultados de cada teste de perfil. As alterações são aplicadas globalmente.

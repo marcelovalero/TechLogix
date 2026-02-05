@@ -147,7 +147,7 @@ export default function ProjectAnalysisPage() {
 
   return (
     <>
-      <PageHeader title="Central de Análise de Projetos" navId="project-analysis" />
+      <PageHeader title="Revisor de Pranchas e PDFs" navId="project-analysis" />
       <Card>
         <CardHeader>
           <CardTitle>Nova Análise de Compatibilização</CardTitle>
