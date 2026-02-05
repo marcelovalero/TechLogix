@@ -1,6 +1,7 @@
 import { AppHeader } from '@/components/app/app-header';
 import { BertaAssistant } from '@/components/app/berta-assistant';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
+import { AnalysisNotifier } from '@/components/app/analysis-notifier';
 
 export default function AppLayout({
   children,
@@ -15,6 +16,7 @@ export default function AppLayout({
           {children}
         </main>
         <BertaAssistant />
+        <AnalysisNotifier />
       </div>
     </FirebaseClientProvider>
   );

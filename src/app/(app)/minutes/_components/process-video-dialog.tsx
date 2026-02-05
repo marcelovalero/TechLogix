@@ -1,6 +1,8 @@
 'use client';
 
 import * as React from 'react';
+import { v4 as uuidv4 } from 'uuid';
+import { format } from 'date-fns';
 import {
   Dialog,
   DialogContent,
@@ -12,8 +14,8 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { useToast } from '@/hooks/use-toast';
-import type { AIIntegration, MeetingProcessingResult } from '@/lib/types';
+import { toast } from "sonner";
+import type { AIIntegration, Ata } from '@/lib/types';
 import { processMeetingVideo } from '@/ai/flows/meeting-processor-flow';
 import { BotIcon } from '@/components/icons/bot-icon';
 import { ChevronDown, ChevronUp } from 'lucide-react';
@@ -29,15 +31,12 @@ import { HelperTooltip } from '@/components/ui/helper-tooltip';
 interface ProcessVideoDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onProcessingComplete: (result: MeetingProcessingResult) => void;
 }
 
 export function ProcessVideoDialog({
   open,
   onOpenChange,
-  onProcessingComplete,
 }: ProcessVideoDialogProps) {
-  const { toast } = useToast();
   const app = useFirebaseApp();
   const [loading, setLoading] = React.useState(false);
   const [mediaFile, setMediaFile] = React.useState<File | null>(null);
@@ -45,16 +44,23 @@ export function ProcessVideoDialog({
   const [isTranscriptOpen, setIsTranscriptOpen] = React.useState(false);
   const [uploadProgress, setUploadProgress] = React.useState<number | null>(null);
 
+  const handleClose = (isOpen: boolean) => {
+    if (!isOpen) {
+      setMediaFile(null);
+      setTranscript('');
+      setIsTranscriptOpen(false);
+      setLoading(false);
+      setUploadProgress(null);
+    }
+    onOpenChange(isOpen);
+  };
+
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
       if (!file.type.startsWith('audio/') && !file.type.startsWith('video/')) {
-        toast({
-            variant: 'destructive',
-            title: 'Arquivo Inválido',
-            description: 'Por favor, selecione um arquivo de áudio ou vídeo.',
-        });
+        toast.error('Arquivo Inválido', { description: 'Por favor, selecione um arquivo de áudio ou vídeo.'});
         return;
       }
       setMediaFile(file);
@@ -63,11 +69,7 @@ export function ProcessVideoDialog({
 
   const handleGenerate = async () => {
     if (!mediaFile && !transcript.trim()) {
-        toast({
-            variant: 'destructive',
-            title: 'Nenhum Conteúdo para Analisar',
-            description: 'Por favor, forneça um arquivo de mídia ou cole uma transcrição.',
-        });
+        toast.error('Nenhum Conteúdo para Analisar', { description: 'Por favor, forneça um arquivo de mídia ou cole uma transcrição.' });
         return;
     }
 
@@ -78,52 +80,77 @@ export function ProcessVideoDialog({
       const geminiConnector = integrations.find(i => i.status === 'Ativa' && i.config?.model?.includes('gemini'));
 
       if (!geminiConnector) {
-         toast({
-            variant: 'destructive',
-            title: 'IA não configurada',
-            description: 'Nenhum conector de IA com Gemini está ativo. Ative um no Ecossistema de IAs.',
-         });
+         toast.error('IA não configurada', { description: 'Nenhum conector de IA com Gemini está ativo. Ative um no Ecossistema de IAs.' });
          return;
       }
       apiKey = geminiConnector.config?.apiKey;
     } catch (e) {
       console.error("Could not verify AI integration status:", e);
-      toast({
-          variant: 'destructive',
-          title: 'Erro de Configuração',
-          description: 'Não foi possível verificar a configuração da IA. Contate o suporte.',
-      });
+      toast.error('Erro de Configuração', { description: 'Não foi possível verificar a configuração da IA. Contate o suporte.' });
       return;
     }
-
-    setLoading(true);
     
-    const processFlow = async (videoUrl?: string) => {
-        try {
-            const resultData = await processMeetingVideo({
-                videoUri: videoUrl,
-                transcript: transcript.trim() || undefined,
-                apiKey,
-            });
-            onProcessingComplete(resultData);
-        } catch (error: any) {
-            console.error('Failed to generate minutes:', error);
-            let description = 'Não foi possível gerar a ata. Tente novamente.';
-            if (error.message && error.message.includes('429')) {
-                description = 'Limite de cota da API atingido. Por favor, aguarde 1 minuto antes de tentar novamente.';
+    const processFlow = (videoUrl?: string) => {
+        toast.info('Processamento iniciado', {
+            description: 'Você será notificado quando a análise da reunião estiver pronta.'
+        });
+        handleClose(true); // Close the dialog immediately
+
+        localStorage.setItem('analysis_status', JSON.stringify({
+            status: 'processing',
+            meetingTitle: mediaFile?.name || 'reunião via transcrição'
+        }));
+        window.dispatchEvent(new Event('storage'));
+
+        // Simulate background processing
+        setTimeout(async () => {
+            try {
+                const resultData = await processMeetingVideo({
+                    videoUri: videoUrl,
+                    transcript: transcript.trim() || undefined,
+                    apiKey,
+                });
+                
+                const newAta: Ata = {
+                    id: `ATA-AI-${uuidv4().substring(0, 8)}`,
+                    date: format(new Date(), 'yyyy-MM-dd'),
+                    project: "Reunião Processada por IA",
+                    discipline: ['IA Gerado'],
+                    subject: `Ata da Reunião: ${mediaFile?.name || 'via transcrição'}`,
+                    summary: resultData.ata_markdown,
+                    responsibles: [...new Set(resultData.suggested_tasks.map(t => t.assignee))],
+                    status: 'Pendente',
+                    isGenerated: true,
+                    suggestedTasks: resultData.suggested_tasks,
+                };
+
+                const atasRaw = localStorage.getItem('atasData');
+                const atas: Ata[] = atasRaw ? JSON.parse(atasRaw) : [];
+                const updatedAtas = [newAta, ...atas];
+                localStorage.setItem('atasData', JSON.stringify(updatedAtas));
+
+                localStorage.setItem('analysis_status', JSON.stringify({
+                    status: 'completed',
+                    meetingTitle: newAta.subject,
+                    meetingId: newAta.id,
+                }));
+                window.dispatchEvent(new Event('storage'));
+
+            } catch (error: any) {
+                console.error('Failed to generate minutes:', error);
+                let description = 'Não foi possível gerar a ata. Tente novamente.';
+                if (error.message && error.message.includes('429')) {
+                    description = 'Limite de cota da API atingido. Por favor, aguarde 1 minuto antes de tentar novamente.';
+                }
+                localStorage.setItem('analysis_status', JSON.stringify({ status: 'error', message: description }));
+                window.dispatchEvent(new Event('storage'));
             }
-            toast({
-                variant: 'destructive',
-                title: 'Erro no Processamento',
-                description,
-            });
-        } finally {
-            setLoading(false);
-            setUploadProgress(null);
-        }
+        }, 10000); // Simulate 10 seconds of processing
     };
 
+
     if (mediaFile) {
+        setLoading(true);
         const storage = getStorage(app);
         storage.maxUploadRetryTime = 600000; // 10 minutes timeout for uploads
         const storageRef = ref(storage, `meetings/${Date.now()}_${mediaFile.name}`);
@@ -136,32 +163,21 @@ export function ProcessVideoDialog({
             },
             (error) => {
                 console.error('Upload failed:', error);
-                toast({ variant: 'destructive', title: 'Erro de Upload', description: 'Não foi possível enviar o arquivo. Verifique sua conexão e a configuração de CORS do bucket.' });
+                toast.error('Erro de Upload', { description: 'Não foi possível enviar o arquivo. Verifique sua conexão e a configuração de CORS do bucket.' });
                 setLoading(false);
                 setUploadProgress(null);
             },
             async () => {
                 const { bucket, fullPath } = uploadTask.snapshot.ref;
                 const gsUri = `gs://${bucket}/${fullPath}`;
-                toast({ title: 'Upload Concluído', description: 'Analisando o conteúdo com a IA... Isso pode levar alguns minutos.'});
-                await processFlow(gsUri);
+                processFlow(gsUri);
             }
         );
     } else {
-        await processFlow();
+        processFlow();
     }
   };
 
-  const handleClose = (isOpen: boolean) => {
-    if (!isOpen) {
-      setMediaFile(null);
-      setTranscript('');
-      setIsTranscriptOpen(false);
-      setLoading(false);
-      setUploadProgress(null);
-    }
-    onOpenChange(isOpen);
-  };
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
@@ -201,7 +217,10 @@ export function ProcessVideoDialog({
             )}
              {uploadProgress !== null && (
                 <div className="space-y-1 pt-2">
-                    <p className="text-sm text-muted-foreground">Enviando arquivo...</p>
+                    <div className="flex items-center gap-2">
+                      <p className="text-sm text-muted-foreground">Enviando arquivo...</p>
+                       <HelperTooltip content="Você pode continuar trabalhando em outras abas. O Berton te avisará assim que a IA terminar de organizar a ata e as tarefas." />
+                    </div>
                     <Progress value={uploadProgress} className="w-full" />
                 </div>
             )}

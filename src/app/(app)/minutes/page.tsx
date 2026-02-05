@@ -66,6 +66,20 @@ export default function LogbookPage() {
   // Load state from localStorage on initial render
   React.useEffect(() => {
     try {
+      // Logic for new notifications
+      const routeToCurationId = localStorage.getItem('routeToCuration');
+      if (routeToCurationId) {
+        const storedAtasForCuration = localStorage.getItem('atasData');
+        if (storedAtasForCuration) {
+          const foundAta = JSON.parse(storedAtasForCuration).find((a: Ata) => a.id === routeToCurationId);
+          if (foundAta) {
+            setAtaToCure(foundAta);
+          }
+        }
+        localStorage.removeItem('routeToCuration');
+      }
+
+      // Existing logic
       localStorage.removeItem('new-task-notification');
       window.dispatchEvent(new Event('task-notification'));
 
@@ -261,7 +275,7 @@ export default function LogbookPage() {
                                 <BotIcon className="mr-2"/>
                                 Analisar Reunião (IA)
                             </Button>
-                            <HelperTooltip content="O vídeo é enviado de forma segura para o Firebase. Se o upload demorar, verifique sua conexão. O limite é de 5h." side="top" />
+                            <HelperTooltip content="O vídeo é enviado de forma segura para o Firebase. Se o upload demorar, verifique sua conexão e o limite do arquivo." side="top" />
                         </div>
                         <Button variant="outline" onClick={() => handleOpenEditAtaDialog()}>
                           <PlusCircle className="mr-2"/>
@@ -346,10 +360,6 @@ export default function LogbookPage() {
       <ProcessVideoDialog
         open={isProcessVideoOpen}
         onOpenChange={setIsProcessVideoOpen}
-        onProcessingComplete={(result) => {
-          setResultForCuration(result);
-          setIsProcessVideoOpen(false);
-        }}
       />
 
       <WeeklyMeetingAgenda 
