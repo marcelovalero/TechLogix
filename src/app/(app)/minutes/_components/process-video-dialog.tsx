@@ -102,13 +102,16 @@ export function ProcessVideoDialog({
     
     const processFlow = (videoUrl?: string) => {
         const meetingId = `draft-ai-${uuidv4()}`;
-        const draftKey = `draft-ata-${meetingId}`;
-
+        
         onAnalysisStart(meetingId);
         handleClose(true); // Close the dialog immediately
 
         // Simulate background processing
         setTimeout(async () => {
+            // Set initial status for the notifier
+            localStorage.setItem('analysis_status', JSON.stringify({ meetingId, meetingTitle: mediaFile?.name || 'Reunião', status: 'processing' }));
+            window.dispatchEvent(new Event('storage'));
+
             try {
                 const fullResult = await processMeetingVideo({
                     videoUri: videoUrl,
@@ -116,34 +119,13 @@ export function ProcessVideoDialog({
                     apiKey,
                 });
                 
-                const { ata_markdown, suggested_tasks, projectImpacts } = fullResult;
-                const allTasksWithIds = suggested_tasks.map(t => ({ ...t, tempId: uuidv4() }));
-                const totalTasks = allTasksWithIds.length;
-                const totalMarkdownLength = ata_markdown.length;
-
-                // --- SIMULATED INCREMENTAL UPDATE ---
-                const postUpdate = (markdownSlice: number, taskSlice: number, status: 'processing' | 'completed') => {
-                    localStorage.setItem(draftKey, JSON.stringify({
-                        status,
-                        markdown: ata_markdown.substring(0, markdownSlice),
-                        tasks: allTasksWithIds.slice(0, taskSlice),
-                        warnings: status === 'completed' ? fullResult.warnings : undefined,
-                        projectImpacts: status === 'completed' ? fullResult.projectImpacts : undefined,
-                    }));
-                    window.dispatchEvent(new Event('storage'));
-                }
-
-                // Block 1 (after 3s)
-                await new Promise(r => setTimeout(r, 3000));
-                postUpdate(Math.ceil(totalMarkdownLength / 3), Math.ceil(totalTasks / 3), 'processing');
+                // Save final result to be picked up by curation view
+                const draftKey = `draft-ata-${meetingId}`;
+                localStorage.setItem(draftKey, JSON.stringify({ ...fullResult, status: 'completed' }));
                 
-                // Block 2 (after another 5s)
-                await new Promise(r => setTimeout(r, 5000));
-                postUpdate(Math.ceil(totalMarkdownLength * 2 / 3), Math.ceil(totalTasks * 2 / 3), 'processing');
-
-                // Final Block (after another 5s)
-                await new Promise(r => setTimeout(r, 5000));
-                postUpdate(totalMarkdownLength, totalTasks, 'completed');
+                // Update final status for notifier to trigger success
+                localStorage.setItem('analysis_status', JSON.stringify({ meetingId, meetingTitle: mediaFile?.name || 'Reunião', status: 'completed' }));
+                window.dispatchEvent(new Event('storage'));
 
             } catch (error: any) {
                 console.error('Failed to generate minutes:', error);
@@ -151,7 +133,7 @@ export function ProcessVideoDialog({
                 if (error.message && error.message.includes('429')) {
                     description = 'Limite de cota da API atingido. Por favor, aguarde 1 minuto antes de tentar novamente.';
                 }
-                localStorage.setItem(draftKey, JSON.stringify({ status: 'error', message: description }));
+                localStorage.setItem('analysis_status', JSON.stringify({ meetingId, meetingTitle: mediaFile?.name || 'Reunião', status: 'error', message: description }));
                 window.dispatchEvent(new Event('storage'));
             }
         }, 1000); // Start simulation quickly
@@ -230,10 +212,13 @@ export function ProcessVideoDialog({
               </p>
             )}
              {uploadProgress !== null && (
-                <div className="space-y-1 pt-2">
-                    <div className="flex items-center gap-2">
-                      <p className="text-sm text-muted-foreground">Enviando arquivo...</p>
-                       <HelperTooltip content="Você pode continuar trabalhando em outras abas. O Berton te avisará assim que a IA terminar de organizar a ata e as tarefas." />
+                <div className="space-y-2 pt-2">
+                    <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                            <p className="text-sm text-muted-foreground">Enviando arquivo...</p>
+                            <HelperTooltip content="Você pode continuar trabalhando em outras abas. O Berton te avisará assim que a IA terminar de organizar a ata e as tarefas." />
+                        </div>
+                        <p className="text-sm font-mono text-muted-foreground">{Math.round(uploadProgress)}%</p>
                     </div>
                     <Progress value={uploadProgress} className="w-full" />
                 </div>
@@ -284,4 +269,3 @@ export function ProcessVideoDialog({
     </Dialog>
   );
 }
-    
