@@ -74,6 +74,14 @@ export function ProcessVideoDialog({
         toast.error('Nenhum Conteúdo para Analisar', { description: 'Por favor, forneça um arquivo de mídia ou cole uma transcrição.' });
         return;
     }
+    
+    // Check for Data Saver mode
+    if ((navigator as any).connection?.saveData) {
+        toast.warning('Modo de Economia de Dados Ativado', {
+            description: 'Seu navegador está com a economia de dados ativada. Isso pode interferir em uploads longos. Considere desativar se encontrar problemas.',
+            duration: 8000,
+        });
+    }
 
     let apiKey: string | undefined;
     try {
@@ -161,10 +169,15 @@ export function ProcessVideoDialog({
             (snapshot) => {
                 const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
                 setUploadProgress(progress);
+                console.log(`Upload is ${progress}% done. ${snapshot.bytesTransferred} of ${snapshot.totalBytes} bytes transferred.`);
             },
             (error) => {
                 console.error('Upload failed:', error);
-                toast.error('Erro de Upload', { description: 'Não foi possível enviar o arquivo. Verifique sua conexão e a configuração de CORS do bucket.' });
+                let errorMessage = 'Não foi possível enviar o arquivo. Verifique sua conexão e a configuração de CORS do bucket.';
+                if (error.code === 'storage/retry-limit-exceeded') {
+                    errorMessage = 'O tempo limite para o upload foi excedido. Sua conexão pode estar instável. Por favor, tente novamente.'
+                }
+                toast.error('Erro de Upload', { description: errorMessage });
                 setLoading(false);
                 setUploadProgress(null);
             },
