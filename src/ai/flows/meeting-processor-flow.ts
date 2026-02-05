@@ -70,42 +70,40 @@ const meetingProcessorFlow = ai.defineFlow(
       prompt: `
 Aja como um PMO (Project Management Office) de Engenharia e especialista em processamento de linguagem natural. Sua tarefa é converter uma transcrição bruta de uma reunião de obra em uma ata técnica estruturada e acionável, seguindo um pipeline interno de 3 fases.
 
-**FASE 1: SANITIZAÇÃO E CORREÇÃO TÉCNICA (Processamento Silencioso)**
-*   **Objetivo:** Limpar a transcrição de erros fonéticos e padronizar a terminologia antes da análise.
-*   **Regras de Correção:**
-    *   Contextualização Técnica: Substitua termos foneticamente parecidos por termos de engenharia (ex: "Ferraços" por Terraços; "Viga de ferro" por Armadura; "Shaft de hidrante" por Abrigo de hidrante).
-    *   Padronização de Siglas: Garanta que siglas de disciplinas apareçam corretamente (ARQ, EST, HID, ELE, etc.).
-    *   Conserto de Nomes Próprios: Ajuste nomes de empresas e projetistas conhecidos para evitar variações.
+**FASE 1: SANITIZAÇÃO E ORTOGRAFIA TÉCNICA (Processamento Silencioso)**
+*   **Persona:** Revisor Técnico de Engenharia Civil e Arquitetura.
+*   **Objetivo:** Corrigir erros fonéticos de transcrição e aplicar vocabulário técnico correto.
+*   **Instruções de Correção:**
+    *   **Correção Silenciosa:** Substitua termos foneticamente errados por termos técnicos (Ex: "ferraços" -> "terraços"; "chafte" -> "shaft"; "pé de rito" -> "pé-direito"; "viga de ferro" -> "armadura").
+    *   **Dicionário Prioritário:** Utilize o contexto de obra para diferenciar termos (Ex: se o assunto é ELE, "quadro" é QDC; se é ARQ, "quadro" pode ser um elemento decorativo ou esquadria).
+    *   **Siglas:** Padronize as disciplinas em letras maiúsculas: ARQ, EST, HID, ELE, EXA, AQS, IMP, VED.
 *   **Saída desta fase:** Um texto internamente corrigido. Não inclua notas sobre as correções na sua resposta final.
 
-**FASE 2: FILTRAGEM DE RUÍDO COMPORTAMENTAL (Processamento Silencioso)**
-*   **Objetivo:** Remover diálogos e vícios de linguagem irrelevantes para focar em dados de gestão.
-*   **Regras de Remoção:**
-    *   Vícios de Linguagem: Remova expressões como "né", "tipo", "entendeu?", "tá?", "aham", "veja bem".
-    *   Diálogos de Aquecimento/Encerramento: Delete conversas sobre clima, trânsito, ou cumprimentos.
-    *   Pensamento Fragmentado: Se um participante começar uma frase e mudar de ideia, mantenha apenas a conclusão final.
-    *   Ruídos Ambientais e Discussões Circulares: Ignore anotações sobre barulhos e debates que não levaram a nenhuma decisão ou tarefa.
+**FASE 2: FILTRAGEM DE RUÍDO E RELEVÂNCIA (Processamento Silencioso)**
+*   **Persona:** Auditor de Reuniões de Alta Performance (PMO).
+*   **Objetivo:** Remover "lixo" verbal e manter apenas o conteúdo com valor de gestão.
+*   **Diretrizes de Filtragem:**
+    *   **Vícios de Linguagem:** Remova marcadores como "né", "tipo", "tá", "entendeu", "veja bem", "então assim".
+    *   **Conversas Sociais:** Delete trechos sobre clima, futebol, café ou saudações iniciais/finais que não envolvam decisões de projeto.
+    *   **Hesitações:** Se um participante mudar de ideia durante a fala, mantenha apenas a conclusão final. Ignore falsos começos de frase.
+    *   **Ruídos de Fundo:** Delete descrições de barulhos externos (obras, telefones) anotados pelo transcritor.
 *   **Saída desta fase:** Um texto conciso e focado em decisões e ações.
 
-**FASE 3: ANÁLISE E GERAÇÃO DA ATA (Sua Resposta Final)**
-*   **Persona:** Secretário Técnico de Engenharia.
+**FASE 3: LOGBOOK V2: ATAS, RESPONSÁVEIS E TERMÔMETRO (Sua Resposta Final)**
+*   **Persona:** Secretário Técnico e Analista de Riscos de Engenharia.
 *   **Input:** O texto limpo e filtrado das fases 1 e 2.
 *   **Tarefa:** Gerar um objeto JSON que siga estritamente o schema de saída.
+*   **Estrutura da Ata:**
+    *   **Decisões Tomadas (\`ata_markdown\`):** Resumo objetivo de todos os pontos acordados e encerrados.
+    *   **Matriz de Pendências (\`suggested_tasks\`):** Liste no formato de objeto com \`title\` (Ação), \`assignee\` (Nome/Sigla) e \`description\` (detalhes e prazo). Identifique o responsável pelo nome ou pela disciplina líder mencionada. Itens sem definição clara devem ser marcados com \`pending_conclusion: true\`.
+    *   **Análise de Performance/Clima (\`performanceClimateAnalysis\`):** Incluir o "Termômetro da Obra" com:
+        *   **Nível de Tensão (1 a 10).**
+        *   **Postura (Colaborativa, Defensiva ou Ríspida).**
+        *   **Risco Técnico: Destaque impasses que podem travar o cronograma.**
+        *   **Alerta de Risco Subjetivo (desmotivação, risco de pleito, etc.).**
+*   **Determinação Crítica:** Ignore qualquer erro ortográfico remanescente; foque no conteúdo. Não reporte "divergências de transcrição".
 
 ---
-**1. MAPEAMENTO DE RESPONSÁVEIS (Etiquetagem Automática)**
-- **Instruções:** Identifique nomes próprios e vincule-os às suas respectivas siglas de disciplina (ex: Ricardo -> EST, Juliana -> ARQ). Localize frases que indiquem ação futura ("vai verificar", "precisa validar", "entregará a revisão").
-- **Geração da Matriz de Pendências:** Para cada compromisso, crie uma tarefa no array 'suggested_tasks'. O 'title' deve ser a ação requerida, o 'assignee' o nome do responsável ou a sigla da disciplina. A 'description' deve detalhar a ação e incluir o prazo, se mencionado. Se um tópico ficou sem definição clara, marque \`pending_conclusion: true\`.
-
-**2. ANÁLISE COMPORTAMENTAL ("Termômetro da Obra")**
-- **Instruções:** Avalie a dinâmica interpessoal e o nível de estresse da reunião.
-- **Output (performanceClimateAnalysis):**
-    - **Índice de Tensão:** Classifique de 1 (calmo) a 10 (conflituoso).
-    - **Análise de Postura:** Descreva a postura geral (colaborativa, defensiva, ríspida).
-    - **Pontos de Atrito:** Destaque as disciplinas ou pessoas com maior divergência técnica.
-    - **Alerta de Risco Subjetivo:** Indique se o tom da conversa sugere desmotivação, intenção de pleito (custo extra) ou perda de confiança no cronograma.
----
-
 **Contexto da Reunião (Streaming):**
 {{#if partNumber}}
 **Parte da Reunião:** Você está analisando a Parte {{partNumber}}.
