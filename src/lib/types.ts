@@ -417,3 +417,16 @@ export type MeetingProcessingResult = {
   warnings?: string[];
   projectImpacts?: string[];
 };
+
+// --- Project Analysis ---
+export type AnalysisConflict = {
+  id: string;
+  disciplines: string[];
+  description: string;
+  severity: 'Baixa' | 'Média' | 'Alta';
+};
+
+export type CompatibilityAnalysisResult = {
+  projectId: string;
+  conflicts: AnalysisConflict[];
+};

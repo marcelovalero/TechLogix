@@ -6,3 +6,4 @@ import '@/ai/flows/berta-chat.ts';
 import '@/ai/flows/ai-curator-flow.ts';
 import '@/ai/flows/meeting-processor-flow.ts';
 import '@/ai/flows/engineering-extractor-flow.ts';
+import '@/ai/flows/project-compatibility-flow.ts';

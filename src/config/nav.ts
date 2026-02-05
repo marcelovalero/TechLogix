@@ -17,6 +17,7 @@ import {
   FileText,
   ClipboardList,
   Video,
+  Layers,
 } from 'lucide-react';
 import type { UserRole } from '@/lib/types';
 
@@ -61,6 +62,13 @@ export const navItems: NavItem[] = [
     ]
   },
   {
+    id: 'project-analysis',
+    href: '/project-analysis',
+    icon: Layers,
+    label: 'Análise de Projetos',
+    color: '240 80% 60%',
+  },
+  {
     id: 'team',
     icon: Users,
     label: 'Gestão de Pessoas',
@@ -97,6 +105,7 @@ export const permissions: Record<UserRole, string[]> = {
     'Admin': [
       'dashboard', 'planning', 'schedule', 'proposals', 'commercial', 'logbook',
       'internal-procedures', 'checklists', 'forms',
+      'project-analysis',
       'team', 'team-members', 'team-assessments', 'team-university',
       'ai-management', 'ai-connectors', 'ai-prompts',
       'institutional', 'institutional-culture', 'institutional-portfolio',
@@ -104,6 +113,7 @@ export const permissions: Record<UserRole, string[]> = {
     'Gestor de Obra': [
       'dashboard', 'planning', 'schedule', 'proposals', 'commercial', 'logbook',
       'internal-procedures', 'checklists', 'forms',
+      'project-analysis',
       'team', 'team-members', 'team-assessments', 'team-university',
       'ai-management', 'ai-connectors', 'ai-prompts',
       'institutional', 'institutional-culture', 'institutional-portfolio',
@@ -111,6 +121,7 @@ export const permissions: Record<UserRole, string[]> = {
     'Gestor de Projetos': [
       'dashboard', 'planning', 'schedule', 'proposals', 'commercial', 'logbook',
       'internal-procedures', 'checklists', 'forms',
+      'project-analysis',
       'team', 'team-members', 'team-assessments', 'team-university',
       'ai-management', 'ai-connectors', 'ai-prompts',
       'institutional', 'institutional-culture', 'institutional-portfolio',
@@ -118,12 +129,14 @@ export const permissions: Record<UserRole, string[]> = {
     'Obra': [
       'planning', 'schedule', 'proposals', 'commercial', 'logbook',
       'internal-procedures', 'checklists', 'forms',
+      'project-analysis',
       'team', 'team-members', 'team-assessments', 'team-university',
       'institutional', 'institutional-culture', 'institutional-portfolio',
     ],
     'Projetos': [
       'planning', 'schedule', 'proposals', 'commercial', 'logbook',
       'internal-procedures', 'checklists', 'forms',
+      'project-analysis',
       'team', 'team-members', 'team-assessments', 'team-university',
       'institutional', 'institutional-culture', 'institutional-portfolio',
     ],
