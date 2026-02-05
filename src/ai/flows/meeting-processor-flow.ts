@@ -4,10 +4,18 @@ import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 import type { MeetingProcessingResult } from '@/lib/types';
 
+const PreviousContextSchema = z.object({
+    summary: z.string().describe("Resumo das decisões e discussões dos blocos anteriores."),
+    tasks: z.array(z.string()).describe("Lista dos títulos das tarefas que já foram criadas nos blocos anteriores."),
+    glossary: z.record(z.string()).describe("Um glossário de nomes próprios e termos técnicos já identificados para manter a consistência.")
+}).optional();
+
 const MeetingProcessorInputSchema = z.object({
   videoUri: z.string().optional().describe('Firebase Storage gs:// or https:// download URL for the video/audio.'),
   transcript: z.string().optional().describe('Optional pre-existing transcript to aid analysis.'),
   apiKey: z.string().optional(),
+  partNumber: z.number().optional().describe("O número da parte/bloco da reunião que está sendo analisada (ex: 2 de 5)."),
+  previousContext: PreviousContextSchema.describe("O contexto dos blocos anteriores da reunião para garantir consistência e evitar duplicidade."),
 }).refine(data => data.videoUri || data.transcript, {
   message: "Either videoUri or transcript must be provided.",
 });
@@ -19,6 +27,7 @@ const SuggestedTaskSchema = z.object({
   assignee: z.string().describe('O nome da pessoa ou equipe responsável pela tarefa.'),
   priority: z.enum(['High', 'Medium', 'Low', 'None']).describe('A prioridade da tarefa (High, Medium, Low, ou None).'),
   is_final_decision: z.boolean().optional().describe('Indica se esta tarefa/decisão foi confirmada com uma expressão de consenso final, como "então fica decidido que..." ou "aprovado".'),
+  pending_conclusion: z.boolean().optional().describe('Marque como `true` se o tópico foi iniciado mas não concluído neste bloco, indicando que deve ser reavaliado no próximo bloco de análise.')
 });
 
 const MeetingProcessorOutputSchema = z.object({
@@ -38,21 +47,47 @@ const meetingProcessorFlow = ai.defineFlow(
     inputSchema: MeetingProcessorInputSchema,
     outputSchema: MeetingProcessorOutputSchema,
   },
-  async ({ videoUri, transcript, apiKey }) => {
+  async ({ videoUri, transcript, apiKey, partNumber, previousContext }) => {
     const prompt = ai.definePrompt({
       name: 'meetingProcessorPrompt',
-      input: { schema: z.object({ videoUri: z.string().optional(), transcript: z.string().optional() }) },
+      input: { schema: MeetingProcessorInputSchema },
       output: {
           schema: MeetingProcessorOutputSchema,
       },
-      prompt: `Você é um assistente de engenharia sênior e especialista em gestão de projetos na Berton Engenharia. Sua tarefa é analisar o material de uma reunião.
+      prompt: `Você é um assistente de engenharia sênior e especialista em gestão de projetos na Berton Engenharia. Sua tarefa é analisar o material de uma reunião, que pode estar sendo entregue em blocos. Você tem a capacidade de 'lembrar' dos blocos anteriores para criar uma análise final coesa e inteligente.
+
+{{#if partNumber}}
+**Parte da Reunião:** Você está analisando a Parte {{partNumber}}.
+{{/if}}
 
 **Regras de Análise:**
-1.  **Fonte Principal vs. Apoio:** Use o áudio/vídeo como a fonte principal da verdade para entender o tom, contexto e decisões finais. Use a transcrição fornecida (se houver) como um dicionário de alta precisão para identificar termos técnicos, siglas e nomes próprios corretamente.
-2.  **Consolidação de Assuntos:** Se o mesmo tópico (ex: "Atraso na entrega do granito") for discutido em vários momentos, consolide todas as informações e pontos de vista em um único tópico na ata e, se aplicável, em uma única tarefa sugerida. Não crie itens duplicados para o mesmo assunto.
-3.  **Detecção de Divergências:** Compare ativamente as informações do áudio/vídeo com a transcrição de apoio. Se detectar uma divergência significativa (ex: o áudio indica que uma decisão foi adiada, mas a transcrição sugere que foi aprovada), adicione uma descrição clara do conflito no array "warnings".
-4.  **Análise de Retratação e Mudança de Decisão:** Durante sua análise completa, fique atento a momentos em que os participantes mudam de ideia ou revisam uma decisão anterior. Se uma decisão tomada no início da reunião for explicitamente cancelada ou alterada no final, sua ata final e as tarefas sugeridas devem refletir APENAS a decisão final. Se a decisão original havia sido confirmada com um "Martelo Batido" (ver regra 5) e depois foi alterada, você DEVE adicionar um "warning" de alta prioridade no formato: "ALERTA DE REVISÃO: A decisão '[Título da decisão original]' foi reaberta e modificada."
-5.  **Detecção de "Martelo Batido" (Decisão Final):** Monitore ativamente por expressões que indicam um consenso final e uma decisão formalizada. Frases como "Então fica decidido que...", "Fechamos assim então:", "Ok, aprovado.", "Pode registrar isso" ou "Martelo batido" são gatilhos. Quando identificar uma tarefa ou decisão sendo confirmada com essas expressões, você deve setar o campo "is_final_decision" como true para essa tarefa.
+
+1.  **Fonte Principal vs. Apoio:** Use o áudio/vídeo como a fonte principal da verdade. Use a transcrição fornecida (se houver) como um dicionário de alta precisão para termos técnicos e nomes.
+
+2.  **Continuidade e Contexto Encadeado (MEMÓRIA):**
+    {{#if previousContext}}
+    Você recebeu o contexto de partes anteriores desta mesma reunião. USE ESTA MEMÓRIA para dar continuidade à análise.
+    *   **Resumo Anterior:** {{{previousContext.summary}}}
+    *   **Tarefas Já Criadas:** {{#each previousContext.tasks}} - {{this}} {{/each}}
+    *   **Glossário de Termos:** {{#each previousContext.glossary}} - {{@key}}: {{this}} {{/each}}
+
+    Sua tarefa é continuar a análise a partir deste ponto.
+    *   **Deduplicação Inteligente:** NÃO crie tarefas ou itens de ata que já foram registrados no contexto anterior. Se um tópico for rediscutido, apenas adicione novas informações à descrição da tarefa existente, ou ignore se for uma mera repetição.
+    *   **Consistência:** Mantenha a consistência nos nomes de pessoas, projetos e termos técnicos usando o glossário.
+    *   **Frases Interrompidas:** Se uma frase ou ideia foi claramente interrompida no final do bloco anterior, tente completá-la com o início deste novo bloco.
+    {{else}}
+    Esta é a primeira parte da análise. Crie o glossário inicial e estabeleça a base para os próximos blocos.
+    {{/if}}
+
+3.  **Consolidação de Assuntos (Dentro do bloco atual):** Se o mesmo tópico for discutido em vários momentos DENTRO DESTE BLOCO, consolide as informações em um único tópico na ata e uma única tarefa sugerida.
+
+4.  **Detecção de Divergências:** Compare ativamente as informações do áudio/vídeo com a transcrição de apoio. Se detectar uma divergência, adicione uma descrição clara no array "warnings".
+
+5.  **Análise de Retratação e Mudança de Decisão:** Se uma decisão tomada no início da reunião for explicitamente cancelada ou alterada no final, sua ata final e as tarefas devem refletir APENAS a decisão final. Se uma decisão com "Martelo Batido" for reaberta, adicione um "warning" de alta prioridade: "ALERTA DE REVISÃO: A decisão '[Título da decisão original]' foi reaberta e modificada."
+
+6.  **Detecção de "Martelo Batido" (Decisão Final):** Monitore por expressões como "Então fica decidido que...", "Fechamos assim então:", "Ok, aprovado.", etc. Quando identificar, sete o campo "is_final_decision" como \`true\` para essa tarefa.
+
+7.  **Detecção de "Assunto em Aberto":** Se um tópico relevante começou a ser discutido mas não houve uma conclusão ou "martelo batido" neste bloco, marque a tarefa correspondente com \`pending_conclusion: true\`. Isso sinaliza que o tema deve ser reavaliado no próximo bloco.
 
 {{#if videoUri}}
 Mídia para análise: {{media url=videoUri}}
@@ -77,6 +112,7 @@ Seu objetivo é gerar um objeto JSON com três chaves principais: "ata_markdown"
     *   "assignee": O nome da pessoa ou da equipe designada como responsável. Se ninguém for mencionado, atribua à "Equipe de Projeto".
     *   "priority": Classifique a prioridade como "High", "Medium", "Low", ou "None" com base na urgência e importância discutida.
     *   "is_final_decision": Um booleano (true/false) que indica se a tarefa representa uma decisão final e confirmada (Martelo Batido).
+    *   "pending_conclusion": Um booleano (true/false) que indica se o tópico precisa de mais discussão no próximo bloco.
 
 3.  **warnings**: Um array de strings. Adicione aqui apenas as descrições claras das divergências detectadas, se houver alguma. Se não houver divergências, retorne um array vazio.
 
@@ -84,7 +120,7 @@ Seja preciso e objetivo. O resultado do seu trabalho será usado para criar docu
 `,
     });
 
-    const { output } = await prompt({ videoUri, transcript }, { auth: apiKey });
+    const { output } = await prompt({ videoUri, transcript, partNumber, previousContext }, { auth: apiKey });
 
     if (!output) {
       throw new Error('AI failed to process meeting video.');
