@@ -9,7 +9,7 @@ import type { MeetingProcessingResult, SuggestedTask, Task, Ata, PerformanceClim
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { FileText, ListTodo, RotateCcw, Save, AlertTriangle, Paperclip, X, CheckCircle, Gavel, Loader2, FileSignature, Flame } from 'lucide-react';
+import { FileText, ListTodo, RotateCcw, Save, AlertTriangle, Paperclip, X, CheckCircle, Gavel, Loader2, FileSignature, Flame, FileQuestion } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { createTaskFromSuggestion } from '@/lib/meeting-utils';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -345,6 +345,18 @@ export function CurationView({ result, ataToEdit, meetingId, onSaveAta, onSaveTa
                                 </TooltipTrigger>
                                 <TooltipContent>
                                   <p>Decisão Confirmada (Martelo Batido)</p>
+                                </TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
+                          )}
+                          {task.pending_conclusion && (
+                            <TooltipProvider>
+                              <Tooltip>
+                                <TooltipTrigger>
+                                  <FileQuestion className="h-4 w-4 text-yellow-500" />
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                  <p>Tópico Pendente: Necessita discussão futura.</p>
                                 </TooltipContent>
                               </Tooltip>
                             </TooltipProvider>

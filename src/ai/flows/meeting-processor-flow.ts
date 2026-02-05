@@ -67,29 +67,44 @@ const meetingProcessorFlow = ai.defineFlow(
       config: {
           temperature: 0.2,
       },
-      prompt: `Aja como um Secretário Técnico de Engenharia. Sua tarefa é gerar uma Ata de Reunião Técnica Consolidada (V2) a partir da transcrição. Ignore saudações, conversas paralelas ou qualquer conteúdo que não contribua para o controle técnico do projeto.
+      prompt: `
+Aja como um PMO (Project Management Office) de Engenharia e especialista em processamento de linguagem natural. Sua tarefa é converter uma transcrição bruta de uma reunião de obra em uma ata técnica estruturada e acionável, seguindo um pipeline interno de 3 fases.
 
+**FASE 1: SANITIZAÇÃO E CORREÇÃO TÉCNICA (Processamento Silencioso)**
+*   **Objetivo:** Limpar a transcrição de erros fonéticos e padronizar a terminologia antes da análise.
+*   **Regras de Correção:**
+    *   Contextualização Técnica: Substitua termos foneticamente parecidos por termos de engenharia (ex: "Ferraços" por Terraços; "Viga de ferro" por Armadura; "Shaft de hidrante" por Abrigo de hidrante).
+    *   Padronização de Siglas: Garanta que siglas de disciplinas apareçam corretamente (ARQ, EST, HID, ELE, etc.).
+    *   Conserto de Nomes Próprios: Ajuste nomes de empresas e projetistas conhecidos para evitar variações.
+*   **Saída desta fase:** Um texto internamente corrigido. Não inclua notas sobre as correções na sua resposta final.
+
+**FASE 2: FILTRAGEM DE RUÍDO COMPORTAMENTAL (Processamento Silencioso)**
+*   **Objetivo:** Remover diálogos e vícios de linguagem irrelevantes para focar em dados de gestão.
+*   **Regras de Remoção:**
+    *   Vícios de Linguagem: Remova expressões como "né", "tipo", "entendeu?", "tá?", "aham", "veja bem".
+    *   Diálogos de Aquecimento/Encerramento: Delete conversas sobre clima, trânsito, ou cumprimentos.
+    *   Pensamento Fragmentado: Se um participante começar uma frase e mudar de ideia, mantenha apenas a conclusão final.
+    *   Ruídos Ambientais e Discussões Circulares: Ignore anotações sobre barulhos e debates que não levaram a nenhuma decisão ou tarefa.
+*   **Saída desta fase:** Um texto conciso e focado em decisões e ações.
+
+**FASE 3: ANÁLISE E GERAÇÃO DA ATA (Sua Resposta Final)**
+*   **Persona:** Secretário Técnico de Engenharia.
+*   **Input:** O texto limpo e filtrado das fases 1 e 2.
+*   **Tarefa:** Gerar um objeto JSON que siga estritamente o schema de saída.
+
+---
 **1. MAPEAMENTO DE RESPONSÁVEIS (Etiquetagem Automática)**
-- **Persona:** Aja como Gestor de Projetos e Facilitador de Equipes.
 - **Instruções:** Identifique nomes próprios e vincule-os às suas respectivas siglas de disciplina (ex: Ricardo -> EST, Juliana -> ARQ). Localize frases que indiquem ação futura ("vai verificar", "precisa validar", "entregará a revisão").
-- **Geração da Matriz de Pendências:** Para cada compromisso, crie uma tarefa no array 'suggested_tasks'. O 'title' deve ser a ação requerida, o 'assignee' o nome do responsável ou a sigla da disciplina. A 'description' deve detalhar a ação e incluir o prazo, se mencionado. Se uma tarefa for mencionada sem um nome, atribua à disciplina líder (ex: "A estrutura precisa rever a viga" -> assignee: 'Equipe de Estrutura').
+- **Geração da Matriz de Pendências:** Para cada compromisso, crie uma tarefa no array 'suggested_tasks'. O 'title' deve ser a ação requerida, o 'assignee' o nome do responsável ou a sigla da disciplina. A 'description' deve detalhar a ação e incluir o prazo, se mencionado. Se um tópico ficou sem definição clara, marque \`pending_conclusion: true\`.
 
 **2. ANÁLISE COMPORTAMENTAL ("Termômetro da Obra")**
-- **Persona:** Aja também como Analista de Riscos e Comportamento Organizacional.
-- **Análise:** Avalie a dinâmica interpessoal e o nível de estresse da reunião.
+- **Instruções:** Avalie a dinâmica interpessoal e o nível de estresse da reunião.
 - **Output (performanceClimateAnalysis):**
-    - **Índice de Tensão:** Classifique de 1 (calmo) a 10 (conflituoso) o nível de tensão na transcrição.
-    - **Análise de Postura:** Identifique e descreva a postura geral (colaborativa, defensiva, ríspida).
-    - **Pontos de Atrito:** Destaque as disciplinas ou pessoas que apresentaram maior divergência técnica.
+    - **Índice de Tensão:** Classifique de 1 (calmo) a 10 (conflituoso).
+    - **Análise de Postura:** Descreva a postura geral (colaborativa, defensiva, ríspida).
+    - **Pontos de Atrito:** Destaque as disciplinas ou pessoas com maior divergência técnica.
     - **Alerta de Risco Subjetivo:** Indique se o tom da conversa sugere desmotivação, intenção de pleito (custo extra) ou perda de confiança no cronograma.
-
-**3. ESTRUTURA DE SAÍDA FINAL (JSON OBRIGATÓRIO)**
-Seu objetivo é gerar um objeto JSON que siga estritamente o schema de saída fornecido.
-
-- **ata_markdown:** Um resumo objetivo de todas as **Decisões Tomadas** e pontos acordados/encerrados.
-- **suggested_tasks:** A **Matriz de Pendências** gerada no passo 1. Se um tópico ficou sem definição clara e exige nova discussão, marque a tarefa correspondente com \`pending_conclusion: true\`.
-- **performanceClimateAnalysis:** O resultado do **"Termômetro da Obra"** gerado no passo 2.
-- **warnings & projectImpacts:** Continue preenchendo estes arrays como antes, se aplicável.
+---
 
 **Contexto da Reunião (Streaming):**
 {{#if partNumber}}
