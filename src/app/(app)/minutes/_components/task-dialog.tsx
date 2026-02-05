@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import Image from 'next/image';
 import {
   Dialog,
   DialogContent,
@@ -17,7 +18,7 @@ import { Textarea } from '@/components/ui/textarea';
 import type { Task, Comment, TaskPriority, AssigneeStatus, TeamMember } from '@/lib/types';
 import { teamMembers } from '@/lib/data';
 import { format } from 'date-fns';
-import { Flag, Calendar, Users, MessageSquare, Edit, Trash2, CheckCircle } from 'lucide-react';
+import { Flag, Calendar, Users, MessageSquare, Edit, Trash2, CheckCircle, Paperclip } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 
@@ -104,12 +105,21 @@ export function TaskDialog({ open, onOpenChange, task, onEdit, onDelete, onUpdat
           </DialogDescription>
         </DialogHeader>
 
-        <div className="grid grid-cols-3 gap-8 mt-4 text-sm">
+        <div className="grid grid-cols-3 gap-8 mt-4 text-sm max-h-[60vh] overflow-y-auto pr-4">
             <div className="col-span-2 space-y-6">
                 <div>
                     <h4 className="font-semibold mb-2">Descrição</h4>
                     <p className="text-muted-foreground whitespace-pre-wrap">{task.summary || 'N/A'}</p>
                 </div>
+
+                {task.imageUrl && (
+                  <div>
+                    <h4 className="font-semibold mb-2 flex items-center gap-2"><Paperclip/> Evidência Anexada</h4>
+                    <div className="relative aspect-video w-full max-w-md border rounded-lg overflow-hidden">
+                      <Image src={task.imageUrl} alt={task.imageHint || 'Evidência da tarefa'} layout="fill" objectFit="contain" />
+                    </div>
+                  </div>
+                )}
 
                 {/* Shared Task Progress */}
                 {task.assignees && task.assignees.length > 1 && (

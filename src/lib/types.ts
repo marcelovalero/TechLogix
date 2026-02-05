@@ -100,6 +100,8 @@ export type Task = {
   assignees: Assignee[];
   comments: Comment[];
   isGenerated?: boolean;
+  imageUrl?: string;
+  imageHint?: string;
 };
 
 export type ScheduleTask = {

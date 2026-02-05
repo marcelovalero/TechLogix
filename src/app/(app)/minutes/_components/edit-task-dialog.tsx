@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import Image from 'next/image';
 import {
   Dialog,
   DialogContent,
@@ -26,7 +27,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Checkbox } from '@/components/ui/checkbox';
 import type { Task, TaskPriority, TeamMember, Assignee } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
-import { PlusCircle, ChevronDown } from 'lucide-react';
+import { PlusCircle, ChevronDown, Upload, X } from 'lucide-react';
 import { disciplines, teamMembers } from '@/lib/data';
 
 interface EditTaskDialogProps {
@@ -45,6 +46,8 @@ const defaultTask: Omit<Task, 'id' | 'status' | 'comments'> = {
   summary: '',
   priority: 'None',
   assignees: [],
+  imageUrl: '',
+  imageHint: '',
 };
 
 const disciplineOptions = disciplines.map(d => d.name).sort((a,b) => a.localeCompare(b));
@@ -53,14 +56,19 @@ const teamMemberOptions = teamMembers;
 export function EditTaskDialog({ open, onOpenChange, task, onSave }: EditTaskDialogProps) {
   const { toast } = useToast();
   const [formData, setFormData] = React.useState<Partial<Omit<Task, 'id' | 'status' | 'comments'>>>(defaultTask);
-
+  const [imagePreview, setImagePreview] = React.useState<string | null>(null);
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
+  
   React.useEffect(() => {
     if (open) {
       if (task) {
         setFormData(task);
+        setImagePreview(task.imageUrl || null);
       } else {
         setFormData(defaultTask);
+        setImagePreview(null);
       }
+      if (fileInputRef.current) fileInputRef.current.value = '';
     }
   }, [task, open]);
 
@@ -89,6 +97,25 @@ export function EditTaskDialog({ open, onOpenChange, task, onSave }: EditTaskDia
     });
   };
 
+  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      if (!file.type.startsWith('image/')) {
+        toast({
+          variant: 'destructive',
+          title: 'Arquivo inválido',
+          description: 'Por favor, selecione um arquivo de imagem.',
+        });
+        return;
+      }
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   const handleSave = () => {
     if (!formData.subject || !formData.project || !formData.date) {
       toast({
@@ -105,6 +132,8 @@ export function EditTaskDialog({ open, onOpenChange, task, onSave }: EditTaskDia
       comments: task?.comments || [],
       ...defaultTask,
       ...formData,
+      imageUrl: imagePreview || undefined,
+      imageHint: imagePreview ? 'task evidence' : undefined,
     } as Task;
 
     onSave(newTask);
@@ -119,7 +148,7 @@ export function EditTaskDialog({ open, onOpenChange, task, onSave }: EditTaskDia
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl">
+      <DialogContent className="max-w-3xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <PlusCircle className="w-6 h-6 text-primary" />
@@ -129,7 +158,7 @@ export function EditTaskDialog({ open, onOpenChange, task, onSave }: EditTaskDia
             Preencha os detalhes da tarefa para o logbook.
           </DialogDescription>
         </DialogHeader>
-        <div className="grid gap-4 py-4">
+        <div className="grid gap-4 py-4 max-h-[60vh] overflow-y-auto pr-4">
           {/* Subject */}
           <div className="space-y-2">
             <Label htmlFor="subject">Tarefa (Título)</Label>
@@ -152,6 +181,48 @@ export function EditTaskDialog({ open, onOpenChange, task, onSave }: EditTaskDia
           <div className="space-y-2">
             <Label htmlFor="summary">Descrição da Tarefa</Label>
             <Textarea id="summary" value={formData.summary || ''} onChange={(e) => handleChange('summary', e.target.value)} placeholder="Descreva a tarefa em mais detalhes..." />
+          </div>
+
+           {/* Image Attachment */}
+          <div className="space-y-2">
+            <Label htmlFor="image">Anexar Evidência (Opcional)</Label>
+            <div className="col-span-3">
+              <Input
+                id="image-upload"
+                type="file"
+                accept="image/*"
+                onChange={handleImageChange}
+                className="hidden"
+                ref={fileInputRef}
+              />
+              {imagePreview ? (
+                <div className="relative w-full h-40 border rounded-md">
+                   <Image src={imagePreview} alt="Preview" layout="fill" objectFit="contain" className="rounded-md" />
+                   <Button 
+                    variant="destructive" 
+                    size="icon" 
+                    className="absolute top-2 right-2 h-6 w-6"
+                    onClick={() => {
+                      setImagePreview(null);
+                      if (fileInputRef.current) fileInputRef.current.value = '';
+                    }}
+                   >
+                     <X className="h-4 w-4" />
+                   </Button>
+                </div>
+              ) : (
+                <Button
+                  variant="outline"
+                  className="w-full h-40 border-dashed"
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  <div className="flex flex-col items-center gap-2 text-muted-foreground">
+                    <Upload className="w-8 h-8" />
+                    <span>Adicionar Imagem</span>
+                  </div>
+                </Button>
+              )}
+            </div>
           </div>
 
           {/* Priority & Disciplines */}
