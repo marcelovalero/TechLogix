@@ -50,6 +50,7 @@ const meetingProcessorFlow = ai.defineFlow(
 1.  **Fonte Principal vs. Apoio:** Use o áudio/vídeo como a fonte principal da verdade para entender o tom, contexto e decisões finais. Use a transcrição fornecida (se houver) como um dicionário de alta precisão para identificar termos técnicos, siglas e nomes próprios corretamente.
 2.  **Consolidação de Assuntos:** Se o mesmo tópico (ex: "Atraso na entrega do granito") for discutido em vários momentos, consolide todas as informações e pontos de vista em um único tópico na ata e, se aplicável, em uma única tarefa sugerida. Não crie itens duplicados para o mesmo assunto.
 3.  **Detecção de Divergências:** Compare ativamente as informações do áudio/vídeo com a transcrição de apoio. Se detectar uma divergência significativa (ex: o áudio indica que uma decisão foi adiada, mas a transcrição sugere que foi aprovada), adicione uma descrição clara do conflito no array "warnings".
+4.  **Análise de Retratação e Mudança de Decisão:** Durante sua análise completa, fique atento a momentos em que os participantes mudam de ideia ou revisam uma decisão anterior. Se uma decisão tomada no início da reunião for explicitamente cancelada ou alterada no final, sua ata final e as tarefas sugeridas devem refletir APENAS a decisão final. No entanto, você DEVE adicionar uma nota no array "warnings" informando sobre a mudança. Exemplo de warning: "A decisão sobre o material X foi inicialmente A, mas alterada para B no final da reunião."
 
 {{#if videoUri}}
 Mídia para análise: {{media url=videoUri}}
