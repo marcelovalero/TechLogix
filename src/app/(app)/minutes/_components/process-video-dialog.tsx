@@ -2,7 +2,6 @@
 
 import * as React from 'react';
 import { v4 as uuidv4 } from 'uuid';
-import { format } from 'date-fns';
 import {
   Dialog,
   DialogContent,
@@ -15,7 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from "sonner";
-import type { AIIntegration, Ata, SuggestedTask } from '@/lib/types';
+import type { AIIntegration } from '@/lib/types';
 import { processMeetingVideo } from '@/ai/flows/meeting-processor-flow';
 import { BotIcon } from '@/components/icons/bot-icon';
 import { ChevronDown, ChevronUp } from 'lucide-react';
@@ -26,6 +25,7 @@ import { useFirebaseApp } from '@/firebase/provider';
 import { getStorage, ref, uploadBytesResumable } from 'firebase/storage';
 import { Progress } from '@/components/ui/progress';
 import { HelperTooltip } from '@/components/ui/helper-tooltip';
+import { extractAudioFromVideo } from '@/lib/audio-utils';
 
 
 interface ProcessVideoDialogProps {
@@ -75,7 +75,6 @@ export function ProcessVideoDialog({
         return;
     }
     
-    // Check for Data Saver mode
     if ((navigator as any).connection?.saveData) {
         toast.warning('Modo de Economia de Dados Ativado', {
             description: 'Seu navegador está com a economia de dados ativada. Isso pode interferir em uploads longos. Considere desativar se encontrar problemas.',
@@ -100,31 +99,28 @@ export function ProcessVideoDialog({
       return;
     }
     
-    const processFlow = (videoUrl?: string) => {
+    setLoading(true);
+
+    const processInBackend = (gsUri?: string, originalFileName?: string) => {
         const meetingId = `draft-ai-${uuidv4()}`;
+        const meetingTitle = originalFileName || 'Reunião via Transcrição';
         
         onAnalysisStart(meetingId);
-        handleClose(true); // Close the dialog immediately
+        handleClose(true);
 
-        // Simulate background processing
         setTimeout(async () => {
-            // Set initial status for the notifier
-            localStorage.setItem('analysis_status', JSON.stringify({ meetingId, meetingTitle: mediaFile?.name || 'Reunião', status: 'processing' }));
+            localStorage.setItem('analysis_status', JSON.stringify({ meetingId, meetingTitle, status: 'processing' }));
             window.dispatchEvent(new Event('storage'));
 
             try {
                 const fullResult = await processMeetingVideo({
-                    videoUri: videoUrl,
+                    videoUri: gsUri,
                     transcript: transcript.trim() || undefined,
                     apiKey,
                 });
                 
-                // Save final result to be picked up by curation view
-                const draftKey = `draft-ata-${meetingId}`;
-                localStorage.setItem(draftKey, JSON.stringify({ ...fullResult, status: 'completed' }));
-                
-                // Update final status for notifier to trigger success
-                localStorage.setItem('analysis_status', JSON.stringify({ meetingId, meetingTitle: mediaFile?.name || 'Reunião', status: 'completed' }));
+                localStorage.setItem(`draft-ata-${meetingId}`, JSON.stringify({ ...fullResult, status: 'completed' }));
+                localStorage.setItem('analysis_status', JSON.stringify({ meetingId, meetingTitle, status: 'completed' }));
                 window.dispatchEvent(new Event('storage'));
 
             } catch (error: any) {
@@ -133,44 +129,58 @@ export function ProcessVideoDialog({
                 if (error.message && error.message.includes('429')) {
                     description = 'Limite de cota da API atingido. Por favor, aguarde 1 minuto antes de tentar novamente.';
                 }
-                localStorage.setItem('analysis_status', JSON.stringify({ meetingId, meetingTitle: mediaFile?.name || 'Reunião', status: 'error', message: description }));
+                localStorage.setItem('analysis_status', JSON.stringify({ meetingId, meetingTitle, status: 'error', message: description }));
                 window.dispatchEvent(new Event('storage'));
             }
-        }, 1000); // Start simulation quickly
+        }, 500);
     };
 
-
     if (mediaFile) {
-        setLoading(true);
-        const storage = getStorage(app);
-        storage.maxUploadRetryTime = 600000; // 10 minutes timeout for uploads
-        const storageRef = ref(storage, `meetings/${Date.now()}_${mediaFile.name}`);
-        const uploadTask = uploadBytesResumable(storageRef, mediaFile);
+        try {
+            let mediaBlob: Blob = mediaFile;
+            let fileName = mediaFile.name;
 
-        uploadTask.on('state_changed',
-            (snapshot) => {
-                const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-                setUploadProgress(progress);
-                console.log(`Upload is ${progress}% done. ${snapshot.bytesTransferred} of ${snapshot.totalBytes} bytes transferred.`);
-            },
-            (error) => {
-                console.error('Upload failed:', error);
-                let errorMessage = 'Não foi possível enviar o arquivo. Verifique sua conexão e a configuração de CORS do bucket.';
-                if (error.code === 'storage/retry-limit-exceeded') {
-                    errorMessage = 'O tempo limite para o upload foi excedido. Sua conexão pode estar instável. Por favor, tente novamente.'
-                }
-                toast.error('Erro de Upload', { description: errorMessage });
-                setLoading(false);
-                setUploadProgress(null);
-            },
-            async () => {
-                const { bucket, fullPath } = uploadTask.snapshot.ref;
-                const gsUri = `gs://${bucket}/${fullPath}`;
-                processFlow(gsUri);
+            if (mediaFile.type.startsWith('video/')) {
+                toast.info("Otimizando áudio para processamento rápido...");
+                mediaBlob = await extractAudioFromVideo(mediaFile);
+                fileName = `${mediaFile.name.split('.').slice(0, -1).join('.')}.wav`;
             }
-        );
-    } else {
-        processFlow();
+            
+            const storage = getStorage(app);
+            storage.maxUploadRetryTime = 600000;
+            const storageRef = ref(storage, `meetings/${Date.now()}_${fileName}`);
+            const uploadTask = uploadBytesResumable(storageRef, mediaBlob);
+
+            uploadTask.on('state_changed',
+                (snapshot) => {
+                    const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+                    setUploadProgress(progress);
+                    console.log(`Upload is ${progress}% done. ${snapshot.bytesTransferred} of ${snapshot.totalBytes} bytes transferred.`);
+                },
+                (error) => {
+                    console.error('Upload failed:', error);
+                    let errorMessage = 'Não foi possível enviar o arquivo. Verifique sua conexão e a configuração de CORS do bucket.';
+                    if (error.code === 'storage/retry-limit-exceeded') {
+                        errorMessage = 'O tempo limite para o upload foi excedido. Sua conexão pode estar instável. Por favor, tente novamente.'
+                    }
+                    toast.error('Erro de Upload', { description: errorMessage });
+                    setLoading(false);
+                    setUploadProgress(null);
+                },
+                async () => {
+                    const { bucket, fullPath } = uploadTask.snapshot.ref;
+                    const gsUri = `gs://${bucket}/${fullPath}`;
+                    processInBackend(gsUri, mediaFile.name);
+                }
+            );
+        } catch (err) {
+            console.error("Erro ao processar arquivo de mídia:", err);
+            toast.error("Erro ao Processar Mídia", { description: "Não foi possível extrair o áudio do arquivo. Ele pode estar corrompido ou em um formato incompatível." });
+            setLoading(false);
+        }
+
+    } else { // Transcript-only flow
+        processInBackend(undefined, undefined);
     }
   };
 
