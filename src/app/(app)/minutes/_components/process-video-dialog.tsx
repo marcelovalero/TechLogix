@@ -183,7 +183,7 @@ export function ProcessVideoDialog({
                 Arquivo de Mídia (Opcional se a transcrição for fornecida)
               </Label>
                <HelperTooltip 
-                content="Capacidade máxima: vídeos de até 5h. O sistema processa os dados em blocos e funciona de forma mais ágil com vídeos curtos."
+                content="O vídeo é enviado de forma segura para o Firebase. Se o upload demorar, verifique sua conexão. O limite é de 5h."
                 side="top"
               />
             </div>
