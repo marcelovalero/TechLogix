@@ -408,6 +408,7 @@ export type SuggestedTask = {
   description: string;
   assignee: string;
   priority: TaskPriority;
+  is_final_decision?: boolean;
 };
 
 export type MeetingProcessingResult = {

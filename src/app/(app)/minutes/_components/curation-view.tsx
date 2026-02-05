@@ -9,13 +9,19 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/componen
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { FileText, ListTodo, RotateCcw, Save, AlertTriangle, Paperclip, X, CheckCircle } from 'lucide-react';
+import { FileText, ListTodo, RotateCcw, Save, AlertTriangle, Paperclip, X, CheckCircle, Gavel } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { createTaskFromSuggestion } from '@/lib/meeting-utils';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { HelperTooltip } from '@/components/ui/helper-tooltip';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 
 type CuratedTask = SuggestedTask & { tempId: string; localImageUrl?: string };
 
@@ -189,7 +195,21 @@ export function CurationView({ result, ataToEdit, onSaveAta, onSaveTask, onReset
                   />
                   <div className="flex-1 space-y-2">
                     <Label htmlFor={`task-select-${task.tempId}`} className="flex-1 cursor-pointer">
-                        <h4 className="font-semibold">{task.title}</h4>
+                        <div className="flex items-center gap-2">
+                          {task.is_final_decision && (
+                            <TooltipProvider>
+                              <Tooltip>
+                                <TooltipTrigger>
+                                  <Gavel className="h-4 w-4 text-primary" />
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                  <p>Decisão Confirmada (Martelo Batido)</p>
+                                </TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
+                          )}
+                          <h4 className="font-semibold">{task.title}</h4>
+                        </div>
                         <p className="text-sm text-muted-foreground mt-1">{task.description}</p>
                         <div className="text-xs space-x-4 mt-2">
                           <span><span className="font-semibold">Responsável:</span> {task.assignee}</span>

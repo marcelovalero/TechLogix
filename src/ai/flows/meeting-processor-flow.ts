@@ -18,6 +18,7 @@ const SuggestedTaskSchema = z.object({
   description: z.string().describe('Uma descrição detalhada do que precisa ser feito.'),
   assignee: z.string().describe('O nome da pessoa ou equipe responsável pela tarefa.'),
   priority: z.enum(['High', 'Medium', 'Low', 'None']).describe('A prioridade da tarefa (High, Medium, Low, ou None).'),
+  is_final_decision: z.boolean().optional().describe('Indica se esta tarefa/decisão foi confirmada com uma expressão de consenso final, como "então fica decidido que..." ou "aprovado".'),
 });
 
 const MeetingProcessorOutputSchema = z.object({
@@ -50,7 +51,8 @@ const meetingProcessorFlow = ai.defineFlow(
 1.  **Fonte Principal vs. Apoio:** Use o áudio/vídeo como a fonte principal da verdade para entender o tom, contexto e decisões finais. Use a transcrição fornecida (se houver) como um dicionário de alta precisão para identificar termos técnicos, siglas e nomes próprios corretamente.
 2.  **Consolidação de Assuntos:** Se o mesmo tópico (ex: "Atraso na entrega do granito") for discutido em vários momentos, consolide todas as informações e pontos de vista em um único tópico na ata e, se aplicável, em uma única tarefa sugerida. Não crie itens duplicados para o mesmo assunto.
 3.  **Detecção de Divergências:** Compare ativamente as informações do áudio/vídeo com a transcrição de apoio. Se detectar uma divergência significativa (ex: o áudio indica que uma decisão foi adiada, mas a transcrição sugere que foi aprovada), adicione uma descrição clara do conflito no array "warnings".
-4.  **Análise de Retratação e Mudança de Decisão:** Durante sua análise completa, fique atento a momentos em que os participantes mudam de ideia ou revisam uma decisão anterior. Se uma decisão tomada no início da reunião for explicitamente cancelada ou alterada no final, sua ata final e as tarefas sugeridas devem refletir APENAS a decisão final. No entanto, você DEVE adicionar uma nota no array "warnings" informando sobre a mudança. Exemplo de warning: "A decisão sobre o material X foi inicialmente A, mas alterada para B no final da reunião."
+4.  **Análise de Retratação e Mudança de Decisão:** Durante sua análise completa, fique atento a momentos em que os participantes mudam de ideia ou revisam uma decisão anterior. Se uma decisão tomada no início da reunião for explicitamente cancelada ou alterada no final, sua ata final e as tarefas sugeridas devem refletir APENAS a decisão final. Se a decisão original havia sido confirmada com um "Martelo Batido" (ver regra 5) e depois foi alterada, você DEVE adicionar um "warning" de alta prioridade no formato: "ALERTA DE REVISÃO: A decisão '[Título da decisão original]' foi reaberta e modificada."
+5.  **Detecção de "Martelo Batido" (Decisão Final):** Monitore ativamente por expressões que indicam um consenso final e uma decisão formalizada. Frases como "Então fica decidido que...", "Fechamos assim então:", "Ok, aprovado.", "Pode registrar isso" ou "Martelo batido" são gatilhos. Quando identificar uma tarefa ou decisão sendo confirmada com essas expressões, você deve setar o campo "is_final_decision" como true para essa tarefa.
 
 {{#if videoUri}}
 Mídia para análise: {{media url=videoUri}}
@@ -74,6 +76,7 @@ Seu objetivo é gerar um objeto JSON com três chaves principais: "ata_markdown"
     *   "description": Uma descrição clara do que precisa ser feito, resumindo todos os pontos discutidos sobre o tema.
     *   "assignee": O nome da pessoa ou da equipe designada como responsável. Se ninguém for mencionado, atribua à "Equipe de Projeto".
     *   "priority": Classifique a prioridade como "High", "Medium", "Low", ou "None" com base na urgência e importância discutida.
+    *   "is_final_decision": Um booleano (true/false) que indica se a tarefa representa uma decisão final e confirmada (Martelo Batido).
 
 3.  **warnings**: Um array de strings. Adicione aqui apenas as descrições claras das divergências detectadas, se houver alguma. Se não houver divergências, retorne um array vazio.
 
