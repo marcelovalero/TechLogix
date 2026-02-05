@@ -112,6 +112,9 @@ export type ScheduleTask = {
   duration: string;
   start: string;
   end: string;
+  baselineStart?: string;
+  baselineEnd?: string;
+  revisionCount?: number;
   progress: number;
   isSummary?: boolean;
   isSubHeader?: boolean;
@@ -432,4 +435,27 @@ export type AnalysisConflict = {
 export type CompatibilityAnalysisResult = {
   projectId: string;
   conflicts: AnalysisConflict[];
+};
+
+// --- SCHEDULE AUDITOR ---
+
+export type LogicError = {
+    taskId: number;
+    taskName: string;
+    errorType: 'Tarefa Solta' | 'Restrição Fixa';
+    description: string;
+};
+
+export type DesignerPerformance = {
+    name: string;
+    rating: number; // 0-10
+    onTimePercentage: number;
+    reworkIndex: number; // Correlation with compatibility conflicts
+    notes: string;
+};
+
+export type ScheduleAuditResult = {
+    logicErrors: LogicError[];
+    impactPrediction: string; // Summary text
+    designerRanking: DesignerPerformance[];
 };

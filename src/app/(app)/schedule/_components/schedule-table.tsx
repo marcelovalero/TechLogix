@@ -12,7 +12,7 @@ import {
 import { Progress } from '@/components/ui/progress';
 import type { ScheduleTask } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import { Check, MoreHorizontal, Link as LinkIcon } from 'lucide-react';
+import { Check, MoreHorizontal, Link as LinkIcon, RotateCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -64,6 +64,13 @@ const renderTaskRows = (
               {task.progress}%
             </span>
           </div>
+        </TableCell>
+        <TableCell className="text-center">
+            {task.revisionCount ? (
+                <div className="flex items-center gap-1 text-xs text-muted-foreground justify-center">
+                    <RotateCw className="w-3 h-3"/> {task.revisionCount}
+                </div>
+            ) : null}
         </TableCell>
         <TableCell className="text-right">
           {!task.isSummary && !task.isSubHeader && (
@@ -118,6 +125,7 @@ export function ScheduleTable({
             <TableHead className="w-32">Início</TableHead>
             <TableHead className="w-32">Término</TableHead>
             <TableHead className="w-48">% Concluída</TableHead>
+            <TableHead className="w-24 text-center">Revisões</TableHead>
             <TableHead className="w-20 text-right">Ações</TableHead>
           </TableRow>
         </TableHeader>

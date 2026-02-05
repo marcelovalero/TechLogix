@@ -7,3 +7,4 @@ import '@/ai/flows/ai-curator-flow.ts';
 import '@/ai/flows/meeting-processor-flow.ts';
 import '@/ai/flows/engineering-extractor-flow.ts';
 import '@/ai/flows/project-compatibility-flow.ts';
+import '@/ai/flows/schedule-auditor-flow.ts';
