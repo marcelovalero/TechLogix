@@ -8,35 +8,39 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/componen
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { Check, X, FileText, ListTodo, RotateCcw } from 'lucide-react';
+import { FileText, ListTodo, RotateCcw, Save } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { createTaskFromSuggestion } from '@/lib/meeting-utils';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 
 interface CurationViewProps {
   result: MeetingProcessingResult;
-  onSaveTask: (task: Task) => void;
   onSaveAta: (ata: Ata) => void;
+  onSaveTask: (task: Task) => void;
   onReset: () => void;
 }
 
-export function CurationView({ result, onSaveTask, onSaveAta, onReset }: CurationViewProps) {
+export function CurationView({ result, onSaveAta, onSaveTask, onReset }: CurationViewProps) {
   const { toast } = useToast();
   const [editedMarkdown, setEditedMarkdown] = React.useState(result.ata_markdown);
-  const [suggestedTasks, setSuggestedTasks] = React.useState(result.suggested_tasks);
+  const [tasksToCure, setTasksToCure] = React.useState(result.suggested_tasks);
+  const [selectedTaskTitles, setSelectedTaskTitles] = React.useState<Set<string>>(new Set(result.suggested_tasks.map(t => t.title)));
 
-  const handleConfirmTask = (taskToConfirm: SuggestedTask) => {
-    const newTask = createTaskFromSuggestion(taskToConfirm);
-    onSaveTask(newTask);
-    toast({ title: "Tarefa Criada!", description: `"${newTask.subject}" foi adicionada ao Logbook.` });
-    setSuggestedTasks(current => current.filter(t => t.title !== taskToConfirm.title));
+  const handleToggleTaskSelection = (taskTitle: string) => {
+    setSelectedTaskTitles(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(taskTitle)) {
+        newSet.delete(taskTitle);
+      } else {
+        newSet.add(taskTitle);
+      }
+      return newSet;
+    });
   };
 
-  const handleDiscardTask = (taskToDiscard: SuggestedTask) => {
-    setSuggestedTasks(current => current.filter(t => t.title !== taskToDiscard.title));
-    toast({ title: 'Sugestão Descartada' });
-  };
-  
-  const handleSaveAta = () => {
+  const handlePublish = () => {
+    // 1. Save the curated meeting minutes (Ata)
     const newAta: Ata = {
         id: `ATA-AI-${uuidv4().substring(0, 8)}`,
         date: format(new Date(), 'yyyy-MM-dd'),
@@ -47,9 +51,23 @@ export function CurationView({ result, onSaveTask, onSaveAta, onReset }: Curatio
         responsibles: [...new Set(result.suggested_tasks.map(t => t.assignee))],
         status: 'Concluído',
         isGenerated: true,
+        suggestedTasks: result.suggested_tasks, // Save original suggestions for potential re-curation
     };
     onSaveAta(newAta);
-    toast({ title: "Ata Salva!", description: "A ata da reunião foi salva no Logbook." });
+    
+    // 2. Create tasks only for the selected suggestions
+    const tasksToCreate = tasksToCure.filter(t => selectedTaskTitles.has(t.title));
+    tasksToCreate.forEach(suggestedTask => {
+        const newTask = createTaskFromSuggestion(suggestedTask, newAta.project);
+        onSaveTask(newTask);
+    });
+
+    toast({ 
+        title: "Publicado com Sucesso!", 
+        description: `A ata da reunião foi salva e ${tasksToCreate.length} tarefa(s) foram criadas no Logbook.` 
+    });
+
+    onReset(); // Go back to the main logbook view
   };
 
   return (
@@ -57,54 +75,59 @@ export function CurationView({ result, onSaveTask, onSaveAta, onReset }: Curatio
       {/* Left Column: Editable Minutes */}
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2"><FileText /> Ata da Reunião (Editável)</CardTitle>
+          <CardTitle className="flex items-center gap-2"><FileText /> 1. Revise a Ata da Reunião</CardTitle>
         </CardHeader>
         <CardContent>
           <Textarea 
             value={editedMarkdown} 
             onChange={(e) => setEditedMarkdown(e.target.value)} 
-            className="h-[calc(100vh-24rem)] font-mono text-xs"
+            className="h-[calc(100vh-26rem)] font-mono text-xs"
             placeholder="Edite a ata gerada pela IA aqui..."
           />
         </CardContent>
-        <CardFooter className="justify-between">
-          <Button variant="ghost" onClick={onReset}><RotateCcw className="mr-2" /> Processar Outro Vídeo</Button>
-          <Button onClick={handleSaveAta}>Salvar Ata Editada</Button>
-        </CardFooter>
       </Card>
 
       {/* Right Column: Suggested Tasks */}
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2"><ListTodo /> Tarefas Sugeridas pela IA</CardTitle>
+          <CardTitle className="flex items-center gap-2"><ListTodo /> 2. Selecione as Tarefas para Criar</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-3 h-[calc(100vh-20rem)] overflow-y-auto pr-2">
-          {suggestedTasks.length > 0 ? suggestedTasks.map((task, index) => (
-            <Card key={index} className="bg-secondary/50">
-              <CardContent className="p-4">
-                <h4 className="font-semibold">{task.title}</h4>
-                <p className="text-sm text-muted-foreground mt-1">{task.description}</p>
-                <div className="flex justify-between items-center mt-3">
-                  <div className="text-xs space-y-1">
-                    <p><span className="font-semibold">Responsável:</span> {task.assignee}</p>
-                    <p><span className="font-semibold">Prioridade:</span> <Badge variant="outline">{task.priority}</Badge></p>
+        <CardContent className="space-y-3 h-[calc(100vh-26rem)] overflow-y-auto pr-2">
+          {tasksToCure.length > 0 ? tasksToCure.map((task, index) => (
+            <div key={index} className="flex items-start gap-3 rounded-md border bg-secondary/50 p-4">
+               <Checkbox
+                id={`task-select-${index}`}
+                checked={selectedTaskTitles.has(task.title)}
+                onCheckedChange={() => handleToggleTaskSelection(task.title)}
+                className="mt-1"
+               />
+               <Label htmlFor={`task-select-${index}`} className="flex-1 cursor-pointer">
+                  <h4 className="font-semibold">{task.title}</h4>
+                  <p className="text-sm text-muted-foreground mt-1">{task.description}</p>
+                  <div className="text-xs space-x-4 mt-2">
+                    <span><span className="font-semibold">Responsável:</span> {task.assignee}</span>
+                    <span><span className="font-semibold">Prioridade:</span> <Badge variant="outline" className="ml-1">{task.priority}</Badge></span>
                   </div>
-                  <div className="flex gap-2">
-                    <Button size="sm" variant="outline" onClick={() => handleDiscardTask(task)}><X className="mr-1 h-4 w-4"/> Descartar</Button>
-                    <Button size="sm" onClick={() => handleConfirmTask(task)}><Check className="mr-1 h-4 w-4"/> Aprovar para Logbook</Button>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+               </Label>
+            </div>
           )) : (
             <div className="text-center text-muted-foreground pt-16 flex flex-col items-center">
-                <Check className="w-12 h-12 mb-4 text-green-500" />
-                <h3 className="font-semibold text-lg">Curadoria Concluída</h3>
-                <p className="text-sm">Nenhuma tarefa sugerida ou todas já foram processadas.</p>
+                <h3 className="font-semibold text-lg">Nenhuma Tarefa Sugerida</h3>
+                <p className="text-sm">A IA não identificou itens de ação claros nesta reunião.</p>
             </div>
           )}
         </CardContent>
       </Card>
+      
+       {/* Footer Actions */}
+      <div className="lg:col-span-2">
+        <Card>
+            <CardFooter className="justify-between p-4">
+              <Button variant="ghost" onClick={onReset}><RotateCcw className="mr-2" /> Cancelar e Voltar</Button>
+              <Button onClick={handlePublish}><Save className="mr-2" /> Publicar Ata e Salvar Tarefas</Button>
+            </CardFooter>
+        </Card>
+      </div>
     </div>
   );
 }

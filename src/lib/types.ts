@@ -74,6 +74,7 @@ export type Ata = {
   status: AtaStatus;
   summary?: string;
   isGenerated?: boolean;
+  suggestedTasks?: SuggestedTask[];
 };
 
 export type TaskStatus = 'Aberto' | 'Em Andamento' | 'Concluído' | 'Cancelado' | 'Pendente' | 'Arquivado';

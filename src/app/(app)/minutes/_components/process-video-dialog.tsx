@@ -15,7 +15,8 @@ import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import type { AIIntegration, MeetingProcessingResult } from '@/lib/types';
 import { processMeetingVideo } from '@/ai/flows/meeting-processor-flow';
-import { Bot, ChevronDown, ChevronUp } from 'lucide-react';
+import { BotIcon } from '@/components/icons/bot-icon';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { Loader2, Upload, Info } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Textarea } from '@/components/ui/textarea';
@@ -54,11 +55,11 @@ export function ProcessVideoDialog({
   };
 
   const handleGenerate = async () => {
-    if (!mediaFile) {
+    if (!mediaFile && !transcript.trim()) {
         toast({
             variant: 'destructive',
-            title: 'Campos Obrigatórios',
-            description: 'Por favor, selecione um arquivo de mídia.',
+            title: 'Nenhum Conteúdo para Analisar',
+            description: 'Por favor, forneça um arquivo de mídia ou cole uma transcrição.',
         });
         return;
     }
@@ -89,46 +90,48 @@ export function ProcessVideoDialog({
     }
 
     setLoading(true);
-
-    const reader = new FileReader();
-    reader.readAsDataURL(mediaFile);
-
-    reader.onloadend = async () => {
-      try {
-        const base64Video = reader.result as string;
-
-        const resultData = await processMeetingVideo({
-          videoDataUri: base64Video,
-          transcript: transcript || undefined,
-          apiKey,
-        });
-
-        onProcessingComplete(resultData);
-      } catch (error: any) {
-        console.error('Failed to generate minutes:', error);
-        let description = 'Não foi possível gerar a ata a partir da mídia. Tente novamente.';
-        if (error.message && error.message.includes('429')) {
-          description = 'Limite de cota da API atingido. Por favor, aguarde 1 minuto antes de tentar novamente.';
+    
+    const processFlow = async (base64Video?: string) => {
+        try {
+            const resultData = await processMeetingVideo({
+                videoDataUri: base64Video,
+                transcript: transcript.trim() || undefined,
+                apiKey,
+            });
+            onProcessingComplete(resultData);
+        } catch (error: any) {
+            console.error('Failed to generate minutes:', error);
+            let description = 'Não foi possível gerar a ata. Tente novamente.';
+            if (error.message && error.message.includes('429')) {
+                description = 'Limite de cota da API atingido. Por favor, aguarde 1 minuto antes de tentar novamente.';
+            }
+            toast({
+                variant: 'destructive',
+                title: 'Erro no Processamento',
+                description,
+            });
+        } finally {
+            setLoading(false);
         }
-        toast({
-            variant: 'destructive',
-            title: 'Erro no Processamento',
-            description,
-          });
-      } finally {
-        setLoading(false);
-      }
     };
 
-    reader.onerror = () => {
-      console.error('Failed to read media file.');
-      toast({
-        variant: 'destructive',
-        title: 'Erro de Leitura de Arquivo',
-        description: 'Não foi possível ler o arquivo de mídia selecionado. Tente novamente.',
-      });
-      setLoading(false);
-    };
+    if (mediaFile) {
+        const reader = new FileReader();
+        reader.readAsDataURL(mediaFile);
+        reader.onloadend = () => processFlow(reader.result as string);
+        reader.onerror = () => {
+            console.error('Failed to read media file.');
+            toast({
+                variant: 'destructive',
+                title: 'Erro de Leitura de Arquivo',
+                description: 'Não foi possível ler o arquivo de mídia selecionado.',
+            });
+            setLoading(false);
+        };
+    } else {
+        // Process with only transcript
+        processFlow();
+    }
   };
 
   const handleClose = (isOpen: boolean) => {
@@ -146,11 +149,11 @@ export function ProcessVideoDialog({
       <DialogContent className="max-w-xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Bot className="w-5 h-5 text-primary" />
-            Processar Gravação de Reunião
+            <BotIcon className="w-5 h-5 text-primary" />
+            Analisar Reunião com IA
           </DialogTitle>
           <DialogDescription>
-            Faça o upload de um vídeo ou áudio. A IA irá analisar, gerar uma ata e sugerir um plano de ação para sua curadoria.
+            Forneça um vídeo, áudio ou transcrição. A IA irá gerar uma ata e um plano de ação para sua curadoria.
           </DialogDescription>
         </DialogHeader>
 
@@ -158,7 +161,7 @@ export function ProcessVideoDialog({
           <div className="space-y-2">
             <div className="flex items-center gap-2">
               <Label htmlFor="media-upload">
-                Arquivo de Mídia (.mp4, .mp3, .wav, etc.)
+                Arquivo de Mídia (Opcional se a transcrição for fornecida)
               </Label>
               <TooltipProvider>
                 <Tooltip>
@@ -166,7 +169,7 @@ export function ProcessVideoDialog({
                     <Info className="w-4 h-4 text-muted-foreground cursor-help" />
                   </TooltipTrigger>
                   <TooltipContent>
-                    <p>Suba aqui a gravação da reunião. <br/> A IA Gemini 1.5 Flash processará o conteúdo.</p>
+                    <p>Suba aqui a gravação da reunião. <br/> O Gemini 1.5 Flash processará o conteúdo.</p>
                   </TooltipContent>
                 </Tooltip>
               </TooltipProvider>
@@ -186,12 +189,15 @@ export function ProcessVideoDialog({
           </div>
 
            <Collapsible open={isTranscriptOpen} onOpenChange={setIsTranscriptOpen}>
-            <CollapsibleTrigger asChild>
-                <Button variant="link" className="p-0 text-sm text-muted-foreground">
-                    {isTranscriptOpen ? <ChevronUp className="mr-2"/> : <ChevronDown className="mr-2"/>}
-                    Colar transcrição do Teams (Opcional)
-                </Button>
-            </CollapsibleTrigger>
+            <div className="flex justify-between items-center">
+                 <CollapsibleTrigger asChild>
+                    <Button variant="link" className="p-0 text-sm text-muted-foreground">
+                        {isTranscriptOpen ? <ChevronUp className="mr-2"/> : <ChevronDown className="mr-2"/>}
+                        Colar Transcrição de Apoio (Opcional)
+                    </Button>
+                </CollapsibleTrigger>
+                <p className="text-xs text-muted-foreground">Forneça mídia ou transcrição</p>
+            </div>
             <CollapsibleContent>
                  <Textarea
                     placeholder="Cole aqui a transcrição gerada pelo Microsoft Teams ou outra ferramenta para melhorar a precisão..."
@@ -213,13 +219,13 @@ export function ProcessVideoDialog({
           >
             Cancelar
           </Button>
-          <Button onClick={handleGenerate} disabled={!mediaFile || loading}>
+          <Button onClick={handleGenerate} disabled={(!mediaFile && !transcript.trim()) || loading}>
             {loading ? (
               <Loader2 className="mr-2 animate-spin" />
             ) : (
               <Upload className="mr-2" />
             )}
-            {loading ? 'A IA está analisando a reunião...' : 'Processar Mídia'}
+            {loading ? 'A IA está analisando...' : 'Analisar Reunião'}
           </Button>
         </DialogFooter>
       </DialogContent>

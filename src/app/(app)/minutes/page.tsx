@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { tasks as initialTasks, atas as initialAtas } from '@/lib/data';
 import type { Task, TaskStatus, Ata, Assignee, MeetingProcessingResult } from '@/lib/types';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, NotebookPen, Bell, Video } from 'lucide-react';
+import { PlusCircle, NotebookPen, Bell } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { KanbanBoard } from './_components/kanban-board';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -28,11 +28,7 @@ import {
 import { MinutesTable } from './_components/minutes-table';
 import { EditMinuteDialog } from './_components/edit-minute-dialog';
 import { MinuteDetailsDialog } from './_components/minute-details-dialog';
-import { TranscribeAudioDialog, type TranscriptionResult } from './_components/transcribe-audio-dialog';
 import { BotIcon } from '@/components/icons/bot-icon';
-import { v4 as uuidv4 } from 'uuid';
-import { format } from 'date-fns';
-import { teamMembers } from '@/lib/data';
 import { ProcessVideoDialog } from './_components/process-video-dialog';
 import { CurationView } from './_components/curation-view';
 
@@ -52,13 +48,13 @@ export default function LogbookPage() {
   const [ataToView, setAtaToView] = React.useState<Ata | null>(null);
   const [ataToEdit, setAtaToEdit] = React.useState<Ata | null>(null);
   const [isEditAtaOpen, setIsEditAtaOpen] = React.useState(false);
-  const [isTranscribeOpen, setIsTranscribeOpen] = React.useState(false);
-
-
-  // State for Dialogs and Curation
+  
+  // State for IA Dialogs and Curation
   const [isWeeklyMeetingOpen, setIsWeeklyMeetingOpen] = React.useState(false);
   const [isProcessVideoOpen, setIsProcessVideoOpen] = React.useState(false);
   const [resultForCuration, setResultForCuration] = React.useState<MeetingProcessingResult | null>(null);
+  const [ataToCure, setAtaToCure] = React.useState<Ata | null>(null);
+
 
   const triggerNotification = () => {
     localStorage.setItem('new-task-notification', 'true');
@@ -124,11 +120,6 @@ export default function LogbookPage() {
       triggerNotification();
       return [task, ...prev];
     });
-    // This toast is now shown inside the CurationView
-    // toast({
-    //   title: taskToEdit ? 'Tarefa Atualizada' : 'Tarefa Adicionada',
-    //   description: `A tarefa "${task.subject}" foi salva com sucesso.`,
-    // });
   };
   
   const handleSaveTasksFromAgenda = (newTasks: Task[]) => {
@@ -166,6 +157,14 @@ export default function LogbookPage() {
     setIsEditAtaOpen(true);
   };
 
+  const handleEditAtaRequest = (ata: Ata) => {
+    if (ata.isGenerated) {
+        setAtaToCure(ata);
+    } else {
+        handleOpenEditAtaDialog(ata);
+    }
+  }
+
   const handleSaveAta = (ata: Ata) => {
     setAtas(prev => {
       const exists = prev.some(a => a.id === ata.id);
@@ -180,61 +179,14 @@ export default function LogbookPage() {
     setAtas(prev => prev.filter(a => a.id !== ataId));
     toast({ title: 'Ata Excluída' });
   };
-  
-  const handleTranscriptionComplete = (result: TranscriptionResult, meetingTopic: string) => {
-    const { summary, actionItems } = result;
-    const newAta: Ata = {
-      id: `ATA-AI-${uuidv4().substring(0, 8)}`,
-      date: format(new Date(), 'yyyy-MM-dd'),
-      project: meetingTopic,
-      discipline: ['IA Gerado'],
-      subject: `Ata da Reunião: ${meetingTopic}`,
-      summary: summary,
-      responsibles: [...new Set(actionItems.map(item => item.responsavel))],
-      status: 'Informativo',
-      isGenerated: true,
-    };
-    handleSaveAta(newAta);
-    toast({ title: 'Ata Gerada por IA!', description: 'Uma nova ata foi adicionada ao seu registro.' });
-
-    if (actionItems.length > 0) {
-      const newTasks: Task[] = actionItems.map(item => {
-        const responsibleMembers = teamMembers.filter(m => item.responsavel.toLowerCase().includes(m.name.toLowerCase().split(' ')[0]));
-        const assignees: Assignee[] = responsibleMembers.length > 0 ? responsibleMembers.map(m => ({ member: m, status: 'Pendente' })) : [];
-        let dueDate = new Date();
-        const prazoMatch = item.prazo.match(/(\d+)\s*dias/i);
-        if (prazoMatch) {
-            dueDate.setDate(dueDate.getDate() + parseInt(prazoMatch[1], 10));
-        }
-
-        return {
-          id: `TSK-AI-${uuidv4().substring(0, 8)}`,
-          subject: item.tarefa,
-          summary: `Tarefa gerada a partir da ata da reunião sobre "${meetingTopic}".`,
-          status: 'Aberto',
-          date: format(dueDate, 'yyyy-MM-dd'),
-          project: newAta.project,
-          discipline: [],
-          responsibles: [item.responsavel],
-          assignees,
-          priority: 'Medium',
-          comments: [],
-        };
-      });
-      setTasks(prev => [...newTasks, ...prev]);
-       toast({ title: 'Plano de Ação Criado!', description: `${newTasks.length} nova(s) tarefa(s) foram adicionadas ao Kanban.` });
-    }
-    setIsTranscribeOpen(false);
-  };
-
 
   // --- Dialog Handlers ---
-  const handleEditTaskRequest = (task: Task) => {
+  const handleEditTaskFromDialog = (task: Task) => {
     setTaskToView(null);
     handleOpenEditTaskDialog(task);
   };
 
-  const handleDeleteTaskRequest = (task: Task) => {
+  const handleDeleteTaskFromDialog = (task: Task) => {
     setTaskToView(null);
     setTaskToDelete(task);
   };
@@ -246,7 +198,7 @@ export default function LogbookPage() {
   return (
     <>
       <PageHeader title="Logbook" navId="planning">
-        {resultForCuration === null && (
+        {resultForCuration === null && ataToCure === null && (
           <div className="flex items-center gap-2">
               <Button variant="ghost" size="icon" className="relative rounded-full" onClick={() => setHasTaskNotification(false)}>
                 {hasTaskNotification && (
@@ -267,12 +219,15 @@ export default function LogbookPage() {
         )}
       </PageHeader>
       
-      {resultForCuration ? (
+      {resultForCuration || ataToCure ? (
         <CurationView 
-          result={resultForCuration}
+          result={resultForCuration!}
           onSaveAta={handleSaveAta}
           onSaveTask={handleSaveTask}
-          onReset={() => setResultForCuration(null)}
+          onReset={() => {
+            setResultForCuration(null);
+            setAtaToCure(null);
+          }}
         />
       ) : (
         <Tabs defaultValue="minhas-tarefas" className="flex-1 flex flex-col">
@@ -299,15 +254,11 @@ export default function LogbookPage() {
                         </CardDescription>
                       </div>
                       <div className="flex gap-2">
-                        <Button variant="outline" onClick={() => setIsProcessVideoOpen(true)}>
-                          <Video className="mr-2"/>
-                          Processar Vídeo (IA)
-                        </Button>
-                        <Button variant="outline" onClick={() => setIsTranscribeOpen(true)}>
+                         <Button onClick={() => setIsProcessVideoOpen(true)}>
                           <BotIcon className="mr-2"/>
-                          Gerar Ata de Áudio (IA)
+                          Analisar Reunião (IA)
                         </Button>
-                        <Button onClick={() => handleOpenEditAtaDialog()}>
+                        <Button variant="outline" onClick={() => handleOpenEditAtaDialog()}>
                           <PlusCircle className="mr-2"/>
                           Adicionar Ata Manual
                         </Button>
@@ -318,7 +269,7 @@ export default function LogbookPage() {
                       <MinutesTable 
                         data={atas}
                         onView={setAtaToView}
-                        onEdit={handleOpenEditAtaDialog}
+                        onEdit={handleEditAtaRequest}
                         onDelete={handleDeleteAta}
                       />
                   </CardContent>
@@ -352,8 +303,8 @@ export default function LogbookPage() {
             open={!!taskToView}
             onOpenChange={(open) => !open && setTaskToView(null)}
             task={taskToView}
-            onEdit={handleEditTaskRequest}
-            onDelete={handleDeleteTaskRequest}
+            onEdit={handleEditTaskFromDialog}
+            onDelete={handleDeleteTaskFromDialog}
             onUpdateTask={handleUpdateTask}
             onArchiveTask={handleArchiveTask}
         />
@@ -387,13 +338,6 @@ export default function LogbookPage() {
         onSave={handleSaveAta}
       />
       
-      <TranscribeAudioDialog
-        open={isTranscribeOpen}
-        onOpenChange={setIsTranscribeOpen}
-        task={null}
-        onTranscriptionComplete={handleTranscriptionComplete}
-      />
-      
       <ProcessVideoDialog
         open={isProcessVideoOpen}
         onOpenChange={setIsProcessVideoOpen}
@@ -402,7 +346,6 @@ export default function LogbookPage() {
           setIsProcessVideoOpen(false);
         }}
       />
-
 
       <WeeklyMeetingAgenda 
         open={isWeeklyMeetingOpen}

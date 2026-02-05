@@ -7,7 +7,6 @@ import { ScheduleTable } from './_components/schedule-table';
 import { scheduleTasks as initialScheduleTasks } from '@/lib/schedule-data';
 import type { ScheduleTask } from '@/lib/types';
 import { AddMeetingLinkDialog } from './_components/add-meeting-link-dialog';
-import { TranscribeAudioDialog } from './_components/transcribe-audio-dialog';
 import { useToast } from '@/hooks/use-toast';
 
 export default function SchedulePage() {
@@ -15,8 +14,6 @@ export default function SchedulePage() {
   const [taskForLink, setTaskForLink] = React.useState<ScheduleTask | null>(
     null
   );
-  const [taskToTranscribe, setTaskToTranscribe] =
-    React.useState<ScheduleTask | null>(null);
   const { toast } = useToast();
 
   // Load state from localStorage on initial render
@@ -69,14 +66,16 @@ export default function SchedulePage() {
     });
   };
 
-  const handleTranscriptionComplete = () => {
-    // This function can be used to trigger a re-fetch or state update if needed.
-    // For now, the minutes page will pick up the new entry from localStorage on next load.
+  const handleTranscribeRequest = (task: ScheduleTask) => {
+    // This would now likely open the new unified dialog, 
+    // but the button is removed from the schedule table for now
+    // to centralize meeting processing in the logbook.
     toast({
-        title: 'Ata em Processamento',
-        description: 'A ata gerada por IA estará disponível no Logbook em instantes.',
-    });
-  };
+        title: 'Funcionalidade Movida',
+        description: 'A análise de reuniões agora está centralizada no Logbook > Atas de Reunião.'
+    })
+  }
+
 
   return (
     <>
@@ -89,7 +88,7 @@ export default function SchedulePage() {
           <ScheduleTable
             data={tasks}
             onSetMeetingLink={setTaskForLink}
-            onTranscribe={setTaskToTranscribe}
+            onTranscribe={handleTranscribeRequest}
           />
         </CardContent>
       </Card>
@@ -98,12 +97,6 @@ export default function SchedulePage() {
         onOpenChange={(open) => !open && setTaskForLink(null)}
         task={taskForLink}
         onSave={handleSaveLink}
-      />
-      <TranscribeAudioDialog
-        open={!!taskToTranscribe}
-        onOpenChange={(open) => !open && setTaskToTranscribe(null)}
-        task={taskToTranscribe}
-        onTranscriptionComplete={handleTranscriptionComplete}
       />
     </>
   );
