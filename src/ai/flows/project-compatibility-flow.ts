@@ -39,10 +39,10 @@ export async function analyzeProjectCompatibility(
   
   // Mocking the AI response
   const mockConflicts: AnalysisConflict[] = [
-    { id: 'CONF-001', disciplines: ['Estrutura', 'Hidráulica'], description: 'Tubo de queda interceptando viga V202 no 2º pavimento, eixo C-5.', severity: 'Alta' },
-    { id: 'CONF-002', disciplines: ['Arquitetura', 'Elétrica'], description: 'Ponto de tomada sobreposto com abertura de porta do lavabo social.', severity: 'Média' },
-    { id: 'CONF-003', disciplines: ['Estrutura', 'Ar Condicionado'], description: 'Duto de exaustão do AC sem passagem prevista em viga de transição do térreo.', severity: 'Alta' },
-    { id: 'CONF-004', disciplines: ['Arquitetura', 'Hidráulica'], description: 'Ralo do box do banheiro da suíte locado fora da área de caimento do piso.', severity: 'Baixa' },
+    { id: 'CONF-001', disciplines: ['Estrutura', 'Hidráulica'], description: 'Tubo de queda interceptando viga V202 no 2º pavimento, eixo C-5.', severity: 'Alta', status: 'Pendente' },
+    { id: 'CONF-002', disciplines: ['Arquitetura', 'Elétrica'], description: 'Ponto de tomada sobreposto com abertura de porta do lavabo social.', severity: 'Média', status: 'Pendente' },
+    { id: 'CONF-003', disciplines: ['Estrutura', 'Ar Condicionado'], description: 'Duto de exaustão do AC sem passagem prevista em viga de transição do térreo.', severity: 'Alta', status: 'Em Andamento' },
+    { id: 'CONF-004', disciplines: ['Arquitetura', 'Hidráulica'], description: 'Ralo do box do banheiro da suíte locado fora da área de caimento do piso.', severity: 'Baixa', status: 'Concluído' },
   ];
   
   await new Promise(resolve => setTimeout(resolve, 3000)); // Simulate network delay

@@ -419,11 +419,14 @@ export type MeetingProcessingResult = {
 };
 
 // --- Project Analysis ---
+export type ConflictStatus = 'Pendente' | 'Em Andamento' | 'Concluído' | 'Cancelado';
+
 export type AnalysisConflict = {
   id: string;
   disciplines: string[];
   description: string;
   severity: 'Baixa' | 'Média' | 'Alta';
+  status: ConflictStatus;
 };
 
 export type CompatibilityAnalysisResult = {

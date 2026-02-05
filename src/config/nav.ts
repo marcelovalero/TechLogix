@@ -66,14 +66,14 @@ export const navItems: NavItem[] = [
   {
     id: 'project-revision',
     icon: Layers,
-    label: 'Revisor de Projetos',
+    label: 'Projetos',
     color: '240 80% 60%',
     subItems: [
         { 
           id: 'new-revision', 
           href: '/project-revision/new', 
           icon: FileSearch, 
-          label: 'Nova Revisão de Pranchas' 
+          label: 'Compatibilização de Projetos' 
         },
         { 
           id: 'revision-history', 

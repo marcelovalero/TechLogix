@@ -6,13 +6,19 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Layers, Upload, File, X, Bot, Loader2, FileWarning, RotateCw } from 'lucide-react';
+import { Layers, Upload, File, X, Bot, Loader2, FileWarning, RotateCw, MoreHorizontal, Circle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { analyzeProjectCompatibility, ProjectCompatibilityInput } from '@/ai/flows/project-compatibility-flow';
-import type { CompatibilityAnalysisResult, AnalysisConflict } from '@/lib/types';
+import type { CompatibilityAnalysisResult, AnalysisConflict, ConflictStatus } from '@/lib/types';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 type DisciplineSlot = {
   id: keyof ProjectCompatibilityInput;
@@ -33,12 +39,63 @@ const severityClasses: Record<AnalysisConflict['severity'], string> = {
   'Baixa': 'bg-blue-500/20 text-blue-400 border-blue-500/30',
 };
 
+const statusColors: Record<ConflictStatus, string> = {
+    'Pendente': 'border-destructive text-destructive',
+    'Em Andamento': 'border-yellow-500 text-yellow-500',
+    'Concluído': 'border-green-500 text-green-500',
+    'Cancelado': 'border-muted-foreground text-muted-foreground',
+}
+
+const SummaryDashboard = ({ conflicts }: { conflicts: AnalysisConflict[] }) => {
+    if (conflicts.length === 0) return null;
+
+    const pendingCount = conflicts.filter(c => c.status === 'Pendente').length;
+    
+    const disciplineCounts: Record<string, number> = {};
+    conflicts.forEach(conflict => {
+        if (conflict.status === 'Pendente') {
+            conflict.disciplines.forEach(d => {
+                disciplineCounts[d] = (disciplineCounts[d] || 0) + 1;
+            });
+        }
+    });
+
+    const bottleneck = Object.entries(disciplineCounts).sort((a, b) => b[1] - a[1])[0];
+
+    return (
+        <Card className="mb-6">
+            <CardHeader>
+                <CardTitle>Resumo Executivo da Análise</CardTitle>
+            </CardHeader>
+            <CardContent className="grid md:grid-cols-3 gap-4">
+                <div className="p-4 rounded-lg bg-destructive/10 border border-destructive/20">
+                    <p className="text-sm text-destructive font-semibold">Conflitos Pendentes</p>
+                    <p className="text-4xl font-bold">{pendingCount}</p>
+                </div>
+                 <div className="p-4 rounded-lg bg-yellow-500/10 border border-yellow-500/20">
+                    <p className="text-sm text-yellow-500 font-semibold">Principal Gargalo</p>
+                    <p className="text-2xl font-bold">{bottleneck ? bottleneck[0] : 'N/A'}</p>
+                    <p className="text-xs text-muted-foreground">{bottleneck ? `${bottleneck[1]} pendências` : ''}</p>
+                </div>
+                 <div className="p-4 rounded-lg bg-secondary">
+                    <p className="text-sm text-muted-foreground font-semibold">Itens Urgentes (Em Andamento)</p>
+                     <p className="text-4xl font-bold">{conflicts.filter(c => c.status === 'Em Andamento').length}</p>
+                </div>
+            </CardContent>
+        </Card>
+    );
+};
+
+
 export default function NewRevisionPage() {
   const { toast } = useToast();
   const [projectName, setProjectName] = React.useState('');
   const [files, setFiles] = React.useState<Record<string, File | null>>({});
-  const [result, setResult] = React.useState<CompatibilityAnalysisResult | null>(null);
+  const [analysisResult, setAnalysisResult] = React.useState<CompatibilityAnalysisResult | null>(null);
+  const [conflicts, setConflicts] = React.useState<AnalysisConflict[]>([]);
+  const [activeDisciplineFilter, setActiveDisciplineFilter] = React.useState<string | null>(null);
   const [isLoading, setIsLoading] = React.useState(false);
+
 
   const handleFileChange = (id: string, file: File | null) => {
     setFiles(prev => ({ ...prev, [id]: file }));
@@ -73,9 +130,12 @@ export default function NewRevisionPage() {
         }
       }
 
-      const analysisResult = await analyzeProjectCompatibility(input);
-      setResult(analysisResult);
-      toast({ title: 'Análise Concluída!', description: `${analysisResult.conflicts.length} conflitos foram encontrados.` });
+      const analysisResultData = await analyzeProjectCompatibility(input);
+      const conflictsWithStatus = analysisResultData.conflicts.map(c => ({ ...c, status: c.status || 'Pendente' }));
+      
+      setAnalysisResult({ ...analysisResultData, conflicts: conflictsWithStatus });
+      setConflicts(conflictsWithStatus);
+      toast({ title: 'Análise Concluída!', description: `${analysisResultData.conflicts.length} conflitos foram encontrados.` });
     } catch (error) {
       console.error('Analysis failed:', error);
       toast({ variant: 'destructive', title: 'Erro na Análise', description: 'Não foi possível processar os arquivos. Tente novamente.' });
@@ -84,27 +144,55 @@ export default function NewRevisionPage() {
     }
   };
 
+  const handleStatusChange = (conflictId: string, newStatus: ConflictStatus) => {
+    setConflicts(prev => prev.map(c => c.id === conflictId ? {...c, status: newStatus} : c));
+  };
+  
   const handleReset = () => {
     setProjectName('');
     setFiles({});
-    setResult(null);
+    setAnalysisResult(null);
+    setConflicts([]);
     setIsLoading(false);
-  }
+    setActiveDisciplineFilter(null);
+  };
+  
+  const filteredConflicts = activeDisciplineFilter
+    ? conflicts.filter(c => c.disciplines.includes(activeDisciplineFilter))
+    : conflicts;
 
-  if (result) {
+  const involvedDisciplines = React.useMemo(() => {
+    const disciplineSet = new Set<string>();
+    conflicts.forEach(c => c.disciplines.forEach(d => disciplineSet.add(d)));
+    return Array.from(disciplineSet);
+  }, [conflicts]);
+
+
+  if (analysisResult) {
     return (
         <>
-          <PageHeader title={`Resultados da Revisão: ${result.projectId}`} navId="project-revision">
+          <PageHeader title={`Compatibilização: ${analysisResult.projectId}`} navId="project-revision">
             <Button onClick={handleReset} variant="outline">
                 <RotateCw className="mr-2"/> Nova Análise
             </Button>
           </PageHeader>
+          <SummaryDashboard conflicts={conflicts} />
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2"><FileWarning /> Painel de Divergências</CardTitle>
-              <CardDescription>Lista de conflitos e inconsistências identificados pela IA entre as disciplinas do projeto.</CardDescription>
+              <CardDescription>Lista de conflitos e inconsistências identificados pela IA. Altere o status de cada item conforme a resolução avança.</CardDescription>
             </CardHeader>
             <CardContent>
+                <div className="flex gap-2 mb-4 flex-wrap">
+                    <Button variant={!activeDisciplineFilter ? 'default' : 'outline'} onClick={() => setActiveDisciplineFilter(null)}>
+                        Geral ({conflicts.length})
+                    </Button>
+                    {involvedDisciplines.map(discipline => (
+                        <Button key={discipline} variant={activeDisciplineFilter === discipline ? 'default' : 'outline'} onClick={() => setActiveDisciplineFilter(discipline)}>
+                            {discipline} ({conflicts.filter(c => c.disciplines.includes(discipline)).length})
+                        </Button>
+                    ))}
+                </div>
               <div className="rounded-md border">
                 <Table>
                   <TableHeader>
@@ -113,11 +201,12 @@ export default function NewRevisionPage() {
                       <TableHead>Disciplinas</TableHead>
                       <TableHead>Descrição do Conflito</TableHead>
                       <TableHead>Gravidade</TableHead>
+                      <TableHead className="w-[200px]">Status</TableHead>
                       <TableHead className="text-right">Ação</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {result.conflicts.map((conflict) => (
+                    {filteredConflicts.map((conflict) => (
                       <TableRow key={conflict.id}>
                         <TableCell className="font-mono text-xs">{conflict.id}</TableCell>
                         <TableCell>
@@ -130,6 +219,27 @@ export default function NewRevisionPage() {
                           <Badge className={cn(severityClasses[conflict.severity])}>
                             {conflict.severity}
                           </Badge>
+                        </TableCell>
+                        <TableCell>
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button variant="outline" size="sm" className="w-full justify-between">
+                                        <div className="flex items-center gap-2">
+                                            <Circle className={cn("h-3 w-3", statusColors[conflict.status])} />
+                                            {conflict.status}
+                                        </div>
+                                        <MoreHorizontal className="h-4 w-4 opacity-50" />
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent>
+                                    {(['Pendente', 'Em Andamento', 'Concluído', 'Cancelado'] as ConflictStatus[]).map(s => (
+                                        <DropdownMenuItem key={s} onSelect={() => handleStatusChange(conflict.id, s)}>
+                                            <Circle className={cn("mr-2 h-3 w-3", statusColors[s])} />
+                                            {s}
+                                        </DropdownMenuItem>
+                                    ))}
+                                </DropdownMenuContent>
+                            </DropdownMenu>
                         </TableCell>
                         <TableCell className="text-right">
                           <Button variant="outline" size="sm" disabled>Gerar RFI</Button>
@@ -147,7 +257,7 @@ export default function NewRevisionPage() {
 
   return (
     <>
-      <PageHeader title="Nova Revisão de Pranchas" navId="project-revision" />
+      <PageHeader title="Compatibilização de Projetos" navId="project-revision" />
       <Card>
         <CardHeader>
           <CardTitle>Nova Análise de Compatibilização</CardTitle>
