@@ -94,7 +94,7 @@ export default function ProjectAnalysisPage() {
   if (result) {
     return (
         <>
-          <PageHeader title={`Revisão: ${result.projectId}`} navId="project-analysis">
+          <PageHeader title={`Resultados da Revisão: ${result.projectId}`} navId="project-analysis">
             <Button onClick={handleReset} variant="outline">
                 <RotateCw className="mr-2"/> Nova Análise
             </Button>
@@ -201,7 +201,7 @@ export default function ProjectAnalysisPage() {
         <CardFooter>
           <Button onClick={handleAnalyze} disabled={isLoading}>
             {isLoading ? <Loader2 className="mr-2 animate-spin" /> : <Bot className="mr-2" />}
-            {isLoading ? 'Analisando Projetos...' : 'Iniciar Compatibilização'}
+            {isLoading ? 'O Revisor está conferindo as medidas e buscando conflitos...' : 'Iniciar Compatibilização'}
           </Button>
         </CardFooter>
       </Card>

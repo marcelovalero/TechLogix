@@ -87,7 +87,7 @@ export default function AImanagementPage() {
         
         <Card>
           <CardHeader>
-            <CardTitle>Assistentes de IA e APIs</CardTitle>
+            <CardTitle>Assistentes de IA e Conexões</CardTitle>
             <CardDescription>
               Gerencie as conexões com as Inteligências Artificiais que auxiliam nas tarefas do dia a dia, como o Secretário de Reuniões ou o Analista de Projetos.
             </CardDescription>

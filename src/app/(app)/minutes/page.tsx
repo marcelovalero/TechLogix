@@ -291,7 +291,7 @@ export default function LogbookPage() {
                         <div className="flex items-center gap-2">
                             <Button onClick={() => setIsProcessVideoOpen(true)}>
                                 <BotIcon className="mr-2"/>
-                                Analisar Reunião (IA)
+                                Analisar com o Assistente
                             </Button>
                             <HelperTooltip content="Você pode continuar trabalhando em outras abas. O Berton te avisará assim que a IA terminar de organizar a ata e as tarefas." side="top" />
                         </div>
