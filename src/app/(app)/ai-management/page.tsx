@@ -12,6 +12,7 @@ import { EditAIIntegrationDialog } from './_components/edit-ai-integration-dialo
 import { AIOrchestratorCard } from './_components/ai-orchestrator-card';
 import { useToast } from '@/hooks/use-toast';
 import { AICuratorCard } from './_components/ai-curator-card';
+import { EngineeringExtractorCard } from './_components/engineering-extractor-card';
 
 export default function AImanagementPage() {
   const [integrations, setIntegrations] = React.useState<AIIntegration[]>(initialIntegrations);
@@ -80,8 +81,8 @@ export default function AImanagementPage() {
       </PageHeader>
       
       <div className="space-y-8">
+        <EngineeringExtractorCard />
         <AICuratorCard />
-
         <AIOrchestratorCard />
         
         <Card>

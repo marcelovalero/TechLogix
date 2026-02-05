@@ -58,21 +58,23 @@ const engineeringExtractorFlow = ai.defineFlow(
         name: 'engineeringExtractorPrompt',
         input: { schema: EngineeringExtractorInputSchema },
         output: { schema: EngineeringExtractorOutputSchema },
-        prompt: `Aja como um Engenheiro de Compatibilização (BIM Manager).
+        config: {
+            temperature: 0.0,
+        },
+        prompt: `Aja como um Analista de Projetos BIM. Sua função é ignorar camadas de texto irrelevantes e extrair a geometria dos elementos estruturais. Normalize todos os dados para o Ponto de Inserção (0,0) que deve ser o Marco de Referência (Eixo X/Y) indicado no projeto.
 
 Filtro de Disciplina: Analise este PDF focando exclusivamente nos elementos estruturais. Ignore textos que não sejam cotas ou nomes de peças.
 {{media url=pdfDataUri}}
-
-Ponto de Referência: Localize o Marco de Referência (Eixo X/Y) indicado.
 
 Extração de Vigas: Liste todas as vigas visíveis, identificando:
 - Nome (ex: V102)
 - Seção (ex: 20x60)
 - Nível de Fundo (Cota Z)
+- Coordenadas normalizadas (X, Y, Z) com base no ponto de referência.
 
 Identificação de Lajes: Identifique as espessuras de laje e os rebaixos (se houver).
 
-Output: Gere uma tabela JSON com as coordenadas X, Y e Z de cada elemento para que possamos sobrepor a outra disciplina depois.`
+Output: Gere um objeto JSON estruturado conforme o schema de saída. As coordenadas devem ser normalizadas em relação ao marco de referência.`
     });
 
     const { output } = await prompt(input, { auth: input.apiKey });

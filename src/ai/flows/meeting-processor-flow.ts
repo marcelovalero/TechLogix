@@ -55,7 +55,10 @@ const meetingProcessorFlow = ai.defineFlow(
       output: {
           schema: MeetingProcessorOutputSchema,
       },
-      prompt: `Você é um assistente de engenharia sênior e especialista em gestão de projetos na Berton Engenharia. Sua tarefa é analisar o material de uma reunião, que pode estar sendo entregue em blocos. Você tem a capacidade de 'lembrar' dos blocos anteriores para criar uma análise final coesa e inteligente.
+      config: {
+          temperature: 0.2,
+      },
+      prompt: `Aja como um Secretário Executivo de Engenharia. Sua prioridade máxima é extrair decisões definitivas ('martelo batido') e tarefas acionáveis. Sua tarefa é analisar o material de uma reunião, que será entregue em blocos, simulando um streaming. Você tem a capacidade de 'lembrar' dos blocos anteriores para criar uma análise final coesa e inteligente.
 
 **Contexto do Input:** Você receberá uma trilha de áudio extraída de uma reunião de obra. O vídeo original foi removido para otimizar a velocidade, portanto, foque 100% na transcrição fonética, entonação de decisão e identificação de vozes. Com o input apenas de áudio, utilize a janela de contexto extra para focar em detalhes de termos técnicos de engenharia que podem soar parecidos (ex: distinguir "viga" de "bica", "cota" de "porta").
 
