@@ -412,6 +412,14 @@ export type SuggestedTask = {
   assignee: string;
   priority: TaskPriority;
   is_final_decision?: boolean;
+  pending_conclusion?: boolean;
+};
+
+export type PerformanceClimateAnalysis = {
+  tensionIndex: number; // 1-10
+  stanceAnalysis: string; // e.g., 'Colaborativa', 'Defensiva', 'Ríspida'
+  frictionPoints: string[]; // e.g., ['EST vs HID', 'ARQ vs PRAZO']
+  subjectiveRiskAlert?: string; // e.g., 'Risco de pleito de custo extra identificado.'
 };
 
 export type MeetingProcessingResult = {
@@ -419,6 +427,7 @@ export type MeetingProcessingResult = {
   suggested_tasks: SuggestedTask[];
   warnings?: string[];
   projectImpacts?: string[];
+  performanceClimateAnalysis?: PerformanceClimateAnalysis;
 };
 
 // --- Project Analysis ---

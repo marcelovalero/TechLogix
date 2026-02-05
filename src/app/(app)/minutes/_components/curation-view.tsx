@@ -5,11 +5,11 @@ import Image from 'next/image';
 import { v4 as uuidv4 } from 'uuid';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
-import type { MeetingProcessingResult, SuggestedTask, Task, Ata } from '@/lib/types';
+import type { MeetingProcessingResult, SuggestedTask, Task, Ata, PerformanceClimateAnalysis } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { FileText, ListTodo, RotateCcw, Save, AlertTriangle, Paperclip, X, CheckCircle, Gavel, Loader2, FileSignature } from 'lucide-react';
+import { FileText, ListTodo, RotateCcw, Save, AlertTriangle, Paperclip, X, CheckCircle, Gavel, Loader2, FileSignature, Flame } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { createTaskFromSuggestion } from '@/lib/meeting-utils';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -22,6 +22,8 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
+import { Progress } from '@/components/ui/progress';
+
 
 type CuratedTask = SuggestedTask & { tempId: string; localImageUrl?: string };
 
@@ -43,6 +45,7 @@ export function CurationView({ result, ataToEdit, meetingId, onSaveAta, onSaveTa
   const [selectedTaskIds, setSelectedTaskIds] = React.useState<Set<string>>(new Set());
   const [warnings, setWarnings] = React.useState<string[] | null>(null);
   const [projectImpacts, setProjectImpacts] = React.useState<string[] | null>(null);
+  const [performanceClimate, setPerformanceClimate] = React.useState<PerformanceClimateAnalysis | null>(null);
   const [isProcessing, setIsProcessing] = React.useState(!!meetingId);
   
   // Effect for non-live initial state
@@ -52,6 +55,7 @@ export function CurationView({ result, ataToEdit, meetingId, onSaveAta, onSaveTa
       const tasks = ataToEdit?.suggestedTasks || result?.suggested_tasks || [];
       const warningsList = result?.warnings || null;
       const impactsList = result?.projectImpacts || null;
+      const climate = result?.performanceClimateAnalysis || null;
       
       setEditedMarkdown(markdown);
       const tasksWithIds = tasks.map(t => ({ ...t, tempId: uuidv4() }));
@@ -59,6 +63,7 @@ export function CurationView({ result, ataToEdit, meetingId, onSaveAta, onSaveTa
       setSelectedTaskIds(new Set(tasksWithIds.map(t => t.tempId)));
       setWarnings(warningsList);
       setProjectImpacts(impactsList);
+      setPerformanceClimate(climate);
       setIsProcessing(false);
     }
   }, [meetingId, ataToEdit, result]);
@@ -100,6 +105,10 @@ export function CurationView({ result, ataToEdit, meetingId, onSaveAta, onSaveTa
 
             if(data.projectImpacts) {
               setProjectImpacts(data.projectImpacts);
+            }
+            
+            if(data.performanceClimateAnalysis) {
+              setPerformanceClimate(data.performanceClimateAnalysis);
             }
 
             const newProcessingStatus = data.status !== 'completed';
@@ -228,6 +237,46 @@ export function CurationView({ result, ataToEdit, meetingId, onSaveAta, onSaveTa
             <HelperTooltip content="Você já pode começar a revisar os primeiros pontos. O sistema continuará adicionando o restante da reunião automaticamente conforme o vídeo é processado." />
           </div>
         )}
+        {performanceClimate && (
+            <Card>
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                        <Flame className="text-primary"/> Termômetro da Reunião
+                    </CardTitle>
+                    <CardDescription>Análise comportamental e de riscos identificada pela IA.</CardDescription>
+                </CardHeader>
+                <CardContent className="grid md:grid-cols-2 gap-x-6 gap-y-4">
+                    <div className="space-y-4">
+                        <div className="space-y-2">
+                            <Label>Índice de Tensão (1-10)</Label>
+                             <div className="flex items-center gap-2">
+                                <Progress value={performanceClimate.tensionIndex * 10} className="w-full h-3" />
+                                <span className="font-bold text-lg">{performanceClimate.tensionIndex}</span>
+                             </div>
+                        </div>
+                        <div className="space-y-2">
+                            <Label>Análise de Postura Geral</Label>
+                            <p className="text-sm font-medium p-3 bg-secondary/80 rounded-md border border-border/50">{performanceClimate.stanceAnalysis}</p>
+                        </div>
+                        {performanceClimate.subjectiveRiskAlert && (
+                            <Alert variant="destructive">
+                                <AlertTriangle className="h-4 w-4" />
+                                <AlertTitle>Alerta de Risco Subjetivo</AlertTitle>
+                                <AlertDescription>{performanceClimate.subjectiveRiskAlert}</AlertDescription>
+                            </Alert>
+                        )}
+                    </div>
+                    <div className="space-y-2">
+                        <Label>Principais Pontos de Atrito (Disciplinas/Pessoas)</Label>
+                        <ul className="list-disc pl-5 space-y-2 text-sm text-muted-foreground bg-secondary/30 p-4 rounded-md border border-border/50">
+                            {performanceClimate.frictionPoints.map((point, index) => (
+                                <li key={index}>{point}</li>
+                            ))}
+                        </ul>
+                    </div>
+                </CardContent>
+            </Card>
+        )}
         {warnings && warnings.length > 0 && (
           <Alert variant="destructive">
             <AlertTriangle className="h-4 w-4" />
@@ -263,7 +312,7 @@ export function CurationView({ result, ataToEdit, meetingId, onSaveAta, onSaveTa
               <Textarea 
                 value={editedMarkdown} 
                 onChange={(e) => setEditedMarkdown(e.target.value)} 
-                className="h-[calc(100vh-32rem)] font-mono text-xs"
+                className="h-[calc(100vh-42rem)] font-mono text-xs"
                 placeholder="Edite a ata gerada pela IA aqui..."
               />
             </CardContent>
@@ -276,7 +325,7 @@ export function CurationView({ result, ataToEdit, meetingId, onSaveAta, onSaveTa
                  <HelperTooltip content="A IA analisou toda a reunião e propôs esta estrutura. Você pode reescrever qualquer item ou aprovar integralmente para salvar no sistema." />
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3 h-[calc(100vh-32rem)] overflow-y-auto pr-2">
+            <CardContent className="space-y-3 h-[calc(100vh-42rem)] overflow-y-auto pr-2">
               {tasksToCure.length > 0 ? tasksToCure.map((task) => (
                 <div key={task.tempId} className="flex items-start gap-3 rounded-md border bg-secondary/50 p-4">
                   <Checkbox
