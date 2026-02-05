@@ -80,7 +80,7 @@ export function WeeklyMeetingAgenda({ open, onOpenChange, tasks, onSaveAta, onSa
   const [isRenaming, setIsRenaming] = React.useState(false);
   const [renameInput, setRenameInput] = React.useState('');
 
-  const activeTasks = tasks.filter(t => t.status !== 'Concluído');
+  const activeTasks = tasks.filter(t => t.status !== 'Concluído' && t.status !== 'Arquivado');
 
   const currentDraft = React.useMemo(() => drafts.find(d => d.id === currentDraftId), [drafts, currentDraftId]);
   const agendaItems = currentDraft?.items ?? [];
