@@ -66,7 +66,7 @@ export default function LogbookPage() {
   // Load state from localStorage on initial render
   React.useEffect(() => {
     try {
-      // Logic for new notifications
+      // Logic for new notifications and deep linking
       const routeToCurationId = localStorage.getItem('routeToCuration');
       if (routeToCurationId) {
         const storedAtasForCuration = localStorage.getItem('atasData');
@@ -79,7 +79,7 @@ export default function LogbookPage() {
             window.dispatchEvent(new Event('storage')); // Notify header to remove the dot
           }
         }
-        localStorage.removeItem('routeToCuration');
+        localStorage.removeItem('routeToCuration'); // Clear the trigger
       }
 
       // Existing logic
@@ -278,7 +278,7 @@ export default function LogbookPage() {
                                 <BotIcon className="mr-2"/>
                                 Analisar Reunião (IA)
                             </Button>
-                            <HelperTooltip content="O vídeo é enviado de forma segura para o Firebase. Se o upload demorar, verifique sua conexão e o limite do arquivo." side="top" />
+                            <HelperTooltip content="Você pode continuar trabalhando em outras abas. O Berton te avisará assim que a IA terminar de organizar a ata e as tarefas." side="top" />
                         </div>
                         <Button variant="outline" onClick={() => handleOpenEditAtaDialog()}>
                           <PlusCircle className="mr-2"/>

@@ -258,20 +258,29 @@ export function AppHeader() {
                             </Button>
                         </DropdownMenuTrigger>
                     </TooltipTrigger>
-                    {aiAnalysisResult && <TooltipContent><p>Você tem uma análise de IA pronta para revisão.</p></TooltipContent>}
+                    {aiAnalysisResult && <TooltipContent><p>Você tem novas análises de IA prontas para revisão e aprovação final.</p></TooltipContent>}
                 </Tooltip>
             </TooltipProvider>
             <DropdownMenuContent align="end" className="w-80">
                 <DropdownMenuLabel>Notificações</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 {aiAnalysisResult ? (
-                    <DropdownMenuItem className="flex items-start gap-3 cursor-pointer" onClick={handleReviewAiAnalysis}>
-                        <BotIcon className="w-5 h-5 text-primary mt-1" />
-                        <div>
-                            <p className="font-semibold">Análise de IA Concluída</p>
-                            <p className="text-xs text-muted-foreground truncate">A reunião "{aiAnalysisResult.meetingTitle}" está pronta para sua revisão.</p>
-                        </div>
-                    </DropdownMenuItem>
+                     <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                           <DropdownMenuItem className="flex items-start gap-3 cursor-pointer" onClick={handleReviewAiAnalysis} onSelect={(e) => e.preventDefault()}>
+                                <BotIcon className="w-5 h-5 text-primary mt-1" />
+                                <div>
+                                    <p className="font-semibold">Análise de IA Concluída</p>
+                                    <p className="text-xs text-muted-foreground truncate">A reunião "{aiAnalysisResult.meetingTitle}" está pronta para sua revisão.</p>
+                                </div>
+                            </DropdownMenuItem>
+                        </TooltipTrigger>
+                        <TooltipContent side="left" align="start">
+                          <p>Clique para abrir o editor e dar o veredito final sobre as sugestões da IA.</p>
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
                 ) : hasTaskNotification ? (
                     <DropdownMenuItem className="flex items-start gap-3" disabled>
                         <p className="text-sm text-muted-foreground">Novas tarefas foram adicionadas ao logbook.</p>
