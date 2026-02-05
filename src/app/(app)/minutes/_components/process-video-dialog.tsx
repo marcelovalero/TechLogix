@@ -126,6 +126,7 @@ export function ProcessVideoDialog({
 
     if (mediaFile) {
         const storage = getStorage(app);
+        storage.maxUploadRetryTime = 600000; // 10 minutes timeout for uploads
         const storageRef = ref(storage, `meetings/${Date.now()}_${mediaFile.name}`);
         const uploadTask = uploadBytesResumable(storageRef, mediaFile);
 
@@ -136,7 +137,7 @@ export function ProcessVideoDialog({
             },
             (error) => {
                 console.error('Upload failed:', error);
-                toast({ variant: 'destructive', title: 'Erro de Upload', description: 'Não foi possível enviar o arquivo para o armazenamento.' });
+                toast({ variant: 'destructive', title: 'Erro de Upload', description: 'Não foi possível enviar o arquivo. Verifique sua conexão e a configuração de CORS do bucket.' });
                 setLoading(false);
                 setUploadProgress(null);
             },
@@ -251,3 +252,4 @@ export function ProcessVideoDialog({
     </Dialog>
   );
 }
+    
