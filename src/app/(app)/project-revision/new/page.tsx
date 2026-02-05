@@ -33,7 +33,7 @@ const severityClasses: Record<AnalysisConflict['severity'], string> = {
   'Baixa': 'bg-blue-500/20 text-blue-400 border-blue-500/30',
 };
 
-export default function ProjectAnalysisPage() {
+export default function NewRevisionPage() {
   const { toast } = useToast();
   const [projectName, setProjectName] = React.useState('');
   const [files, setFiles] = React.useState<Record<string, File | null>>({});
@@ -94,7 +94,7 @@ export default function ProjectAnalysisPage() {
   if (result) {
     return (
         <>
-          <PageHeader title={`Resultados da Revisão: ${result.projectId}`} navId="project-analysis">
+          <PageHeader title={`Resultados da Revisão: ${result.projectId}`} navId="project-revision">
             <Button onClick={handleReset} variant="outline">
                 <RotateCw className="mr-2"/> Nova Análise
             </Button>
@@ -147,7 +147,7 @@ export default function ProjectAnalysisPage() {
 
   return (
     <>
-      <PageHeader title="Revisor de Pranchas e PDFs" navId="project-analysis" />
+      <PageHeader title="Nova Revisão de Pranchas" navId="project-revision" />
       <Card>
         <CardHeader>
           <CardTitle>Nova Análise de Compatibilização</CardTitle>

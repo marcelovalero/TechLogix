@@ -18,6 +18,8 @@ import {
   ClipboardList,
   Video,
   Layers,
+  FileSearch,
+  ClipboardCheck,
 } from 'lucide-react';
 import type { UserRole } from '@/lib/types';
 
@@ -62,11 +64,24 @@ export const navItems: NavItem[] = [
     ]
   },
   {
-    id: 'project-analysis',
-    href: '/project-analysis',
+    id: 'project-revision',
     icon: Layers,
-    label: 'Revisor de Pranchas e PDFs',
+    label: 'Revisor de Projetos',
     color: '240 80% 60%',
+    subItems: [
+        { 
+          id: 'new-revision', 
+          href: '/project-revision/new', 
+          icon: FileSearch, 
+          label: 'Nova Revisão de Pranchas' 
+        },
+        { 
+          id: 'revision-history', 
+          href: '/project-revision/history', 
+          icon: ClipboardCheck, 
+          label: 'Histórico de Conflitos' 
+        },
+    ]
   },
   {
     id: 'team',
@@ -105,7 +120,7 @@ export const permissions: Record<UserRole, string[]> = {
     'Admin': [
       'dashboard', 'planning', 'schedule', 'proposals', 'commercial', 'logbook',
       'internal-procedures', 'checklists', 'forms',
-      'project-analysis',
+      'project-revision', 'new-revision', 'revision-history',
       'team', 'team-members', 'team-assessments', 'team-university',
       'ai-management', 'ai-connectors', 'ai-prompts',
       'institutional', 'institutional-culture', 'institutional-portfolio',
@@ -113,7 +128,7 @@ export const permissions: Record<UserRole, string[]> = {
     'Gestor de Obra': [
       'dashboard', 'planning', 'schedule', 'proposals', 'commercial', 'logbook',
       'internal-procedures', 'checklists', 'forms',
-      'project-analysis',
+      'project-revision', 'new-revision', 'revision-history',
       'team', 'team-members', 'team-assessments', 'team-university',
       'ai-management', 'ai-connectors', 'ai-prompts',
       'institutional', 'institutional-culture', 'institutional-portfolio',
@@ -121,7 +136,7 @@ export const permissions: Record<UserRole, string[]> = {
     'Gestor de Projetos': [
       'dashboard', 'planning', 'schedule', 'proposals', 'commercial', 'logbook',
       'internal-procedures', 'checklists', 'forms',
-      'project-analysis',
+      'project-revision', 'new-revision', 'revision-history',
       'team', 'team-members', 'team-assessments', 'team-university',
       'ai-management', 'ai-connectors', 'ai-prompts',
       'institutional', 'institutional-culture', 'institutional-portfolio',
@@ -129,15 +144,14 @@ export const permissions: Record<UserRole, string[]> = {
     'Obra': [
       'planning', 'schedule', 'proposals', 'commercial', 'logbook',
       'internal-procedures', 'checklists', 'forms',
-      'project-analysis',
+      'project-revision', 'new-revision', 'revision-history',
       'team', 'team-members', 'team-assessments', 'team-university',
       'institutional', 'institutional-culture', 'institutional-portfolio',
     ],
     'Projetos': [
-      'planning', 'schedule', 'proposals', 'commercial', 'logbook',
-      'internal-procedures', 'checklists', 'forms',
-      'project-analysis',
-      'team', 'team-members', 'team-assessments', 'team-university',
+      'dashboard',
+      'project-revision', 'new-revision', 'revision-history',
+      'logbook',
       'institutional', 'institutional-culture', 'institutional-portfolio',
     ],
 };
