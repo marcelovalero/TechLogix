@@ -5,11 +5,11 @@ import { z } from 'genkit';
 import type { MeetingProcessingResult } from '@/lib/types';
 
 const MeetingProcessorInputSchema = z.object({
-  videoDataUri: z.string().optional().describe('Data URI of the meeting video/audio.'),
+  videoUri: z.string().optional().describe('Firebase Storage gs:// or https:// download URL for the video/audio.'),
   transcript: z.string().optional().describe('Optional pre-existing transcript to aid analysis.'),
   apiKey: z.string().optional(),
-}).refine(data => data.videoDataUri || data.transcript, {
-  message: "Either videoDataUri or transcript must be provided.",
+}).refine(data => data.videoUri || data.transcript, {
+  message: "Either videoUri or transcript must be provided.",
 });
 
 
@@ -37,10 +37,10 @@ const meetingProcessorFlow = ai.defineFlow(
     inputSchema: MeetingProcessorInputSchema,
     outputSchema: MeetingProcessorOutputSchema,
   },
-  async ({ videoDataUri, transcript, apiKey }) => {
+  async ({ videoUri, transcript, apiKey }) => {
     const prompt = ai.definePrompt({
       name: 'meetingProcessorPrompt',
-      input: { schema: z.object({ videoDataUri: z.string().optional(), transcript: z.string().optional() }) },
+      input: { schema: z.object({ videoUri: z.string().optional(), transcript: z.string().optional() }) },
       output: {
           schema: MeetingProcessorOutputSchema,
       },
@@ -51,8 +51,8 @@ const meetingProcessorFlow = ai.defineFlow(
 2.  **Consolidação de Assuntos:** Se o mesmo tópico (ex: "Atraso na entrega do granito") for discutido em vários momentos, consolide todas as informações e pontos de vista em um único tópico na ata e, se aplicável, em uma única tarefa sugerida. Não crie itens duplicados para o mesmo assunto.
 3.  **Detecção de Divergências:** Compare ativamente as informações do áudio/vídeo com a transcrição de apoio. Se detectar uma divergência significativa (ex: o áudio indica que uma decisão foi adiada, mas a transcrição sugere que foi aprovada), adicione uma descrição clara do conflito no array "warnings".
 
-{{#if videoDataUri}}
-Mídia para análise: {{media url=videoDataUri}}
+{{#if videoUri}}
+Mídia para análise: {{media url=videoUri}}
 {{/if}}
 
 {{#if transcript}}
@@ -80,7 +80,7 @@ Seja preciso e objetivo. O resultado do seu trabalho será usado para criar docu
 `,
     });
 
-    const { output } = await prompt({ videoDataUri, transcript }, { auth: apiKey });
+    const { output } = await prompt({ videoUri, transcript }, { auth: apiKey });
 
     if (!output) {
       throw new Error('AI failed to process meeting video.');

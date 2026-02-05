@@ -21,6 +21,11 @@ import { Loader2, Upload, Info } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Textarea } from '@/components/ui/textarea';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { useFirebaseApp } from '@/firebase/provider';
+import { getStorage, ref, uploadBytesResumable } from 'firebase/storage';
+import { Progress } from '@/components/ui/progress';
+import { HelperTooltip } from '@/components/ui/helper-tooltip';
+
 
 interface ProcessVideoDialogProps {
   open: boolean;
@@ -34,10 +39,13 @@ export function ProcessVideoDialog({
   onProcessingComplete,
 }: ProcessVideoDialogProps) {
   const { toast } = useToast();
+  const app = useFirebaseApp();
   const [loading, setLoading] = React.useState(false);
   const [mediaFile, setMediaFile] = React.useState<File | null>(null);
   const [transcript, setTranscript] = React.useState('');
   const [isTranscriptOpen, setIsTranscriptOpen] = React.useState(false);
+  const [uploadProgress, setUploadProgress] = React.useState<number | null>(null);
+
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -91,10 +99,10 @@ export function ProcessVideoDialog({
 
     setLoading(true);
     
-    const processFlow = async (base64Video?: string) => {
+    const processFlow = async (videoUrl?: string) => {
         try {
             const resultData = await processMeetingVideo({
-                videoDataUri: base64Video,
+                videoUri: videoUrl,
                 transcript: transcript.trim() || undefined,
                 apiKey,
             });
@@ -112,25 +120,35 @@ export function ProcessVideoDialog({
             });
         } finally {
             setLoading(false);
+            setUploadProgress(null);
         }
     };
 
     if (mediaFile) {
-        const reader = new FileReader();
-        reader.readAsDataURL(mediaFile);
-        reader.onloadend = () => processFlow(reader.result as string);
-        reader.onerror = () => {
-            console.error('Failed to read media file.');
-            toast({
-                variant: 'destructive',
-                title: 'Erro de Leitura de Arquivo',
-                description: 'Não foi possível ler o arquivo de mídia selecionado.',
-            });
-            setLoading(false);
-        };
+        const storage = getStorage(app);
+        const storageRef = ref(storage, `meetings/${Date.now()}_${mediaFile.name}`);
+        const uploadTask = uploadBytesResumable(storageRef, mediaFile);
+
+        uploadTask.on('state_changed',
+            (snapshot) => {
+                const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+                setUploadProgress(progress);
+            },
+            (error) => {
+                console.error('Upload failed:', error);
+                toast({ variant: 'destructive', title: 'Erro de Upload', description: 'Não foi possível enviar o arquivo para o armazenamento.' });
+                setLoading(false);
+                setUploadProgress(null);
+            },
+            async () => {
+                const { bucket, fullPath } = uploadTask.snapshot.ref;
+                const gsUri = `gs://${bucket}/${fullPath}`;
+                toast({ title: 'Upload Concluído', description: 'Analisando o conteúdo com a IA... Isso pode levar alguns minutos.'});
+                await processFlow(gsUri);
+            }
+        );
     } else {
-        // Process with only transcript
-        processFlow();
+        await processFlow();
     }
   };
 
@@ -140,6 +158,7 @@ export function ProcessVideoDialog({
       setTranscript('');
       setIsTranscriptOpen(false);
       setLoading(false);
+      setUploadProgress(null);
     }
     onOpenChange(isOpen);
   };
@@ -163,16 +182,10 @@ export function ProcessVideoDialog({
               <Label htmlFor="media-upload">
                 Arquivo de Mídia (Opcional se a transcrição for fornecida)
               </Label>
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Info className="w-4 h-4 text-muted-foreground cursor-help" />
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>Suba aqui a gravação da reunião. <br/> O Gemini 1.5 Flash processará o conteúdo.</p>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
+               <HelperTooltip 
+                content="Capacidade máxima: vídeos de até 5h. O sistema processa os dados em blocos e funciona de forma mais ágil com vídeos curtos."
+                side="top"
+              />
             </div>
             <Input
               id="media-upload"
@@ -181,10 +194,16 @@ export function ProcessVideoDialog({
               onChange={handleFileChange}
               disabled={loading}
             />
-            {mediaFile && (
+            {mediaFile && !uploadProgress && (
               <p className="text-sm text-muted-foreground">
                 Arquivo selecionado: {mediaFile.name}
               </p>
+            )}
+             {uploadProgress !== null && (
+                <div className="space-y-1 pt-2">
+                    <p className="text-sm text-muted-foreground">Enviando arquivo...</p>
+                    <Progress value={uploadProgress} className="w-full" />
+                </div>
             )}
           </div>
 
@@ -225,7 +244,7 @@ export function ProcessVideoDialog({
             ) : (
               <Upload className="mr-2" />
             )}
-            {loading ? 'A IA está analisando...' : 'Analisar Reunião'}
+            {loading ? (uploadProgress !== null ? 'Enviando...' : 'Analisando...') : 'Analisar Reunião'}
           </Button>
         </DialogFooter>
       </DialogContent>
