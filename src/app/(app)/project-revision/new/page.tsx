@@ -311,7 +311,7 @@ export default function NewRevisionPage() {
         <CardFooter>
           <Button onClick={handleAnalyze} disabled={isLoading}>
             {isLoading ? <Loader2 className="mr-2 animate-spin" /> : <Bot className="mr-2" />}
-            {isLoading ? 'O Revisor está conferindo as medidas e buscando conflitos...' : 'Iniciar Compatibilização'}
+            {isLoading ? 'O Revisor está triangulando as pranchas e cortes...' : 'Iniciar Compatibilização'}
           </Button>
         </CardFooter>
       </Card>
