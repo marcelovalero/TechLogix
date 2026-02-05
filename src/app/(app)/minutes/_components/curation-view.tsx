@@ -4,12 +4,12 @@ import * as React from 'react';
 import Image from 'next/image';
 import { v4 as uuidv4 } from 'uuid';
 import { format } from 'date-fns';
+import { toast } from 'sonner';
 import type { MeetingProcessingResult, SuggestedTask, Task, Ata } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { useToast } from '@/hooks/use-toast';
-import { FileText, ListTodo, RotateCcw, Save, AlertTriangle, Paperclip, X, CheckCircle, Gavel } from 'lucide-react';
+import { FileText, ListTodo, RotateCcw, Save, AlertTriangle, Paperclip, X, CheckCircle, Gavel, Loader2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { createTaskFromSuggestion } from '@/lib/meeting-utils';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -28,28 +28,92 @@ type CuratedTask = SuggestedTask & { tempId: string; localImageUrl?: string };
 interface CurationViewProps {
   result?: MeetingProcessingResult;
   ataToEdit?: Ata;
+  meetingId?: string; // For live updates
   onSaveAta: (ata: Ata) => void;
   onSaveTask: (task: Task) => void;
   onReset: () => void;
 }
 
-export function CurationView({ result, ataToEdit, onSaveAta, onSaveTask, onReset }: CurationViewProps) {
-  const { toast } = useToast();
+export function CurationView({ result, ataToEdit, meetingId, onSaveAta, onSaveTask, onReset }: CurationViewProps) {
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const [activeTaskUploadId, setActiveTaskUploadId] = React.useState<string | null>(null);
 
-  const initialMarkdown = React.useMemo(() => ataToEdit?.summary || result?.ata_markdown || '', [ataToEdit, result]);
-  const initialSuggestedTasks = React.useMemo(() => ataToEdit?.suggestedTasks || result?.suggested_tasks || [], [ataToEdit, result]);
-
-  const [editedMarkdown, setEditedMarkdown] = React.useState(initialMarkdown);
-  const [tasksToCure, setTasksToCure] = React.useState<CuratedTask[]>(
-    initialSuggestedTasks.map(t => ({ ...t, tempId: uuidv4() }))
-  );
-  const [selectedTaskIds, setSelectedTaskIds] = React.useState<Set<string>>(
-    new Set(tasksToCure.map(t => t.tempId))
-  );
+  const [editedMarkdown, setEditedMarkdown] = React.useState('');
+  const [tasksToCure, setTasksToCure] = React.useState<CuratedTask[]>([]);
+  const [selectedTaskIds, setSelectedTaskIds] = React.useState<Set<string>>(new Set());
+  const [warnings, setWarnings] = React.useState<string[] | null>(null);
+  const [isProcessing, setIsProcessing] = React.useState(!!meetingId);
   
-  const warnings = result?.warnings && result.warnings.length > 0 ? result.warnings : null;
+  // Effect for non-live initial state
+  React.useEffect(() => {
+    if (!meetingId) {
+      const markdown = ataToEdit?.summary || result?.ata_markdown || '';
+      const tasks = ataToEdit?.suggestedTasks || result?.suggested_tasks || [];
+      const warningsList = result?.warnings || null;
+      
+      setEditedMarkdown(markdown);
+      const tasksWithIds = tasks.map(t => ({ ...t, tempId: uuidv4() }));
+      setTasksToCure(tasksWithIds);
+      setSelectedTaskIds(new Set(tasksWithIds.map(t => t.tempId)));
+      setWarnings(warningsList);
+      setIsProcessing(false);
+    }
+  }, [meetingId, ataToEdit, result]);
+
+  // Effect for live updates from localStorage
+  React.useEffect(() => {
+    if (!meetingId) return;
+
+    const draftKey = `draft-ata-${meetingId}`;
+
+    const handleStorageUpdate = (event?: StorageEvent) => {
+        if (event && event.key !== draftKey) return;
+        
+        const draftRaw = localStorage.getItem(draftKey);
+        if (!draftRaw) return;
+
+        try {
+            const data = JSON.parse(draftRaw);
+
+            setEditedMarkdown(data.markdown || '');
+
+            if(data.tasks) {
+              setTasksToCure(currentTasks => {
+                  const currentIds = new Set(currentTasks.map(t => t.tempId));
+                  const newTasks = (data.tasks || []).filter((t: CuratedTask) => !currentIds.has(t.tempId));
+                  return [...currentTasks, ...newTasks];
+              });
+              
+              setSelectedTaskIds(currentIds => {
+                  const newSet = new Set(currentIds);
+                  (data.tasks || []).forEach((t: CuratedTask) => newSet.add(t.tempId));
+                  return newSet;
+              });
+            }
+
+            if(data.warnings) {
+              setWarnings(data.warnings);
+            }
+
+            const newProcessingStatus = data.status !== 'completed';
+            if (isProcessing && !newProcessingStatus) {
+                toast.success("Análise de IA concluída!");
+            }
+            setIsProcessing(newProcessingStatus);
+
+        } catch (e) {
+            console.error("Failed to parse live draft", e);
+        }
+    };
+
+    handleStorageUpdate(); // Initial load
+
+    window.addEventListener('storage', handleStorageUpdate);
+
+    return () => {
+        window.removeEventListener('storage', handleStorageUpdate);
+    };
+  }, [meetingId, isProcessing]);
 
   const handleToggleTaskSelection = (taskId: string) => {
     setSelectedTaskIds(prev => {
@@ -69,21 +133,23 @@ export function CurationView({ result, ataToEdit, onSaveAta, onSaveTask, onReset
       : tasksToCure.filter(t => selectedTaskIds.has(t.tempId));
 
     if (tasksToCreate.length === 0 && !editedMarkdown.trim()) {
-      toast({ variant: 'destructive', title: 'Nada para publicar', description: 'Edite a ata ou selecione/aprove tarefas para continuar.' });
+      toast.error('Nada para publicar', { description: 'Edite a ata ou selecione/aprove tarefas para continuar.' });
       return;
     }
     
+    const initialTasks = result?.suggested_tasks || ataToEdit?.suggestedTasks || [];
+    
     const newAta: Ata = {
-        id: ataToEdit?.id || `ATA-AI-${uuidv4().substring(0, 8)}`,
+        id: ataToEdit?.id || meetingId || `ATA-AI-${uuidv4().substring(0, 8)}`,
         date: ataToEdit?.date || format(new Date(), 'yyyy-MM-dd'),
         project: ataToEdit?.project || "Reunião Processada por IA",
         discipline: ataToEdit?.discipline || ['IA Gerado'],
-        subject: ataToEdit?.subject || `Ata da Reunião: ${format(new Date(), 'dd/MM/yyyy')}`,
+        subject: ataToEdit?.subject || `Ata da Reunião - Processada em ${format(new Date(), 'dd/MM/yyyy')}`,
         summary: editedMarkdown,
         responsibles: [...new Set(tasksToCreate.map(t => t.assignee))],
         status: 'Concluído',
         isGenerated: true,
-        suggestedTasks: initialSuggestedTasks,
+        suggestedTasks: initialTasks,
     };
     onSaveAta(newAta);
     
@@ -92,8 +158,7 @@ export function CurationView({ result, ataToEdit, onSaveAta, onSaveTask, onReset
         onSaveTask(newTask);
     });
 
-    toast({ 
-        title: "Publicado com Sucesso!", 
+    toast.success("Publicado com Sucesso!", {
         description: `A ata da reunião foi salva e ${tasksToCreate.length} tarefa(s) foram criadas no Logbook.` 
     });
 
@@ -104,7 +169,7 @@ export function CurationView({ result, ataToEdit, onSaveAta, onSaveTask, onReset
     const file = event.target.files?.[0];
     if (file && activeTaskUploadId) {
       if (!file.type.startsWith('image/')) {
-        toast({ variant: 'destructive', title: 'Arquivo inválido', description: 'Por favor, selecione um arquivo de imagem.' });
+        toast.error('Arquivo inválido', { description: 'Por favor, selecione um arquivo de imagem.' });
         return;
       }
       const reader = new FileReader();
@@ -148,7 +213,14 @@ export function CurationView({ result, ataToEdit, onSaveAta, onSaveTask, onReset
         className="hidden"
         ref={fileInputRef}
       />
-      <div className="space-y-6">
+      <div className="space-y-4">
+        {isProcessing && (
+          <div className="flex items-center gap-2 p-3 rounded-lg bg-card border border-primary/20 text-sm text-primary">
+            <Loader2 className="animate-spin" />
+            IA processando o restante da reunião...
+            <HelperTooltip content="Você já pode começar a revisar os primeiros pontos. O sistema continuará adicionando o restante da reunião automaticamente conforme o vídeo é processado." />
+          </div>
+        )}
         {warnings && (
           <Alert variant="destructive">
             <AlertTriangle className="h-4 w-4" />
@@ -171,7 +243,7 @@ export function CurationView({ result, ataToEdit, onSaveAta, onSaveTask, onReset
               <Textarea 
                 value={editedMarkdown} 
                 onChange={(e) => setEditedMarkdown(e.target.value)} 
-                className="h-[calc(100vh-30rem)] font-mono text-xs"
+                className="h-[calc(100vh-32rem)] font-mono text-xs"
                 placeholder="Edite a ata gerada pela IA aqui..."
               />
             </CardContent>
@@ -184,7 +256,7 @@ export function CurationView({ result, ataToEdit, onSaveAta, onSaveTask, onReset
                  <HelperTooltip content="A IA analisou toda a reunião e propôs esta estrutura. Você pode reescrever qualquer item ou aprovar integralmente para salvar no sistema." />
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3 h-[calc(100vh-30rem)] overflow-y-auto pr-2">
+            <CardContent className="space-y-3 h-[calc(100vh-32rem)] overflow-y-auto pr-2">
               {tasksToCure.length > 0 ? tasksToCure.map((task) => (
                 <div key={task.tempId} className="flex items-start gap-3 rounded-md border bg-secondary/50 p-4">
                   <Checkbox
@@ -233,7 +305,7 @@ export function CurationView({ result, ataToEdit, onSaveAta, onSaveTask, onReset
                       <X className="w-4 h-4" />
                   </Button>
                 </div>
-              )) : (
+              )) : !isProcessing && (
                 <div className="text-center text-muted-foreground pt-16 flex flex-col items-center">
                     <h3 className="font-semibold text-lg">Nenhuma Tarefa Sugerida</h3>
                     <p className="text-sm">A IA não identificou itens de ação claros nesta reunião.</p>

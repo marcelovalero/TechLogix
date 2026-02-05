@@ -53,8 +53,8 @@ export default function LogbookPage() {
   // State for IA Dialogs and Curation
   const [isWeeklyMeetingOpen, setIsWeeklyMeetingOpen] = React.useState(false);
   const [isProcessVideoOpen, setIsProcessVideoOpen] = React.useState(false);
-  const [resultForCuration, setResultForCuration] = React.useState<MeetingProcessingResult | null>(null);
   const [ataToCure, setAtaToCure] = React.useState<Ata | null>(null);
+  const [liveMeetingId, setLiveMeetingId] = React.useState<string | null>(null);
 
 
   const triggerNotification = () => {
@@ -66,7 +66,6 @@ export default function LogbookPage() {
   // Load state from localStorage on initial render
   React.useEffect(() => {
     try {
-      // Logic for new notifications and deep linking
       const routeToCurationId = localStorage.getItem('routeToCuration');
       if (routeToCurationId) {
         const storedAtasForCuration = localStorage.getItem('atasData');
@@ -74,15 +73,11 @@ export default function LogbookPage() {
           const foundAta = JSON.parse(storedAtasForCuration).find((a: Ata) => a.id === routeToCurationId);
           if (foundAta) {
             setAtaToCure(foundAta);
-            // Clear the status that triggered the notification
-            localStorage.removeItem('analysis_status');
-            window.dispatchEvent(new Event('storage')); // Notify header to remove the dot
           }
         }
-        localStorage.removeItem('routeToCuration'); // Clear the trigger
+        localStorage.removeItem('routeToCuration');
       }
 
-      // Existing logic
       localStorage.removeItem('new-task-notification');
       window.dispatchEvent(new Event('task-notification'));
 
@@ -177,6 +172,7 @@ export default function LogbookPage() {
 
   const handleEditAtaRequest = (ata: Ata) => {
     if (ata.isGenerated) {
+        setLiveMeetingId(null);
         setAtaToCure(ata);
     } else {
         handleOpenEditAtaDialog(ata);
@@ -198,6 +194,19 @@ export default function LogbookPage() {
     toast({ title: 'Ata Excluída' });
   };
 
+  const handleStartLiveAnalysis = (meetingId: string) => {
+    setAtaToCure(null);
+    setLiveMeetingId(meetingId);
+  };
+
+  const handleCurationReset = () => {
+    if (liveMeetingId) {
+      localStorage.removeItem(`draft-ata-${liveMeetingId}`);
+    }
+    setLiveMeetingId(null);
+    setAtaToCure(null);
+  };
+
   // --- Dialog Handlers ---
   const handleEditTaskFromDialog = (task: Task) => {
     setTaskToView(null);
@@ -216,7 +225,7 @@ export default function LogbookPage() {
   return (
     <>
       <PageHeader title="Logbook" navId="planning">
-        {resultForCuration === null && ataToCure === null && (
+        {ataToCure === null && liveMeetingId === null && (
           <div className="flex items-center gap-2">
               <Button variant="ghost" size="icon" className="relative rounded-full" onClick={() => setHasTaskNotification(false)}>
                 {hasTaskNotification && (
@@ -237,16 +246,13 @@ export default function LogbookPage() {
         )}
       </PageHeader>
       
-      {resultForCuration || ataToCure ? (
+      {liveMeetingId || ataToCure ? (
         <CurationView 
-          result={resultForCuration || undefined}
+          meetingId={liveMeetingId || undefined}
           ataToEdit={ataToCure || undefined}
           onSaveAta={handleSaveAta}
           onSaveTask={handleSaveTask}
-          onReset={() => {
-            setResultForCuration(null);
-            setAtaToCure(null);
-          }}
+          onReset={handleCurationReset}
         />
       ) : (
         <Tabs defaultValue="minhas-tarefas" className="flex-1 flex flex-col">
@@ -363,6 +369,7 @@ export default function LogbookPage() {
       <ProcessVideoDialog
         open={isProcessVideoOpen}
         onOpenChange={setIsProcessVideoOpen}
+        onAnalysisStart={handleStartLiveAnalysis}
       />
 
       <WeeklyMeetingAgenda 

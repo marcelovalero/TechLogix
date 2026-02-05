@@ -15,7 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from "sonner";
-import type { AIIntegration, Ata } from '@/lib/types';
+import type { AIIntegration, Ata, SuggestedTask } from '@/lib/types';
 import { processMeetingVideo } from '@/ai/flows/meeting-processor-flow';
 import { BotIcon } from '@/components/icons/bot-icon';
 import { ChevronDown, ChevronUp } from 'lucide-react';
@@ -31,11 +31,13 @@ import { HelperTooltip } from '@/components/ui/helper-tooltip';
 interface ProcessVideoDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onAnalysisStart: (meetingId: string) => void;
 }
 
 export function ProcessVideoDialog({
   open,
   onOpenChange,
+  onAnalysisStart,
 }: ProcessVideoDialogProps) {
   const app = useFirebaseApp();
   const [loading, setLoading] = React.useState(false);
@@ -91,50 +93,48 @@ export function ProcessVideoDialog({
     }
     
     const processFlow = (videoUrl?: string) => {
-        toast.info('Processamento iniciado', {
-            description: 'Você será notificado quando a análise da reunião estiver pronta.'
-        });
-        handleClose(true); // Close the dialog immediately
+        const meetingId = `draft-ai-${uuidv4()}`;
+        const draftKey = `draft-ata-${meetingId}`;
 
-        localStorage.setItem('analysis_status', JSON.stringify({
-            status: 'processing',
-            meetingTitle: mediaFile?.name || 'reunião via transcrição'
-        }));
-        window.dispatchEvent(new Event('storage'));
+        onAnalysisStart(meetingId);
+        handleClose(true); // Close the dialog immediately
 
         // Simulate background processing
         setTimeout(async () => {
             try {
-                const resultData = await processMeetingVideo({
+                const fullResult = await processMeetingVideo({
                     videoUri: videoUrl,
                     transcript: transcript.trim() || undefined,
                     apiKey,
                 });
                 
-                const newAta: Ata = {
-                    id: `ATA-AI-${uuidv4().substring(0, 8)}`,
-                    date: format(new Date(), 'yyyy-MM-dd'),
-                    project: "Reunião Processada por IA",
-                    discipline: ['IA Gerado'],
-                    subject: `Ata da Reunião: ${mediaFile?.name || 'via transcrição'}`,
-                    summary: resultData.ata_markdown,
-                    responsibles: [...new Set(resultData.suggested_tasks.map(t => t.assignee))],
-                    status: 'Pendente',
-                    isGenerated: true,
-                    suggestedTasks: resultData.suggested_tasks,
-                };
+                const { ata_markdown, suggested_tasks } = fullResult;
+                const allTasksWithIds = suggested_tasks.map(t => ({ ...t, tempId: uuidv4() }));
+                const totalTasks = allTasksWithIds.length;
+                const totalMarkdownLength = ata_markdown.length;
 
-                const atasRaw = localStorage.getItem('atasData');
-                const atas: Ata[] = atasRaw ? JSON.parse(atasRaw) : [];
-                const updatedAtas = [newAta, ...atas];
-                localStorage.setItem('atasData', JSON.stringify(updatedAtas));
+                // --- SIMULATED INCREMENTAL UPDATE ---
+                const postUpdate = (markdownSlice: number, taskSlice: number, status: 'processing' | 'completed') => {
+                    localStorage.setItem(draftKey, JSON.stringify({
+                        status,
+                        markdown: ata_markdown.substring(0, markdownSlice),
+                        tasks: allTasksWithIds.slice(0, taskSlice),
+                        warnings: status === 'completed' ? fullResult.warnings : undefined,
+                    }));
+                    window.dispatchEvent(new Event('storage'));
+                }
 
-                localStorage.setItem('analysis_status', JSON.stringify({
-                    status: 'completed',
-                    meetingTitle: newAta.subject,
-                    meetingId: newAta.id,
-                }));
-                window.dispatchEvent(new Event('storage'));
+                // Block 1 (after 3s)
+                await new Promise(r => setTimeout(r, 3000));
+                postUpdate(Math.ceil(totalMarkdownLength / 3), Math.ceil(totalTasks / 3), 'processing');
+                
+                // Block 2 (after another 5s)
+                await new Promise(r => setTimeout(r, 5000));
+                postUpdate(Math.ceil(totalMarkdownLength * 2 / 3), Math.ceil(totalTasks * 2 / 3), 'processing');
+
+                // Final Block (after another 5s)
+                await new Promise(r => setTimeout(r, 5000));
+                postUpdate(totalMarkdownLength, totalTasks, 'completed');
 
             } catch (error: any) {
                 console.error('Failed to generate minutes:', error);
@@ -142,10 +142,10 @@ export function ProcessVideoDialog({
                 if (error.message && error.message.includes('429')) {
                     description = 'Limite de cota da API atingido. Por favor, aguarde 1 minuto antes de tentar novamente.';
                 }
-                localStorage.setItem('analysis_status', JSON.stringify({ status: 'error', message: description }));
+                localStorage.setItem(draftKey, JSON.stringify({ status: 'error', message: description }));
                 window.dispatchEvent(new Event('storage'));
             }
-        }, 10000); // Simulate 10 seconds of processing
+        }, 1000); // Start simulation quickly
     };
 
 
