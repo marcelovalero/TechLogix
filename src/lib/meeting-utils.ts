@@ -29,6 +29,7 @@ export const createTaskFromSuggestion = (suggestedTask: SuggestedTask, project: 
     assignees: assignees,
     priority: suggestedTask.priority || 'Medium',
     comments: [],
+    isGenerated: true,
   };
 
   return newTask;

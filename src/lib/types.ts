@@ -99,6 +99,7 @@ export type Task = {
   priority: TaskPriority;
   assignees: Assignee[];
   comments: Comment[];
+  isGenerated?: boolean;
 };
 
 export type ScheduleTask = {
@@ -410,4 +411,5 @@ export type SuggestedTask = {
 export type MeetingProcessingResult = {
   ata_markdown: string;
   suggested_tasks: SuggestedTask[];
+  warnings?: string[];
 };

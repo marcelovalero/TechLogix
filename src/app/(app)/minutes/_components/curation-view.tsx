@@ -8,11 +8,12 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/componen
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { FileText, ListTodo, RotateCcw, Save } from 'lucide-react';
+import { FileText, ListTodo, RotateCcw, Save, AlertTriangle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { createTaskFromSuggestion } from '@/lib/meeting-utils';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 interface CurationViewProps {
   result: MeetingProcessingResult;
@@ -26,6 +27,8 @@ export function CurationView({ result, onSaveAta, onSaveTask, onReset }: Curatio
   const [editedMarkdown, setEditedMarkdown] = React.useState(result.ata_markdown);
   const [tasksToCure, setTasksToCure] = React.useState(result.suggested_tasks);
   const [selectedTaskTitles, setSelectedTaskTitles] = React.useState<Set<string>>(new Set(result.suggested_tasks.map(t => t.title)));
+  
+  const warnings = result.warnings && result.warnings.length > 0 ? result.warnings : null;
 
   const handleToggleTaskSelection = (taskTitle: string) => {
     setSelectedTaskTitles(prev => {
@@ -71,62 +74,77 @@ export function CurationView({ result, onSaveAta, onSaveTask, onReset }: Curatio
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      {/* Left Column: Editable Minutes */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2"><FileText /> 1. Revise a Ata da Reunião</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Textarea 
-            value={editedMarkdown} 
-            onChange={(e) => setEditedMarkdown(e.target.value)} 
-            className="h-[calc(100vh-26rem)] font-mono text-xs"
-            placeholder="Edite a ata gerada pela IA aqui..."
-          />
-        </CardContent>
-      </Card>
-
-      {/* Right Column: Suggested Tasks */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2"><ListTodo /> 2. Selecione as Tarefas para Criar</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3 h-[calc(100vh-26rem)] overflow-y-auto pr-2">
-          {tasksToCure.length > 0 ? tasksToCure.map((task, index) => (
-            <div key={index} className="flex items-start gap-3 rounded-md border bg-secondary/50 p-4">
-               <Checkbox
-                id={`task-select-${index}`}
-                checked={selectedTaskTitles.has(task.title)}
-                onCheckedChange={() => handleToggleTaskSelection(task.title)}
-                className="mt-1"
-               />
-               <Label htmlFor={`task-select-${index}`} className="flex-1 cursor-pointer">
-                  <h4 className="font-semibold">{task.title}</h4>
-                  <p className="text-sm text-muted-foreground mt-1">{task.description}</p>
-                  <div className="text-xs space-x-4 mt-2">
-                    <span><span className="font-semibold">Responsável:</span> {task.assignee}</span>
-                    <span><span className="font-semibold">Prioridade:</span> <Badge variant="outline" className="ml-1">{task.priority}</Badge></span>
-                  </div>
-               </Label>
-            </div>
-          )) : (
-            <div className="text-center text-muted-foreground pt-16 flex flex-col items-center">
-                <h3 className="font-semibold text-lg">Nenhuma Tarefa Sugerida</h3>
-                <p className="text-sm">A IA não identificou itens de ação claros nesta reunião.</p>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-      
-       {/* Footer Actions */}
-      <div className="lg:col-span-2">
+    <div className="space-y-6">
+      {warnings && (
+        <Alert variant="destructive">
+          <AlertTriangle className="h-4 w-4" />
+          <AlertTitle>Atenção: Divergência Detectada!</AlertTitle>
+          <AlertDescription>
+            <ul className="list-disc pl-5 space-y-1">
+              {warnings.map((warning, index) => (
+                <li key={index}>{warning}</li>
+              ))}
+            </ul>
+          </AlertDescription>
+        </Alert>
+      )}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Left Column: Editable Minutes */}
         <Card>
-            <CardFooter className="justify-between p-4">
-              <Button variant="ghost" onClick={onReset}><RotateCcw className="mr-2" /> Cancelar e Voltar</Button>
-              <Button onClick={handlePublish}><Save className="mr-2" /> Publicar Ata e Salvar Tarefas</Button>
-            </CardFooter>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2"><FileText /> 1. Revise a Ata da Reunião</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Textarea 
+              value={editedMarkdown} 
+              onChange={(e) => setEditedMarkdown(e.target.value)} 
+              className="h-[calc(100vh-30rem)] font-mono text-xs"
+              placeholder="Edite a ata gerada pela IA aqui..."
+            />
+          </CardContent>
         </Card>
+
+        {/* Right Column: Suggested Tasks */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2"><ListTodo /> 2. Selecione as Tarefas para Criar</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3 h-[calc(100vh-30rem)] overflow-y-auto pr-2">
+            {tasksToCure.length > 0 ? tasksToCure.map((task, index) => (
+              <div key={index} className="flex items-start gap-3 rounded-md border bg-secondary/50 p-4">
+                <Checkbox
+                  id={`task-select-${index}`}
+                  checked={selectedTaskTitles.has(task.title)}
+                  onCheckedChange={() => handleToggleTaskSelection(task.title)}
+                  className="mt-1"
+                />
+                <Label htmlFor={`task-select-${index}`} className="flex-1 cursor-pointer">
+                    <h4 className="font-semibold">{task.title}</h4>
+                    <p className="text-sm text-muted-foreground mt-1">{task.description}</p>
+                    <div className="text-xs space-x-4 mt-2">
+                      <span><span className="font-semibold">Responsável:</span> {task.assignee}</span>
+                      <span><span className="font-semibold">Prioridade:</span> <Badge variant="outline" className="ml-1">{task.priority}</Badge></span>
+                    </div>
+                </Label>
+              </div>
+            )) : (
+              <div className="text-center text-muted-foreground pt-16 flex flex-col items-center">
+                  <h3 className="font-semibold text-lg">Nenhuma Tarefa Sugerida</h3>
+                  <p className="text-sm">A IA não identificou itens de ação claros nesta reunião.</p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+        
+        {/* Footer Actions */}
+        <div className="lg:col-span-2">
+          <Card>
+              <CardFooter className="justify-between p-4">
+                <Button variant="ghost" onClick={onReset}><RotateCcw className="mr-2" /> Cancelar e Voltar</Button>
+                <Button onClick={handlePublish}><Save className="mr-2" /> Publicar Ata e Salvar Tarefas</Button>
+              </CardFooter>
+          </Card>
+        </div>
       </div>
     </div>
   );

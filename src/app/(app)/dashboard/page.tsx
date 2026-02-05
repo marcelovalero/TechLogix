@@ -15,6 +15,7 @@ import { ScheduleEvolutionChart } from './_components/project-health-trend-chart
 import { CriticalProjectsList } from './_components/critical-projects-list';
 import type { ProjectHealth, ProjectHealthStatus, TeamMember } from '@/lib/types';
 import { budgets, tasks, teamMembers } from '@/lib/data';
+import { ProjectImpactDashboard } from './_components/project-impact-dashboard';
 
 // Helper to format currency
 const formatCurrency = (value: number) =>
@@ -150,6 +151,8 @@ export default function DashboardPage() {
           <CriticalProjectsList projects={MOCK_CRITICAL_PROJECTS} />
         </div>
       </div>
+
+      <ProjectImpactDashboard />
     </div>
   );
 }
