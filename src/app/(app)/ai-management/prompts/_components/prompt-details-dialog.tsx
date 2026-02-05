@@ -43,8 +43,8 @@ export function PromptDetailsDialog({ open, onOpenChange, prompt, currentUserRol
     if (!prompt) return;
     navigator.clipboard.writeText(prompt.prompt);
     toast({
-      title: 'Prompt Copiado!',
-      description: 'O conteúdo do prompt foi copiado para a área de transferência.',
+      title: 'Instruções Copiadas!',
+      description: 'O conteúdo das instruções foi copiado para a área de transferência.',
     });
   };
 
@@ -105,7 +105,7 @@ export function PromptDetailsDialog({ open, onOpenChange, prompt, currentUserRol
                       <Button variant="outline">Fechar</Button>
                   </DialogClose>
                   <Button onClick={handleCopy}>
-                      <Copy className="mr-2" /> Copiar Prompt
+                      <Copy className="mr-2" /> Copiar Instruções
                   </Button>
               </div>
           </DialogFooter>
@@ -117,7 +117,7 @@ export function PromptDetailsDialog({ open, onOpenChange, prompt, currentUserRol
           <AlertDialogHeader>
             <AlertDialogTitle>Você tem certeza?</AlertDialogTitle>
             <AlertDialogDescription>
-              Esta ação não pode ser desfeita e excluirá permanentemente o prompt: "{prompt.title}".
+              Esta ação não pode ser desfeita e excluirá permanentemente a instrução: "{prompt.title}".
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

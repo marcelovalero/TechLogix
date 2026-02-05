@@ -125,9 +125,13 @@ export function ProcessVideoDialog({
 
             } catch (error: any) {
                 console.error('Failed to generate minutes:', error);
-                let description = 'Não foi possível gerar a ata. Tente novamente.';
-                if (error.message && error.message.includes('429')) {
+                let description;
+                if (error.message && error.message.includes('429')) { // Rate limit
                     description = 'Limite de cota da API atingido. Por favor, aguarde 1 minuto antes de tentar novamente.';
+                } else if (error.message && error.message.toLowerCase().includes('timeout')) { // Timeout
+                    description = 'O processamento está levando mais tempo que o comum. Avisaremos você no sino de notificações assim que terminar.';
+                } else { // Generic error
+                    description = 'Não foi possível gerar a ata. Verifique o console para mais detalhes.';
                 }
                 localStorage.setItem('analysis_status', JSON.stringify({ meetingId, meetingTitle, status: 'error', message: description }));
                 window.dispatchEvent(new Event('storage'));
@@ -159,11 +163,13 @@ export function ProcessVideoDialog({
                 },
                 (error) => {
                     console.error('Upload failed:', error);
-                    let errorMessage = 'Não foi possível enviar o arquivo. Verifique sua conexão e a configuração de CORS do bucket.';
+                    let errorMessage;
                     if (error.code === 'storage/retry-limit-exceeded') {
-                        errorMessage = 'O tempo limite para o upload foi excedido. Sua conexão pode estar instável. Por favor, tente novamente.'
+                        errorMessage = 'Sua conexão oscilou. Vamos tentar enviar este trecho novamente. O processo continuará em segundo plano.'
+                    } else {
+                        errorMessage = 'Não foi possível enviar o arquivo. Verifique sua conexão e a configuração de CORS do bucket.';
                     }
-                    toast.error('Erro de Upload', { description: errorMessage });
+                    toast.error('Erro de Upload', { description: errorMessage, duration: 8000 });
                     setLoading(false);
                     setUploadProgress(null);
                 },

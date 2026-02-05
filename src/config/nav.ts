@@ -82,11 +82,11 @@ export const navItems: NavItem[] = [
   {
     id: 'ai-management',
     icon: BrainCircuit,
-    label: 'Gestão de IAs',
+    label: 'Configurações do Assistente',
     color: '0 80% 60%',
     subItems: [
-        { id: 'ai-connectors', href: '/ai-management', icon: Plug, label: 'Conectores' },
-        { id: 'ai-prompts', href: '/ai-management/prompts', icon: Terminal, label: 'Prompts' },
+        { id: 'ai-connectors', href: '/ai-management', icon: Plug, label: 'Assistentes de IA' },
+        { id: 'ai-prompts', href: '/ai-management/prompts', icon: Terminal, label: 'Instruções de Trabalho' },
     ]
   },
   {

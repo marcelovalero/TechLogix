@@ -62,16 +62,16 @@ export default function PromptsPage() {
       return [prompt, ...prev];
     });
     toast({
-      title: promptToEdit ? 'Prompt Atualizado' : 'Prompt Adicionado',
-      description: `O prompt "${prompt.title}" foi salvo com sucesso.`,
+      title: promptToEdit ? 'Instrução Atualizada' : 'Instrução Adicionada',
+      description: `A instrução "${prompt.title}" foi salva com sucesso.`,
     });
   };
 
   const handleDeletePrompt = (promptId: string) => {
     setPrompts(prev => prev.filter(p => p.id !== promptId));
     toast({
-        title: 'Prompt Excluído',
-        description: 'O prompt foi removido com sucesso.',
+        title: 'Instrução Excluída',
+        description: 'A instrução de trabalho foi removida com sucesso.',
     });
     // Close details dialog if it was open for the deleted prompt
     if (selectedPrompt && selectedPrompt.id === promptId) {
@@ -81,11 +81,11 @@ export default function PromptsPage() {
 
   return (
     <>
-      <PageHeader title="Prompts de IA" navId="ai-management">
+      <PageHeader title="Instruções de Trabalho (Prompts)" navId="ai-management">
         {canManage && (
             <Button onClick={() => handleOpenEditDialog()}>
                 <PlusCircle className="mr-2" />
-                Adicionar Prompt
+                Adicionar Instrução
             </Button>
         )}
       </PageHeader>

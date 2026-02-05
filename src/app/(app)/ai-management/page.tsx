@@ -66,17 +66,17 @@ export default function AImanagementPage() {
   const handleDeleteIntegration = (id: string) => {
     setIntegrations(prev => prev.filter(i => i.id !== id));
     toast({
-        title: 'Integração Removida',
-        description: 'O conector foi removido com sucesso.',
+        title: 'Assistente Removido',
+        description: 'O assistente de IA foi removido com sucesso.',
     });
   };
 
   return (
     <>
-      <PageHeader title="Gestão de IAs" navId="ai-management">
+      <PageHeader title="Configurações do Assistente" navId="ai-management">
         <Button onClick={() => handleOpenDialog()}>
           <PlusCircle className="mr-2" />
-          Adicionar novo Conector
+          Adicionar Assistente
         </Button>
       </PageHeader>
       
@@ -87,9 +87,9 @@ export default function AImanagementPage() {
         
         <Card>
           <CardHeader>
-            <CardTitle>Conectores de Inteligência Artificial e APIs</CardTitle>
+            <CardTitle>Assistentes de IA e APIs</CardTitle>
             <CardDescription>
-              Gerencie e configure as integrações com serviços de IA e APIs externas. As alterações aqui preparam o sistema para uso futuro. Nenhuma chamada real será feita sem um conector "Ativo".
+              Gerencie as conexões com as Inteligências Artificiais que auxiliam nas tarefas do dia a dia, como o Secretário de Reuniões ou o Analista de Projetos.
             </CardDescription>
           </CardHeader>
           <CardContent>

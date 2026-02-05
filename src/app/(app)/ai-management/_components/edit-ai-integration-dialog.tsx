@@ -76,7 +76,7 @@ export function EditAIIntegrationDialog({ open, onOpenChange, integration, onSav
     };
     onSave(newIntegration);
     toast({
-        title: integration ? 'Integração Atualizada' : 'Integração Adicionada',
+        title: integration ? 'Assistente Atualizado' : 'Assistente Adicionado',
         description: `A configuração para "${newIntegration.name}" foi salva.`
     })
     onOpenChange(false);
@@ -88,10 +88,10 @@ export function EditAIIntegrationDialog({ open, onOpenChange, integration, onSav
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <BrainCircuit className="w-6 h-6 text-primary" />
-            {integration ? 'Editar Conector de IA' : 'Adicionar Novo Conector'}
+            {integration ? 'Editar Assistente de IA' : 'Adicionar Novo Assistente'}
           </DialogTitle>
           <DialogDescription>
-            Configure os detalhes do serviço externo. Nenhuma chave de API real é necessária neste momento.
+            Configure os detalhes do assistente de IA ou serviço externo.
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-4">
@@ -99,13 +99,13 @@ export function EditAIIntegrationDialog({ open, onOpenChange, integration, onSav
             <Label htmlFor="name" className="text-right">
               Nome
             </Label>
-            <Input id="name" value={formData.name} onChange={(e) => handleChange('name', e.target.value)} className="col-span-3" placeholder="e.g., Genkit Transcription" />
+            <Input id="name" value={formData.name} onChange={(e) => handleChange('name', e.target.value)} className="col-span-3" placeholder="e.g., Secretário de Reuniões" />
           </div>
           <div className="grid grid-cols-4 items-center gap-4">
             <Label htmlFor="description" className="text-right">
               Descrição
             </Label>
-            <Input id="description" value={formData.description} onChange={(e) => handleChange('description', e.target.value)} className="col-span-3" placeholder="Breve descrição da função deste conector"/>
+            <Input id="description" value={formData.description} onChange={(e) => handleChange('description', e.target.value)} className="col-span-3" placeholder="Breve descrição da função deste assistente"/>
           </div>
           <div className="grid grid-cols-4 items-center gap-4">
             <Label htmlFor="type" className="text-right">

@@ -63,7 +63,7 @@ export function AIOrchestratorCard() {
             localStorage.setItem('aiOrchestratorConfig', JSON.stringify(config));
             toast({
                 title: 'Publicado com Sucesso!',
-                description: 'A nova configuração de IA foi publicada e já está ativa.',
+                description: 'A nova configuração foi publicada e já está ativa.',
             });
         } catch (e) {
             toast({
@@ -82,10 +82,10 @@ export function AIOrchestratorCard() {
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                         <BrainCircuit className="text-primary" />
-                        Orquestrador de IA para Avaliações
+                        Distribuição de Tarefas (Avaliações)
                     </CardTitle>
                     <CardDescription>
-                        Selecione qual modelo de Inteligência Artificial será responsável por analisar os resultados de cada teste de perfil. As alterações são aplicadas globalmente.
+                        Defina qual assistente de IA será responsável por analisar os resultados de cada teste de perfil. As alterações são aplicadas globalmente.
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
@@ -129,7 +129,7 @@ export function AIOrchestratorCard() {
                     <AlertDialogHeader>
                         <AlertDialogTitle>Confirmar Alteração Global?</AlertDialogTitle>
                         <AlertDialogDescription>
-                            Você está prestes a alterar os provedores de IA para os testes de perfil. Esta ação afetará todas as análises futuras em todo o sistema. Deseja continuar?
+                            Você está prestes a alterar os assistentes de IA para os testes de perfil. Esta ação afetará todas as análises futuras em todo o sistema. Deseja continuar?
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>

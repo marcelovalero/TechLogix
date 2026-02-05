@@ -58,7 +58,7 @@ export function EditPromptDialog({ open, onOpenChange, prompt, onSave }: EditPro
       toast({
         variant: 'destructive',
         title: 'Campos obrigatórios',
-        description: 'Por favor, preencha o título e o conteúdo do prompt.',
+        description: 'Por favor, preencha o título e o conteúdo da instrução.',
       });
       return;
     }
@@ -78,10 +78,10 @@ export function EditPromptDialog({ open, onOpenChange, prompt, onSave }: EditPro
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Terminal className="w-6 h-6 text-primary" />
-            {prompt ? 'Editar Prompt de IA' : 'Adicionar Novo Prompt'}
+            {prompt ? 'Editar Instrução de Trabalho' : 'Adicionar Nova Instrução'}
           </DialogTitle>
           <DialogDescription>
-            Crie ou modifique um prompt para ser usado nas automações de IA.
+            Crie ou modifique as instruções que definem a personalidade e a tarefa de um assistente de IA.
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-4">
@@ -120,12 +120,12 @@ export function EditPromptDialog({ open, onOpenChange, prompt, onSave }: EditPro
               id="description"
               value={formData.description}
               onChange={(e) => handleChange('description', e.target.value)}
-              placeholder="Descreva o objetivo e o resultado esperado deste prompt."
+              placeholder="Descreva o objetivo e o resultado esperado desta instrução."
               className="h-20"
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="prompt-content">Conteúdo do Prompt</Label>
+            <Label htmlFor="prompt-content">Instruções de Trabalho (Prompt)</Label>
             <Textarea
               id="prompt-content"
               value={formData.prompt}
@@ -136,7 +136,7 @@ export function EditPromptDialog({ open, onOpenChange, prompt, onSave }: EditPro
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="preferredAIId">IA Preferencial (ID do Conector)</Label>
+              <Label htmlFor="preferredAIId">IA Preferencial (ID do Assistente)</Label>
               <Input
                 id="preferredAIId"
                 value={formData.preferredAIId || ''}
@@ -145,7 +145,7 @@ export function EditPromptDialog({ open, onOpenChange, prompt, onSave }: EditPro
               />
             </div>
              <div className="space-y-2">
-              <Label htmlFor="fallbackAIId">IA de Fallback (ID do Conector)</Label>
+              <Label htmlFor="fallbackAIId">IA de Fallback (ID do Assistente)</Label>
               <Input
                 id="fallbackAIId"
                 value={formData.fallbackAIId || ''}
@@ -162,7 +162,7 @@ export function EditPromptDialog({ open, onOpenChange, prompt, onSave }: EditPro
             </Button>
           </DialogClose>
           <Button type="button" onClick={handleSave}>
-            Salvar Prompt
+            Salvar Instrução
           </Button>
         </DialogFooter>
       </DialogContent>
