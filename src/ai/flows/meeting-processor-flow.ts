@@ -33,7 +33,8 @@ const SuggestedTaskSchema = z.object({
 const MeetingProcessorOutputSchema = z.object({
   ata_markdown: z.string().describe('Uma ata completa da reunião em formato Markdown, incluindo um resumo executivo, pontos principais e decisões técnicas.'),
   suggested_tasks: z.array(SuggestedTaskSchema).describe('Uma lista de tarefas acionáveis extraídas da reunião.'),
-  warnings: z.array(z.string()).optional().describe('Uma lista de alertas sobre divergências encontradas entre o áudio/vídeo e a transcrição de apoio, ou com o bom senso. Ex: "A ata menciona a aprovação do material X, mas a transcrição indica que a decisão foi adiada."')
+  warnings: z.array(z.string()).optional().describe('Uma lista de alertas sobre divergências encontradas entre o áudio/vídeo e a transcrição de apoio, ou com o bom senso. Ex: "A ata menciona a aprovação do material X, mas a transcrição indica que a decisão foi adiada."'),
+  projectImpacts: z.array(z.string()).optional().describe('Lista de disciplinas ou pranchas de projeto que precisam ser revisadas com base nas decisões da reunião.')
 });
 
 export async function processMeetingVideo(input: z.infer<typeof MeetingProcessorInputSchema>): Promise<MeetingProcessingResult> {
@@ -89,6 +90,10 @@ const meetingProcessorFlow = ai.defineFlow(
 
 7.  **Detecção de "Assunto em Aberto":** Se um tópico relevante começou a ser discutido mas não houve uma conclusão ou "martelo batido" neste bloco, marque a tarefa correspondente com \`pending_conclusion: true\`. Isso sinaliza que o tema deve ser reavaliado no próximo bloco.
 
+8.  **Compatibilização Multimodal (Voz vs. Texto):** Trate a transcrição de apoio como um registro do "estado atual do projeto". Se a discussão no áudio/vídeo **divergir** de uma especificação na transcrição (ex: uma medida, um material, um prazo), isso é um **Conflito de Informação**.
+    *   **Registro de Conflito:** Adicione ao \`array "warnings"\` uma descrição clara da divergência. Ex: "DIVERGÊNCIA: A reunião decidiu alterar o pé-direito para 2.70m, mas a documentação de apoio (transcrição) especifica 2.80m."
+    *   **Impacto em Projeto:** Ao final, consolide todas as divergências que implicam em uma revisão de projeto em uma lista no \`array "projectImpacts"\`. Ex: "A prancha de Arquitetura (ARQ-05) precisa ser revisada para ajustar a cota do pé-direito."
+
 {{#if videoUri}}
 Mídia para análise: {{media url=videoUri}}
 {{/if}}
@@ -99,7 +104,7 @@ Transcrição de apoio:
 {{/if}}
 
 **Formato de Saída (JSON):**
-Seu objetivo é gerar um objeto JSON com três chaves principais: "ata_markdown", "suggested_tasks" e "warnings".
+Seu objetivo é gerar um objeto JSON com quatro chaves principais: "ata_markdown", "suggested_tasks", "warnings" e "projectImpacts".
 
 1.  **ata_markdown**: Crie uma ata completa e consolidada da reunião em formato Markdown. O texto deve ser profissional, bem estruturado, e incluir:
     *   Um resumo executivo.
@@ -115,6 +120,8 @@ Seu objetivo é gerar um objeto JSON com três chaves principais: "ata_markdown"
     *   "pending_conclusion": Um booleano (true/false) que indica se o tópico precisa de mais discussão no próximo bloco.
 
 3.  **warnings**: Um array de strings. Adicione aqui apenas as descrições claras das divergências detectadas, se houver alguma. Se não houver divergências, retorne um array vazio.
+
+4.  **projectImpacts**: Um array de strings. Liste aqui as disciplinas ou documentos que precisam ser formalmente revisados devido a decisões tomadas na reunião. Ex: "Projeto de Elétrica precisa ser atualizado para refletir novos pontos de iluminação." Se não houver impactos, retorne um array vazio.
 
 Seja preciso e objetivo. O resultado do seu trabalho será usado para criar documentos oficiais e tarefas no sistema de gestão da Berton.
 `,

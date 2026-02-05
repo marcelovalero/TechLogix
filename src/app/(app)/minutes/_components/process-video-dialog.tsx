@@ -108,7 +108,7 @@ export function ProcessVideoDialog({
                     apiKey,
                 });
                 
-                const { ata_markdown, suggested_tasks } = fullResult;
+                const { ata_markdown, suggested_tasks, projectImpacts } = fullResult;
                 const allTasksWithIds = suggested_tasks.map(t => ({ ...t, tempId: uuidv4() }));
                 const totalTasks = allTasksWithIds.length;
                 const totalMarkdownLength = ata_markdown.length;
@@ -120,6 +120,7 @@ export function ProcessVideoDialog({
                         markdown: ata_markdown.substring(0, markdownSlice),
                         tasks: allTasksWithIds.slice(0, taskSlice),
                         warnings: status === 'completed' ? fullResult.warnings : undefined,
+                        projectImpacts: status === 'completed' ? fullResult.projectImpacts : undefined,
                     }));
                     window.dispatchEvent(new Event('storage'));
                 }

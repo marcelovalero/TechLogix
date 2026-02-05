@@ -9,7 +9,7 @@ import type { MeetingProcessingResult, SuggestedTask, Task, Ata } from '@/lib/ty
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { FileText, ListTodo, RotateCcw, Save, AlertTriangle, Paperclip, X, CheckCircle, Gavel, Loader2 } from 'lucide-react';
+import { FileText, ListTodo, RotateCcw, Save, AlertTriangle, Paperclip, X, CheckCircle, Gavel, Loader2, FileSignature } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { createTaskFromSuggestion } from '@/lib/meeting-utils';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -42,6 +42,7 @@ export function CurationView({ result, ataToEdit, meetingId, onSaveAta, onSaveTa
   const [tasksToCure, setTasksToCure] = React.useState<CuratedTask[]>([]);
   const [selectedTaskIds, setSelectedTaskIds] = React.useState<Set<string>>(new Set());
   const [warnings, setWarnings] = React.useState<string[] | null>(null);
+  const [projectImpacts, setProjectImpacts] = React.useState<string[] | null>(null);
   const [isProcessing, setIsProcessing] = React.useState(!!meetingId);
   
   // Effect for non-live initial state
@@ -50,12 +51,14 @@ export function CurationView({ result, ataToEdit, meetingId, onSaveAta, onSaveTa
       const markdown = ataToEdit?.summary || result?.ata_markdown || '';
       const tasks = ataToEdit?.suggestedTasks || result?.suggested_tasks || [];
       const warningsList = result?.warnings || null;
+      const impactsList = result?.projectImpacts || null;
       
       setEditedMarkdown(markdown);
       const tasksWithIds = tasks.map(t => ({ ...t, tempId: uuidv4() }));
       setTasksToCure(tasksWithIds);
       setSelectedTaskIds(new Set(tasksWithIds.map(t => t.tempId)));
       setWarnings(warningsList);
+      setProjectImpacts(impactsList);
       setIsProcessing(false);
     }
   }, [meetingId, ataToEdit, result]);
@@ -93,6 +96,10 @@ export function CurationView({ result, ataToEdit, meetingId, onSaveAta, onSaveTa
 
             if(data.warnings) {
               setWarnings(data.warnings);
+            }
+
+            if(data.projectImpacts) {
+              setProjectImpacts(data.projectImpacts);
             }
 
             const newProcessingStatus = data.status !== 'completed';
@@ -221,7 +228,7 @@ export function CurationView({ result, ataToEdit, meetingId, onSaveAta, onSaveTa
             <HelperTooltip content="Você já pode começar a revisar os primeiros pontos. O sistema continuará adicionando o restante da reunião automaticamente conforme o vídeo é processado." />
           </div>
         )}
-        {warnings && (
+        {warnings && warnings.length > 0 && (
           <Alert variant="destructive">
             <AlertTriangle className="h-4 w-4" />
             <AlertTitle>Atenção: Divergência Detectada!</AlertTitle>
@@ -229,6 +236,19 @@ export function CurationView({ result, ataToEdit, meetingId, onSaveAta, onSaveTa
               <ul className="list-disc pl-5 space-y-1">
                 {warnings.map((warning, index) => (
                   <li key={index}>{warning}</li>
+                ))}
+              </ul>
+            </AlertDescription>
+          </Alert>
+        )}
+        {projectImpacts && projectImpacts.length > 0 && (
+          <Alert variant="default" className="border-primary/50">
+            <FileSignature className="h-4 w-4 text-primary" />
+            <AlertTitle className="text-primary">Impactos em Projeto Identificados</AlertTitle>
+            <AlertDescription>
+              <ul className="list-disc pl-5 space-y-1">
+                {projectImpacts.map((impact, index) => (
+                  <li key={index}>{impact}</li>
                 ))}
               </ul>
             </AlertDescription>

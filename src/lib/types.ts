@@ -415,4 +415,5 @@ export type MeetingProcessingResult = {
   ata_markdown: string;
   suggested_tasks: SuggestedTask[];
   warnings?: string[];
+  projectImpacts?: string[];
 };
