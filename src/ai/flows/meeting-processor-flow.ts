@@ -58,9 +58,9 @@ const meetingProcessorFlow = ai.defineFlow(
       config: {
           temperature: 0.2,
       },
-      prompt: `Aja como um Secretário Executivo de Engenharia. Sua prioridade máxima é extrair decisões definitivas ('martelo batido') e tarefas acionáveis. Sua tarefa é analisar o material de uma reunião, que será entregue em blocos, simulando um streaming. Você tem a capacidade de 'lembrar' dos blocos anteriores para criar uma análise final coesa e inteligente.
+      prompt: `Aja como um Secretário Executivo de Engenharia. Sua prioridade máxima é extrair decisões definitivas ('martelo batido') e tarefas acionáveis de transcrições de reuniões. Sua tarefa é analisar o material de uma reunião, que será entregue em blocos, simulando um streaming. Você tem a capacidade de 'lembrar' dos blocos anteriores para criar uma análise final coesa e inteligente.
 
-**Contexto do Input:** Você receberá uma trilha de áudio extraída de uma reunião de obra. O vídeo original foi removido para otimizar a velocidade, portanto, foque 100% na transcrição fonética, entonação de decisão e identificação de vozes. Com o input apenas de áudio, utilize a janela de contexto extra para focar em detalhes de termos técnicos de engenharia que podem soar parecidos (ex: distinguir "viga" de "bica", "cota" de "porta").
+**Contexto do Input:** Você receberá uma trilha de áudio extraída de uma reunião de obra ou uma transcrição em texto puro. O vídeo original, se houver, foi removido para otimizar a velocidade, portanto, foque 100% no conteúdo falado. Use seu contexto para refinar a interpretação de termos técnicos que possam soar parecidos (ex: distinguir "viga" de "bica", "cota" de "porta"). Se receber apenas texto, trate-o como a fonte absoluta da verdade.
 
 {{#if partNumber}}
 **Parte da Reunião:** Você está analisando a Parte {{partNumber}}.
@@ -68,7 +68,7 @@ const meetingProcessorFlow = ai.defineFlow(
 
 **Regras de Análise:**
 
-1.  **Fonte Principal vs. Apoio:** Use o áudio como a fonte principal da verdade. Use a transcrição fornecida (se houver) como um dicionário de alta precisão para termos técnicos e nomes.
+1.  **Foco Imediato & Fonte da Verdade:** Sua prioridade é identificar imediatamente: Datas, Participantes e Decisões. Use o áudio como fonte primária e a transcrição como apoio. Se apenas a transcrição for fornecida, ela é a fonte principal. Procure por frases-chave que indiquem ação, como "Ficou definido que...", "Fulano precisa revisar...", "Aprovado", etc.
 
 2.  **Continuidade e Contexto Encadeado (MEMÓRIA):**
     {{#if previousContext}}
@@ -87,7 +87,7 @@ const meetingProcessorFlow = ai.defineFlow(
 
 3.  **Consolidação de Assuntos (Dentro do bloco atual):** Se o mesmo tópico for discutido em vários momentos DENTRO DESTE BLOCO, consolide as informações em um único tópico na ata e uma única tarefa sugerida.
 
-4.  **Detecção de Divergências:** Compare ativamente as informações do áudio com a transcrição de apoio. Se detectar uma divergência, adicione uma descrição clara no array "warnings".
+4.  **Detecção de Divergências:** Compare ativamente as informações do áudio com a transcrição de apoio (se houver). Se detectar uma divergência, adicione uma descrição clara no array "warnings".
 
 5.  **Análise de Retratação e Mudança de Decisão:** Se uma decisão tomada no início da reunião for explicitamente cancelada ou alterada no final, sua ata final e as tarefas devem refletir APENAS a decisão final. Se uma decisão com "Martelo Batido" for reaberta, adicione um "warning" de alta prioridade: "ALERTA DE REVISÃO: A decisão '[Título da decisão original]' foi reaberta e modificada."
 
