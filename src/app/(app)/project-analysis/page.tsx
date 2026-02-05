@@ -94,7 +94,7 @@ export default function ProjectAnalysisPage() {
   if (result) {
     return (
         <>
-          <PageHeader title={`Resultado: ${result.projectId}`} navId="project-analysis">
+          <PageHeader title={`Revisão: ${result.projectId}`} navId="project-analysis">
             <Button onClick={handleReset} variant="outline">
                 <RotateCw className="mr-2"/> Nova Análise
             </Button>

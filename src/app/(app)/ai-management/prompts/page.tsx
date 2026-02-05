@@ -81,7 +81,7 @@ export default function PromptsPage() {
 
   return (
     <>
-      <PageHeader title="Instruções de Trabalho (Prompts)" navId="ai-management">
+      <PageHeader title="Instruções de Trabalho" navId="ai-management">
         {canManage && (
             <Button onClick={() => handleOpenEditDialog()}>
                 <PlusCircle className="mr-2" />

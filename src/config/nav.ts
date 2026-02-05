@@ -65,7 +65,7 @@ export const navItems: NavItem[] = [
     id: 'project-analysis',
     href: '/project-analysis',
     icon: Layers,
-    label: 'Revisor de Pranchas',
+    label: 'Revisor de Pranchas e PDFs',
     color: '240 80% 60%',
   },
   {

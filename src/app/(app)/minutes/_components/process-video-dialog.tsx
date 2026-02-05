@@ -278,7 +278,7 @@ export function ProcessVideoDialog({
             ) : (
               <Upload className="mr-2" />
             )}
-            {loading ? (uploadProgress !== null ? 'Enviando...' : 'Analisando...') : 'Analisar com o Assistente'}
+            {loading ? (uploadProgress !== null ? 'Enviando...' : 'Organizando ata...') : 'Analisar com o Assistente'}
           </Button>
         </DialogFooter>
       </DialogContent>
