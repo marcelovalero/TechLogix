@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/componen
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { FileText, ListTodo, RotateCcw, Save, AlertTriangle, Paperclip, X } from 'lucide-react';
+import { FileText, ListTodo, RotateCcw, Save, AlertTriangle, Paperclip, X, CheckCircle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { createTaskFromSuggestion } from '@/lib/meeting-utils';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -17,30 +17,33 @@ import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { HelperTooltip } from '@/components/ui/helper-tooltip';
 
-// Augment SuggestedTask with a local temporary ID and optional image
 type CuratedTask = SuggestedTask & { tempId: string; localImageUrl?: string };
 
 interface CurationViewProps {
-  result: MeetingProcessingResult;
+  result?: MeetingProcessingResult;
+  ataToEdit?: Ata;
   onSaveAta: (ata: Ata) => void;
   onSaveTask: (task: Task) => void;
   onReset: () => void;
 }
 
-export function CurationView({ result, onSaveAta, onSaveTask, onReset }: CurationViewProps) {
+export function CurationView({ result, ataToEdit, onSaveAta, onSaveTask, onReset }: CurationViewProps) {
   const { toast } = useToast();
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const [activeTaskUploadId, setActiveTaskUploadId] = React.useState<string | null>(null);
-  
-  const [editedMarkdown, setEditedMarkdown] = React.useState(result.ata_markdown);
+
+  const initialMarkdown = React.useMemo(() => ataToEdit?.summary || result?.ata_markdown || '', [ataToEdit, result]);
+  const initialSuggestedTasks = React.useMemo(() => ataToEdit?.suggestedTasks || result?.suggested_tasks || [], [ataToEdit, result]);
+
+  const [editedMarkdown, setEditedMarkdown] = React.useState(initialMarkdown);
   const [tasksToCure, setTasksToCure] = React.useState<CuratedTask[]>(
-    result.suggested_tasks.map(t => ({ ...t, tempId: uuidv4() }))
+    initialSuggestedTasks.map(t => ({ ...t, tempId: uuidv4() }))
   );
   const [selectedTaskIds, setSelectedTaskIds] = React.useState<Set<string>>(
     new Set(tasksToCure.map(t => t.tempId))
   );
   
-  const warnings = result.warnings && result.warnings.length > 0 ? result.warnings : null;
+  const warnings = result?.warnings && result.warnings.length > 0 ? result.warnings : null;
 
   const handleToggleTaskSelection = (taskId: string) => {
     setSelectedTaskIds(prev => {
@@ -54,24 +57,30 @@ export function CurationView({ result, onSaveAta, onSaveTask, onReset }: Curatio
     });
   };
 
-  const handlePublish = () => {
-    // 1. Save the curated meeting minutes (Ata)
+  const handlePublish = (isApprovingAll: boolean) => {
+    const tasksToCreate = isApprovingAll 
+      ? tasksToCure
+      : tasksToCure.filter(t => selectedTaskIds.has(t.tempId));
+
+    if (tasksToCreate.length === 0 && !editedMarkdown.trim()) {
+      toast({ variant: 'destructive', title: 'Nada para publicar', description: 'Edite a ata ou selecione/aprove tarefas para continuar.' });
+      return;
+    }
+    
     const newAta: Ata = {
-        id: `ATA-AI-${uuidv4().substring(0, 8)}`,
-        date: format(new Date(), 'yyyy-MM-dd'),
-        project: "Reunião Processada por IA",
-        discipline: ['IA Gerado'],
-        subject: `Ata da Reunião: ${format(new Date(), 'dd/MM/yyyy')}`,
+        id: ataToEdit?.id || `ATA-AI-${uuidv4().substring(0, 8)}`,
+        date: ataToEdit?.date || format(new Date(), 'yyyy-MM-dd'),
+        project: ataToEdit?.project || "Reunião Processada por IA",
+        discipline: ataToEdit?.discipline || ['IA Gerado'],
+        subject: ataToEdit?.subject || `Ata da Reunião: ${format(new Date(), 'dd/MM/yyyy')}`,
         summary: editedMarkdown,
-        responsibles: [...new Set(result.suggested_tasks.map(t => t.assignee))],
+        responsibles: [...new Set(tasksToCreate.map(t => t.assignee))],
         status: 'Concluído',
         isGenerated: true,
-        suggestedTasks: result.suggested_tasks,
+        suggestedTasks: initialSuggestedTasks,
     };
     onSaveAta(newAta);
     
-    // 2. Create tasks only for the selected suggestions
-    const tasksToCreate = tasksToCure.filter(t => selectedTaskIds.has(t.tempId));
     tasksToCreate.forEach(curatedTask => {
         const newTask = createTaskFromSuggestion(curatedTask, newAta.project, curatedTask.localImageUrl);
         onSaveTask(newTask);
@@ -165,8 +174,8 @@ export function CurationView({ result, onSaveAta, onSaveTask, onReset }: Curatio
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <ListTodo /> 2. Selecione e Edite as Tarefas para Criar
-                <HelperTooltip content="Clique para editar ou remover. Você também pode anexar fotos específicas a cada item antes de publicar." />
+                <ListTodo /> 2. Revise e Aprove as Tarefas Sugeridas
+                 <HelperTooltip content="A IA analisou toda a reunião e propôs esta estrutura. Você pode reescrever qualquer item ou aprovar integralmente para salvar no sistema." />
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3 h-[calc(100vh-30rem)] overflow-y-auto pr-2">
@@ -217,7 +226,14 @@ export function CurationView({ result, onSaveAta, onSaveTask, onReset }: Curatio
             <Card>
                 <CardFooter className="justify-between p-4">
                   <Button variant="ghost" onClick={onReset}><RotateCcw className="mr-2" /> Cancelar e Voltar</Button>
-                  <Button onClick={handlePublish}><Save className="mr-2" /> Publicar Ata e Salvar Tarefas</Button>
+                  <div className="flex gap-2">
+                    <Button onClick={() => handlePublish(true)} variant="secondary">
+                        <CheckCircle className="mr-2" /> Aprovar Tudo
+                    </Button>
+                    <Button onClick={() => handlePublish(false)}>
+                        <Save className="mr-2" /> Publicar com Alterações
+                    </Button>
+                  </div>
                 </CardFooter>
             </Card>
           </div>

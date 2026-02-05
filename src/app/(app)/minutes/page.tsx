@@ -222,7 +222,8 @@ export default function LogbookPage() {
       
       {resultForCuration || ataToCure ? (
         <CurationView 
-          result={resultForCuration!}
+          result={resultForCuration || undefined}
+          ataToEdit={ataToCure || undefined}
           onSaveAta={handleSaveAta}
           onSaveTask={handleSaveTask}
           onReset={() => {
@@ -260,7 +261,7 @@ export default function LogbookPage() {
                                 <BotIcon className="mr-2"/>
                                 Analisar Reunião (IA)
                             </Button>
-                            <HelperTooltip content="Capacidade máxima: vídeos de até 5h. O sistema processa os dados em blocos e funciona de forma mais ágil com vídeos curtos." side="top" />
+                            <HelperTooltip content="O vídeo é enviado de forma segura para o Firebase. Se o upload demorar, verifique sua conexão. O limite é de 5h." side="top" />
                         </div>
                         <Button variant="outline" onClick={() => handleOpenEditAtaDialog()}>
                           <PlusCircle className="mr-2"/>
