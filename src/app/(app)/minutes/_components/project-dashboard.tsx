@@ -12,7 +12,7 @@ import { TasksTable } from "./tasks-table";
 import { TaskFilters } from "./task-filters";
 import type { Task, Ata, TeamMember } from '@/lib/types';
 import { MinutesTable } from './minutes-table';
-import { TeamTable } from '@/app/(app)/team/_components/team-table';
+import { TeamView, type TeamMetric } from './team-view';
 
 type LogbookFilter = 'pendentes' | 'atrasadas' | 'concluidas' | 'todas';
 
@@ -53,14 +53,44 @@ export function ProjectDashboard({
   const projectTasks = useMemo(() => allTasks.filter(t => t.project === project.nome), [allTasks, project.nome]);
   const projectAtas = useMemo(() => allAtas.filter(a => a.project === project.nome), [allAtas, project.nome]);
   
-  const projectTeamMemberIds = useMemo(() => {
-    const memberIds = new Set<string>();
+  // New logic to calculate team metrics for the current project
+  const teamMetrics = useMemo((): TeamMetric[] => {
+    const memberMetrics: Map<string, TeamMetric> = new Map();
+    const hoje = new Date();
+    hoje.setHours(0, 0, 0, 0);
+
+    // Initialize map with all members involved
     projectTasks.forEach(task => {
-        task.assignees.forEach(assignee => memberIds.add(assignee.member.id));
+        task.assignees.forEach(assignee => {
+            if (assignee.member && !memberMetrics.has(assignee.member.id)) {
+                memberMetrics.set(assignee.member.id, {
+                    member: assignee.member,
+                    totalPendentes: 0,
+                    totalAtrasadas: 0,
+                });
+            }
+        });
     });
-    return Array.from(memberIds);
+
+    // Calculate metrics
+    projectTasks.forEach(task => {
+        const isPendente = task.status !== 'Concluído' && task.status !== 'Arquivado';
+        if (isPendente) {
+            const isAtrasada = new Date(task.date).setHours(0, 0, 0, 0) < hoje.getTime();
+            task.assignees.forEach(assignee => {
+                if (assignee.member && memberMetrics.has(assignee.member.id)) {
+                    const metric = memberMetrics.get(assignee.member.id)!;
+                    metric.totalPendentes++;
+                    if (isAtrasada) {
+                        metric.totalAtrasadas++;
+                    }
+                }
+            });
+        }
+    });
+
+    return Array.from(memberMetrics.values());
   }, [projectTasks]);
-  const projectTeamMembers = useMemo(() => allTeamMembers.filter(m => projectTeamMemberIds.includes(m.id)), [allTeamMembers, projectTeamMemberIds]);
 
   const filteredTasks = useMemo(() => {
     const hoje = new Date().setHours(0, 0, 0, 0);
@@ -79,7 +109,7 @@ export function ProjectDashboard({
   
   const tasksConcluidas = useMemo(() => projectTasks.filter(t => t.status === 'Concluído' || t.status === 'Arquivado').length, [projectTasks]);
   const tasksAtrasadas = useMemo(() => projectTasks.filter(t => t.status !== 'Concluído' && t.status !== 'Arquivado' && new Date(t.date).setHours(0, 0, 0, 0) < new Date().setHours(0, 0, 0, 0)).length, [projectTasks]);
-  const pendenciasExternas = useMemo(() => projectTasks.filter(t => t.status === 'Pendente' && t.responsibles.some(r => !allTeamMembers.find(m => m.name === r && m.company === 'Berton Engenharia'))).length, [projectTasks, allTeamMembers]);
+  const pendenciasExternas = useMemo(() => teamMetrics.filter(m => m.member.company !== 'Berton Engenharia').reduce((acc, curr) => acc + curr.totalPendentes, 0), [teamMetrics]);
   const healthPercentage = projectTasks.length > 0 ? (tasksConcluidas / projectTasks.length) * 100 : 100;
 
   return (
@@ -147,12 +177,7 @@ export function ProjectDashboard({
             </Card>
           )}
            {activeTab === 'equipe' && (
-            <Card>
-              <CardHeader><CardTitle>Equipe Envolvida na Obra</CardTitle></CardHeader>
-              <CardContent>
-                <TeamTable data={projectTeamMembers} onEdit={onEditMember} />
-              </CardContent>
-            </Card>
+             <TeamView teamData={teamMetrics} />
           )}
         </div>
 
