@@ -4,7 +4,6 @@ import * as React from 'react';
 import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { tasks as initialTasks, atas as initialAtas, teamMembers as initialTeamMembers } from '@/lib/data';
-import { portfolioProjects as initialPortfolioProjects } from '@/lib/portfolio-data';
 import type { Task, TaskStatus, Ata, Assignee, MeetingProcessingResult, TeamMember, PortfolioProject } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { PlusCircle, NotebookPen, Bell, Video } from 'lucide-react';
@@ -78,8 +77,6 @@ export default function LogbookPage() {
   // State for the main tasks view filter
   const [logbookFilter, setLogbookFilter] = React.useState<LogbookFilter>('pendentes');
   
-  const [portfolioProjects, setPortfolioProjects] = React.useState<PortfolioProject[]>(initialPortfolioProjects);
-
 
   const triggerNotification = () => {
     storageService.save('new-task-notification', 'true');
@@ -97,11 +94,6 @@ export default function LogbookPage() {
 
     const storedMembers = storageService.get<TeamMember[]>('teamMembersData');
     if (storedMembers) setAllTeamMembers(storedMembers);
-    
-    const storedPortfolioProjects = storageService.get<PortfolioProject[]>('portfolioProjectsData');
-    if (storedPortfolioProjects) {
-      setPortfolioProjects(storedPortfolioProjects);
-    }
   }, []);
 
   // Save state to localStorage whenever it changes
@@ -117,10 +109,6 @@ export default function LogbookPage() {
     storageService.save('teamMembersData', allTeamMembers);
   }, [allTeamMembers]);
   
-  React.useEffect(() => {
-    storageService.save('portfolioProjectsData', portfolioProjects);
-  }, [portfolioProjects]);
-
   // --- Task Management ---
   const handleOpenEditTaskDialog = (task: Task | null = null) => {
     setTaskToEdit(task);
@@ -256,22 +244,22 @@ export default function LogbookPage() {
     const allowedProjects = projectService.getProjectsByUser(currentUser.id, currentUser.role);
 
     return allowedProjects.map((project, index) => {
-        const projectTasks = tasks.filter(t => t.project === project.projectName);
+        const projectTasks = tasks.filter(t => t.project === project.id);
         const atrasos = projectTasks.filter(t => new Date(t.date) < hoje && t.status !== 'Concluído' && t.status !== 'Arquivado').length;
         const pendencias = projectTasks.filter(t => t.status !== 'Concluído' && t.status !== 'Arquivado').length;
         const concluidas = projectTasks.filter(t => t.status === 'Concluído' || t.status === 'Arquivado').length;
         const codigo = `OBR-${(index + 1).toString().padStart(3, '0')}`;
 
         return {
-            id: project.projectName,
-            nome: project.projectName,
+            id: project.id!,
+            nome: project.projectName!,
             atrasos,
             pendencias,
             concluidas,
             codigo,
         };
     });
-  }, [tasks, portfolioProjects, currentUser.id, currentUser.role]);
+  }, [tasks, currentUser.id, currentUser.role]);
 
   const filteredLogbookTasks = React.useMemo(() => {
     const hoje = new Date().setHours(0, 0, 0, 0);
@@ -361,7 +349,7 @@ export default function LogbookPage() {
             <TabsTrigger value="logbook">Logbook Geral</TabsTrigger>
           </TabsList>
           <TabsContent value="obras">
-              <ProjectSelector projects={projectSummaries} onSelect={(projectId) => setSelectedProject({ id: projectId, nome: projectId })} />
+              <ProjectSelector projects={projectSummaries} onSelect={(projectId) => setSelectedProject({ id: projectId, nome: projectSummaries.find(p=>p.id === projectId)?.nome || projectId })} />
           </TabsContent>
           <TabsContent value="logbook" className="flex-1 flex flex-col">
               <TaskFilters 
