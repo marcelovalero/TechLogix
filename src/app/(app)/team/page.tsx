@@ -4,13 +4,14 @@ import * as React from 'react';
 import { PlusCircle, Users, Building } from 'lucide-react';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { TeamTable } from './_components/team-table';
 import { teamMembers as initialTeamMembers } from '@/lib/data';
 import type { TeamMember } from '@/lib/types';
 import { EditMemberDialog } from './_components/edit-member-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { storageService } from '@/services/storageService';
+import { WorkloadDashboard } from './_components/workload-dashboard';
 
 export default function TeamPage() {
   const [teamMembers, setTeamMembers] = React.useState<TeamMember[]>(initialTeamMembers);
@@ -85,14 +86,20 @@ export default function TeamPage() {
             </Button>
         </div>
       </PageHeader>
-      <Card>
-        <CardHeader>
-          <CardTitle>Membros da Equipe</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <TeamTable data={filteredMembers} onEdit={handleOpenDialog} />
-        </CardContent>
-      </Card>
+      
+      <div className="space-y-8">
+        <WorkloadDashboard />
+        
+        <Card>
+          <CardHeader>
+            <CardTitle>Lista de Colaboradores</CardTitle>
+            <CardDescription>Gerencie as informações de contato e permissões de cada membro.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <TeamTable data={filteredMembers} onEdit={handleOpenDialog} />
+          </CardContent>
+        </Card>
+      </div>
 
       <EditMemberDialog
         open={isDialogOpen}
