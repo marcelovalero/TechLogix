@@ -3,7 +3,8 @@
 import * as React from 'react';
 import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { tasks as initialTasks, atas as initialAtas, teamMembers as initialTeamMembers, portfolioProjects as initialPortfolioProjects } from '@/lib/data';
+import { tasks as initialTasks, atas as initialAtas, teamMembers as initialTeamMembers } from '@/lib/data';
+import { portfolioProjects as initialPortfolioProjects } from '@/lib/portfolio-data';
 import type { Task, TaskStatus, Ata, Assignee, MeetingProcessingResult, TeamMember, PortfolioProject } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { PlusCircle, NotebookPen, Bell } from 'lucide-react';
