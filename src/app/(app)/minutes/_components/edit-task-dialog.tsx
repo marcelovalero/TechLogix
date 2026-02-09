@@ -27,7 +27,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Checkbox } from '@/components/ui/checkbox';
 import type { Task, TaskPriority, TeamMember, Assignee } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
-import { PlusCircle, ChevronDown, Upload, X } from 'lucide-react';
+import { PlusCircle, ChevronDown, Upload, X, Tag, CalendarIcon, User2, AlertCircle } from 'lucide-react';
 import { disciplines, teamMembers } from '@/lib/data';
 
 interface EditTaskDialogProps {
@@ -152,129 +152,107 @@ export function EditTaskDialog({ open, onOpenChange, task, onSave }: EditTaskDia
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <PlusCircle className="w-6 h-6 text-primary" />
-            {isEditing ? 'Editar Tarefa' : 'Adicionar Nova Tarefa'}
+            {isEditing ? 'Editar Tarefa' : 'Registrar Tarefa de Governança'}
           </DialogTitle>
           <DialogDescription>
-            Preencha os detalhes da tarefa para o logbook.
+            {isEditing ? 'Edite os detalhes da tarefa abaixo.' : 'Preencha os dados técnicos para o controle de governança.'}
           </DialogDescription>
         </DialogHeader>
-        <div className="grid gap-4 py-4 max-h-[60vh] overflow-y-auto pr-4">
-          {/* Subject */}
+        <div className="space-y-6 py-4 max-h-[60vh] overflow-y-auto pr-4">
+          
           <div className="space-y-2">
-            <Label htmlFor="subject">Tarefa (Título)</Label>
-            <Input id="subject" value={formData.subject || ''} onChange={(e) => handleChange('subject', e.target.value)} placeholder="Do que se trata a tarefa?" />
+            <Label htmlFor="subject" className="text-muted-foreground font-bold text-xs uppercase tracking-wider">Título da Tarefa</Label>
+            <Input id="subject" value={formData.subject || ''} onChange={(e) => handleChange('subject', e.target.value)} placeholder="Ex: Conferência de armadura do bloco B" className="h-12" />
           </div>
 
-          {/* Project & Date */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid md:grid-cols-2 gap-6">
             <div className="space-y-2">
-                <Label htmlFor="project">Projeto</Label>
-                <Input id="project" value={formData.project || ''} onChange={(e) => handleChange('project', e.target.value)} placeholder="Nome do Projeto"/>
+              <Label htmlFor="project" className="text-muted-foreground font-bold text-xs uppercase tracking-wider">Projeto</Label>
+              <Input id="project" value={formData.project || ''} onChange={(e) => handleChange('project', e.target.value)} placeholder="Nome do Projeto" className="h-11"/>
             </div>
             <div className="space-y-2">
-                <Label htmlFor="date">Prazo</Label>
-                <Input id="date" type="date" value={formData.date || ''} onChange={(e) => handleChange('date', e.target.value)} />
+                <Label htmlFor="date" className="text-muted-foreground font-bold text-xs uppercase tracking-wider flex items-center gap-2"><CalendarIcon size={14}/>Prazo de Entrega</Label>
+                <Input id="date" type="date" value={formData.date || ''} onChange={(e) => handleChange('date', e.target.value)} className="h-11" />
             </div>
           </div>
           
-          {/* Summary / Description */}
           <div className="space-y-2">
-            <Label htmlFor="summary">Descrição da Tarefa</Label>
-            <Textarea id="summary" value={formData.summary || ''} onChange={(e) => handleChange('summary', e.target.value)} placeholder="Descreva a tarefa em mais detalhes..." />
+            <Label className="text-muted-foreground font-bold text-xs uppercase tracking-wider">Notas Adicionais</Label>
+            <Textarea 
+              id="summary" 
+              value={formData.summary || ''} 
+              onChange={(e) => handleChange('summary', e.target.value)} 
+              placeholder="Detalhes técnicos que ajudam na curadoria..." 
+              className="min-h-[100px]"
+            />
           </div>
 
-           {/* Image Attachment */}
           <div className="space-y-2">
-            <Label htmlFor="image">Anexar Evidência (Opcional)</Label>
-            <div className="col-span-3">
-              <Input
-                id="image-upload"
-                type="file"
-                accept="image/*"
-                onChange={handleImageChange}
-                className="hidden"
-                ref={fileInputRef}
-              />
-              {imagePreview ? (
-                <div className="relative w-full h-40 border rounded-md">
-                   <Image src={imagePreview} alt="Preview" layout="fill" objectFit="contain" className="rounded-md" />
-                   <Button 
-                    variant="destructive" 
-                    size="icon" 
-                    className="absolute top-2 right-2 h-6 w-6"
-                    onClick={() => {
-                      setImagePreview(null);
-                      if (fileInputRef.current) fileInputRef.current.value = '';
-                    }}
-                   >
-                     <X className="h-4 w-4" />
-                   </Button>
+            <Label className="text-muted-foreground font-bold text-xs uppercase tracking-wider">Anexar Evidência (Opcional)</Label>
+            <Input id="image-upload" type="file" accept="image/*" onChange={handleImageChange} className="hidden" ref={fileInputRef} />
+            {imagePreview ? (
+              <div className="relative w-full h-40 border rounded-md">
+                  <Image src={imagePreview} alt="Preview" layout="fill" objectFit="contain" className="rounded-md" />
+                  <Button variant="destructive" size="icon" className="absolute top-2 right-2 h-6 w-6" onClick={() => { setImagePreview(null); if (fileInputRef.current) fileInputRef.current.value = ''; }}>
+                    <X className="h-4 w-4" />
+                  </Button>
+              </div>
+            ) : (
+              <Button variant="outline" className="w-full h-40 border-dashed" onClick={() => fileInputRef.current?.click()}>
+                <div className="flex flex-col items-center gap-2 text-muted-foreground">
+                  <Upload className="w-8 h-8" />
+                  <span>Adicionar Imagem</span>
                 </div>
-              ) : (
-                <Button
-                  variant="outline"
-                  className="w-full h-40 border-dashed"
-                  onClick={() => fileInputRef.current?.click()}
-                >
-                  <div className="flex flex-col items-center gap-2 text-muted-foreground">
-                    <Upload className="w-8 h-8" />
-                    <span>Adicionar Imagem</span>
-                  </div>
-                </Button>
-              )}
+              </Button>
+            )}
+          </div>
+          
+          <div className="grid md:grid-cols-2 gap-6">
+            <div className="space-y-2">
+              <Label className="text-muted-foreground font-bold text-xs uppercase tracking-wider flex items-center gap-2"><AlertCircle size={14}/>Prioridade</Label>
+              <Select value={formData.priority} onValueChange={(value: TaskPriority) => handleChange('priority', value)}>
+                  <SelectTrigger className="h-11"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                      <SelectItem value="High">Alta</SelectItem>
+                      <SelectItem value="Medium">Média</SelectItem>
+                      <SelectItem value="Low">Baixa</SelectItem>
+                      <SelectItem value="None">Nenhuma</SelectItem>
+                  </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label className="text-muted-foreground font-bold text-xs uppercase tracking-wider flex items-center gap-2"><Tag size={14}/>Disciplinas Técnicas</Label>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button variant="outline" className="w-full justify-between font-normal h-11">
+                    <span className='truncate pr-2'>
+                      {formData.discipline && formData.discipline.length > 0
+                        ? formData.discipline.join(', ')
+                        : 'Selecionar...'}
+                    </span>
+                    <ChevronDown className="h-4 w-4 opacity-50 flex-shrink-0" />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" align="start">
+                  <ScrollArea className="h-60"><div className="p-4 space-y-2">
+                    {disciplineOptions.map((option) => (
+                      <div key={option} className="flex items-center space-x-2">
+                        <Checkbox id={`d-${option}`} checked={formData.discipline?.includes(option)} onCheckedChange={() => handleMultiSelectChange('discipline', option)}/>
+                        <Label htmlFor={`d-${option}`} className="font-normal cursor-pointer w-full">{option}</Label>
+                      </div>
+                    ))}
+                  </div></ScrollArea>
+                </PopoverContent>
+              </Popover>
             </div>
           </div>
-
-          {/* Priority & Disciplines */}
-          <div className="grid grid-cols-2 gap-4">
+          
+          <div className="grid md:grid-cols-2 gap-6">
               <div className="space-y-2">
-                <Label>Prioridade</Label>
-                <Select value={formData.priority} onValueChange={(value: TaskPriority) => handleChange('priority', value)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="High">Alta</SelectItem>
-                        <SelectItem value="Medium">Média</SelectItem>
-                        <SelectItem value="Low">Baixa</SelectItem>
-                        <SelectItem value="None">Nenhuma</SelectItem>
-                    </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <Label>Disciplinas</Label>
+                <Label className="text-muted-foreground font-bold text-xs uppercase tracking-wider flex items-center gap-2"><User2 size={14}/>Designados (Quem executa)</Label>
                 <Popover>
                   <PopoverTrigger asChild>
-                    <Button variant="outline" className="w-full justify-between font-normal">
-                      <span className='truncate pr-2'>
-                        {formData.discipline && formData.discipline.length > 0
-                          ? formData.discipline.join(', ')
-                          : 'Selecionar...'}
-                      </span>
-                      <ChevronDown className="h-4 w-4 opacity-50 flex-shrink-0" />
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" align="start">
-                    <ScrollArea className="h-60">
-                      <div className="p-4 space-y-2">
-                        {disciplineOptions.map((option) => (
-                          <div key={option} className="flex items-center space-x-2">
-                            <Checkbox id={`d-${option}`} checked={formData.discipline?.includes(option)} onCheckedChange={() => handleMultiSelectChange('discipline', option)}/>
-                            <Label htmlFor={`d-${option}`} className="font-normal cursor-pointer w-full">{option}</Label>
-                          </div>
-                        ))}
-                      </div>
-                    </ScrollArea>
-                  </PopoverContent>
-                </Popover>
-              </div>
-          </div>
-
-          {/* Assignees & Responsibles */}
-          <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label>Designados</Label>
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button variant="outline" className="w-full justify-between font-normal">
+                    <Button variant="outline" className="w-full justify-between font-normal h-11">
                       <span className='truncate pr-2'>
                         {formData.assignees && formData.assignees.length > 0
                           ? formData.assignees.map(a => a.member.name).join(', ')
@@ -284,24 +262,22 @@ export function EditTaskDialog({ open, onOpenChange, task, onSave }: EditTaskDia
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" align="start">
-                    <ScrollArea className="h-60">
-                      <div className="p-4 space-y-2">
-                        {teamMemberOptions.map((member) => (
-                          <div key={member.id} className="flex items-center space-x-2">
-                            <Checkbox id={`a-${member.id}`} checked={formData.assignees?.some(a => a.member.id === member.id)} onCheckedChange={() => handleAssigneeChange(member)}/>
-                            <Label htmlFor={`a-${member.id}`} className="font-normal cursor-pointer w-full">{member.name}</Label>
-                          </div>
-                        ))}
-                      </div>
-                    </ScrollArea>
+                    <ScrollArea className="h-60"><div className="p-4 space-y-2">
+                      {teamMemberOptions.map((member) => (
+                        <div key={member.id} className="flex items-center space-x-2">
+                          <Checkbox id={`a-${member.id}`} checked={formData.assignees?.some(a => a.member.id === member.id)} onCheckedChange={() => handleAssigneeChange(member)}/>
+                          <Label htmlFor={`a-${member.id}`} className="font-normal cursor-pointer w-full">{member.name}</Label>
+                        </div>
+                      ))}
+                    </div></ScrollArea>
                   </PopoverContent>
                 </Popover>
               </div>
               <div className="space-y-2">
-                <Label>Responsáveis</Label>
+                <Label className="text-muted-foreground font-bold text-xs uppercase tracking-wider flex items-center gap-2"><User2 size={14}/>Responsáveis (Quem responde)</Label>
                 <Popover>
                   <PopoverTrigger asChild>
-                    <Button variant="outline" className="w-full justify-between font-normal">
+                    <Button variant="outline" className="w-full justify-between font-normal h-11">
                       <span className='truncate pr-2'>
                         {formData.responsibles && formData.responsibles.length > 0
                           ? formData.responsibles.join(', ')
@@ -311,27 +287,26 @@ export function EditTaskDialog({ open, onOpenChange, task, onSave }: EditTaskDia
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" align="start">
-                    <ScrollArea className="h-60">
-                      <div className="p-4 space-y-2">
-                        {teamMemberOptions.map((member) => (
-                          <div key={member.id} className="flex items-center space-x-2">
-                            <Checkbox id={`r-${member.id}`} checked={formData.responsibles?.includes(member.name)} onCheckedChange={() => handleMultiSelectChange('responsibles', member.name)}/>
-                            <Label htmlFor={`r-${member.id}`} className="font-normal cursor-pointer w-full">{member.name}</Label>
-                          </div>
-                        ))}
-                      </div>
-                    </ScrollArea>
+                    <ScrollArea className="h-60"><div className="p-4 space-y-2">
+                      {teamMemberOptions.map((member) => (
+                        <div key={member.id} className="flex items-center space-x-2">
+                          <Checkbox id={`r-${member.id}`} checked={formData.responsibles?.includes(member.name)} onCheckedChange={() => handleMultiSelectChange('responsibles', member.name)}/>
+                          <Label htmlFor={`r-${member.id}`} className="font-normal cursor-pointer w-full">{member.name}</Label>
+                        </div>
+                      ))}
+                    </div></ScrollArea>
                   </PopoverContent>
                 </Popover>
               </div>
           </div>
-
         </div>
-        <DialogFooter>
+        <DialogFooter className="border-t pt-4">
           <DialogClose asChild>
-            <Button type="button" variant="outline">Cancelar</Button>
+            <Button type="button" variant="outline">
+              Cancelar
+            </Button>
           </DialogClose>
-          <Button type="button" onClick={handleSave}>Salvar Tarefa</Button>
+          <Button type="button" onClick={handleSave} className="h-11 px-8 rounded-lg">Salvar no Logbook</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
