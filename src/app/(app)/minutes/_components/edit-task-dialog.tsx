@@ -37,7 +37,7 @@ interface EditTaskDialogProps {
   onSave: (task: Task) => void;
 }
 
-const defaultTask: Omit<Task, 'id' | 'status' | 'comments'> = {
+const defaultTask: Omit<Task, 'id' | 'status' | 'comments' | 'origin'> = {
   date: new Date().toISOString().split('T')[0],
   project: '',
   discipline: [],
@@ -108,7 +108,7 @@ export function EditTaskDialog({ open, onOpenChange, task, onSave }: EditTaskDia
       comments: task?.comments || [],
       ...defaultTask,
       ...formData,
-      isGenerated: task?.isGenerated ?? false,
+      origin: task?.origin || 'manual',
     } as Task;
 
     onSave(newTask);

@@ -156,6 +156,7 @@ export const tasks: Task[] = [
     priority: 'High',
     assignees: teamMembers.filter(m => ['Cyrela Produto'].includes(m.company)).map(member => ({ member, status: 'Concluído' })),
     comments: [],
+    origin: 'ata',
   },
   {
     id: 'ATA01-2',
@@ -169,6 +170,7 @@ export const tasks: Task[] = [
     priority: 'Medium',
     assignees: teamMembers.filter(m => ['Cyrela Produto'].includes(m.company)).map(member => ({ member, status: 'Concluído' })),
     comments: [],
+    origin: 'ata',
   },
   {
     id: 'ATA01-3',
@@ -182,6 +184,7 @@ export const tasks: Task[] = [
     priority: 'High',
     assignees: teamMembers.filter(m => ['Berton Engenharia', 'Cyrela Produto'].includes(m.company)).map(member => ({ member, status: 'Pendente' })),
     comments: [],
+    origin: 'ata',
   },
   {
     id: 'ATA01-4',
@@ -195,6 +198,7 @@ export const tasks: Task[] = [
     priority: 'Medium',
     assignees: teamMembers.filter(m => ['Berton Engenharia'].includes(m.company)).map(member => ({ member, status: 'Concluído' })),
     comments: [],
+    origin: 'ata',
   },
   {
     id: 'ATA01-5',
@@ -208,6 +212,7 @@ export const tasks: Task[] = [
     priority: 'High',
     assignees: teamMembers.filter(m => ['Berton Engenharia'].includes(m.company)).map(member => ({ member, status: 'Pendente' })),
     comments: [],
+    origin: 'ata',
   },
    {
     id: 'ATA02-1',
@@ -221,6 +226,7 @@ export const tasks: Task[] = [
     priority: 'Medium',
     assignees: teamMembers.filter(m => m.company === 'MCAA').map(member => ({ member, status: 'Pendente' })),
     comments: [],
+    origin: 'manual',
   },
   {
     id: 'ATA02-2',
@@ -234,6 +240,7 @@ export const tasks: Task[] = [
     priority: 'High',
     assignees: teamMembers.filter(m => m.company === 'MCAA').map((member, index) => ({ member, status: index % 2 === 0 ? 'Concluído' : 'Pendente' })),
     comments: [],
+    origin: 'manual',
   },
   {
     id: 'ATA03-1',
@@ -247,6 +254,7 @@ export const tasks: Task[] = [
     priority: 'High',
     assignees: teamMembers.filter(m => m.company === 'Berton Engenharia').map(member => ({ member, status: 'Pendente' })),
     comments: [],
+    origin: 'ata',
   },
   {
     id: 'ARCH01',
@@ -260,6 +268,7 @@ export const tasks: Task[] = [
     priority: 'High',
     assignees: teamMembers.filter(m => m.company === 'Berton Engenharia').map(member => ({ member, status: 'Concluído' })),
     comments: [],
+    origin: 'manual',
   },
   {
     id: 'ARCH02',
@@ -273,6 +282,7 @@ export const tasks: Task[] = [
     priority: 'Medium',
     assignees: teamMembers.filter(m => m.id === 'TM04').map(member => ({ member, status: 'Concluído' })),
     comments: [],
+    origin: 'manual',
   },
   {
     id: 'ARCH03',
@@ -286,6 +296,7 @@ export const tasks: Task[] = [
     priority: 'High',
     assignees: teamMembers.filter(m => m.id === 'TM05').map(member => ({ member, status: 'Concluído' })),
     comments: [],
+    origin: 'manual',
   },
   {
     id: 'ARCH04',
@@ -299,6 +310,7 @@ export const tasks: Task[] = [
     priority: 'Low',
     assignees: teamMembers.filter(m => m.company === 'MCAA').map(member => ({ member, status: 'Concluído' })),
     comments: [],
+    origin: 'ata',
   },
 ];
 
@@ -1040,7 +1052,7 @@ export const checklists: Checklist[] = [
   { id: 'HID-125', disciplineId: 'HID', name: 'Banheira - modelo e dimensões compatíveis com catálogo.', description: '', status: 'pending' },
   { id: 'HID-126', disciplineId: 'HID', name: 'Banheira - declividade banheira X ralo de aproximadamente 4 %.', description: '', status: 'pending' },
   { id: 'HID-127', disciplineId: 'HID', name: 'Esgoto - considerar saída de esgoto para ralo de 50 mm e ralo 75mm.', description: '', status: 'pending' },
-  { id: 'HID-128', disciplineId: 'HID', name: 'Verificar ralo no banheiro fora do box (seco) e no box.', description: '', status: 'pending' },
+  { id: 'HID-128', disciplineId: 'HID', name: 'Verificar ralo do banheiro fora do box (seco) e no box.', description: '', status: 'pending' },
   { id: 'HID-129', disciplineId: 'HID', name: 'Checar altura dos pontos de esgoto e água fria com caderno de diretrizes e compatibilizar com indicação de vedações.', description: '', status: 'pending' },
   { id: 'HID-130', disciplineId: 'HID', name: 'Evitar posicionar vaso sanitário nas paredes com vigas de transição ou em frente a pilares para não engrossar a alvenaria, em função da passagem da prumada de água fria.', description: '', status: 'pending' },
   { id: 'HID-131', disciplineId: 'HID', name: 'Ver necessidade de válvula redutora de pressão: diminuir a posição em 02 pavimentos para diminuir pressão.', description: '', status: 'pending' },

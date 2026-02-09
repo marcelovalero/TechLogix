@@ -30,7 +30,7 @@ export const createTaskFromSuggestion = (suggestedTask: SuggestedTask, project: 
     assignees: assignees,
     priority: suggestedTask.priority || 'Medium',
     comments: [],
-    isGenerated: true,
+    origin: 'ata',
     imageUrl: imageUrl,
     imageHint: imageUrl ? 'task evidence' : undefined,
   };

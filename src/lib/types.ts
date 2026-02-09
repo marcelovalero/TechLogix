@@ -99,7 +99,7 @@ export type Task = {
   priority: TaskPriority;
   assignees: Assignee[];
   comments: Comment[];
-  isGenerated?: boolean;
+  origin: 'manual' | 'ata';
   imageUrl?: string;
   imageHint?: string;
 };
