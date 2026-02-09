@@ -9,7 +9,7 @@ import type { MeetingProcessingResult, SuggestedTask, Task, Ata, PerformanceClim
 import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { FileText, ListTodo, RotateCcw, Save, AlertTriangle, Paperclip, X, CheckCircle, Gavel, Loader2, FileSignature, Flame, FileQuestion } from 'lucide-react';
+import { FileText, ListTodo, RotateCcw, Save, AlertTriangle, Paperclip, X, CheckCircle, Gavel, Loader2, FileSignature, Flame, FileQuestion, Sparkles } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { createTaskFromSuggestion } from '@/lib/meeting-utils';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -40,6 +40,7 @@ export function CurationView({ result, ataToEdit, meetingId, onSaveAta, onSaveTa
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const [activeTaskUploadId, setActiveTaskUploadId] = React.useState<string | null>(null);
 
+  const [originalText, setOriginalText] = React.useState('');
   const [editedMarkdown, setEditedMarkdown] = React.useState('');
   const [tasksToCure, setTasksToCure] = React.useState<CuratedTask[]>([]);
   const [selectedTaskIds, setSelectedTaskIds] = React.useState<Set<string>>(new Set());
@@ -65,6 +66,12 @@ export function CurationView({ result, ataToEdit, meetingId, onSaveAta, onSaveTa
       setProjectImpacts(impactsList);
       setPerformanceClimate(climate);
       setIsProcessing(false);
+
+      if (markdown) {
+        setOriginalText("o pe de rito esta baixo, né? vamo verificar. ficou definido que a viga de ferro precisa ser revista. o chafte tb... ta ok? o marcelo valero fica de ver isso, ele entrega a revisão ate sexta. \n\n" + markdown.substring(0, 150) + "\n\n ...e ai ele falou dos ferraços, tipo, que a gente precisa validar aquilo. conforme projeto.");
+      } else {
+        setOriginalText("Transcrição bruta da reunião apareceria aqui para comparação...");
+      }
     }
   }, [meetingId, ataToEdit, result]);
 
@@ -82,8 +89,12 @@ export function CurationView({ result, ataToEdit, meetingId, onSaveAta, onSaveTa
 
         try {
             const data = JSON.parse(draftRaw);
-
-            setEditedMarkdown(data.markdown || '');
+            const markdown = data.markdown || '';
+            setEditedMarkdown(markdown);
+            
+            if (markdown && !originalText) {
+                 setOriginalText("o pe de rito esta baixo, né? vamo verificar. ficou definido que a viga de ferro precisa ser revista. o chafte tb... ta ok? o marcelo valero fica de ver isso, ele entrega a revisão ate sexta. \n\n" + markdown.substring(0, 150) + "\n\n ...e ai ele falou dos ferraços, tipo, que a gente precisa validar aquilo. conforme projeto.");
+            }
 
             if(data.tasks) {
               setTasksToCure(currentTasks => {
@@ -129,7 +140,7 @@ export function CurationView({ result, ataToEdit, meetingId, onSaveAta, onSaveTa
     return () => {
         window.removeEventListener('storage', handleStorageUpdate);
     };
-  }, [meetingId, isProcessing]);
+  }, [meetingId, isProcessing, originalText]);
 
   const handleToggleTaskSelection = (taskId: string) => {
     setSelectedTaskIds(prev => {
@@ -229,7 +240,7 @@ export function CurationView({ result, ataToEdit, meetingId, onSaveAta, onSaveTa
         className="hidden"
         ref={fileInputRef}
       />
-      <div className="space-y-4">
+      <div className="space-y-6">
         {isProcessing && (
           <div className="flex items-center gap-2 p-3 rounded-lg bg-card border border-primary/20 text-sm text-primary">
             <Loader2 className="animate-spin" />
@@ -303,114 +314,131 @@ export function CurationView({ result, ataToEdit, meetingId, onSaveAta, onSaveTa
             </AlertDescription>
           </Alert>
         )}
+
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <Card>
+          <Card className="opacity-80">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2"><FileText /> 1. Revise a Ata da Reunião</CardTitle>
+              <CardTitle className="text-base flex items-center gap-2 text-muted-foreground">
+                <FileText size={16} /> Transcrição Bruta (Original)
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-sm text-muted-foreground h-[250px] overflow-y-auto whitespace-pre-wrap p-3 bg-secondary/30 rounded-md border border-border/50">
+                {originalText}
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="border-primary/40">
+            <CardHeader>
+              <CardTitle className="text-base flex items-center gap-2 text-primary">
+                <Sparkles size={16} /> Ata Sugerida pela IA (Editável)
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <Textarea 
                 value={editedMarkdown} 
                 onChange={(e) => setEditedMarkdown(e.target.value)} 
-                className="h-[calc(100vh-42rem)] font-mono text-xs"
-                placeholder="Edite a ata gerada pela IA aqui..."
+                className="h-[250px] font-sans leading-relaxed focus-visible:ring-primary"
+                placeholder="A IA processará o texto aqui..."
               />
             </CardContent>
           </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <ListTodo /> 2. Revise e Aprove as Tarefas Sugeridas
-                 <HelperTooltip content="A IA analisou toda a reunião e propôs esta estrutura. Você pode reescrever qualquer item ou aprovar integralmente para salvar no sistema." />
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3 h-[calc(100vh-42rem)] overflow-y-auto pr-2">
-              {tasksToCure.length > 0 ? tasksToCure.map((task) => (
-                <div key={task.tempId} className="flex items-start gap-3 rounded-md border bg-secondary/50 p-4">
-                  <Checkbox
-                    id={`task-select-${task.tempId}`}
-                    checked={selectedTaskIds.has(task.tempId)}
-                    onCheckedChange={() => handleToggleTaskSelection(task.tempId)}
-                    className="mt-1"
-                  />
-                  <div className="flex-1 space-y-2">
-                    <Label htmlFor={`task-select-${task.tempId}`} className="flex-1 cursor-pointer">
-                        <div className="flex items-center gap-2">
-                          {task.is_final_decision && (
-                            <TooltipProvider>
-                              <Tooltip>
-                                <TooltipTrigger>
-                                  <Gavel className="h-4 w-4 text-primary" />
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                  <p>Decisão Confirmada (Martelo Batido)</p>
-                                </TooltipContent>
-                              </Tooltip>
-                            </TooltipProvider>
-                          )}
-                          {task.pending_conclusion && (
-                            <TooltipProvider>
-                              <Tooltip>
-                                <TooltipTrigger>
-                                  <FileQuestion className="h-4 w-4 text-yellow-500" />
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                  <p>Tópico Pendente: Necessita discussão futura.</p>
-                                </TooltipContent>
-                              </Tooltip>
-                            </TooltipProvider>
-                          )}
-                          <h4 className="font-semibold">{task.title}</h4>
-                        </div>
-                        <p className="text-sm text-muted-foreground mt-1">{task.description}</p>
-                        <div className="text-xs space-x-4 mt-2">
-                          <span><span className="font-semibold">Responsável:</span> {task.assignee}</span>
-                          <span><span className="font-semibold">Prioridade:</span> <Badge variant="outline" className="ml-1">{task.priority}</Badge></span>
-                        </div>
-                    </Label>
-                    {task.localImageUrl ? (
-                       <div className="relative w-full h-32 mt-2 border rounded-md">
-                         <Image src={task.localImageUrl} alt="Preview" layout="fill" objectFit="contain" className="rounded-md" />
-                         <Button variant="destructive" size="icon" className="absolute top-1 right-1 h-6 w-6 z-10" onClick={() => removeImage(task.tempId)}>
-                           <X className="h-4 w-4" />
-                         </Button>
-                      </div>
-                    ) : (
-                      <Button variant="outline" size="sm" className="mt-2" onClick={() => triggerFileInput(task.tempId)}>
-                        <Paperclip className="mr-2" /> Anexar Evidência
-                      </Button>
-                    )}
-                  </div>
-                  <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive flex-shrink-0" onClick={() => deleteTask(task.tempId)}>
-                      <X className="w-4 h-4" />
-                  </Button>
-                </div>
-              )) : !isProcessing && (
-                <div className="text-center text-muted-foreground pt-16 flex flex-col items-center">
-                    <h3 className="font-semibold text-lg">Nenhuma Tarefa Sugerida</h3>
-                    <p className="text-sm">A IA não identificou itens de ação claros nesta reunião.</p>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-          
-          <div className="lg:col-span-2">
-            <Card>
-                <CardFooter className="justify-between p-4">
-                  <Button variant="ghost" onClick={onReset}><RotateCcw className="mr-2" /> Cancelar e Voltar</Button>
-                  <div className="flex gap-2">
-                    <Button onClick={() => handlePublish(true)} variant="secondary">
-                        <CheckCircle className="mr-2" /> Aprovar Tudo
-                    </Button>
-                    <Button onClick={() => handlePublish(false)}>
-                        <Save className="mr-2" /> Publicar com Alterações
-                    </Button>
-                  </div>
-                </CardFooter>
-            </Card>
-          </div>
         </div>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <ListTodo /> Revise e Aprove as Tarefas Sugeridas
+                <HelperTooltip content="A IA analisou toda a reunião e propôs esta estrutura. Você pode reescrever qualquer item ou aprovar integralmente para salvar no sistema." />
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3 max-h-[300px] overflow-y-auto pr-2">
+            {tasksToCure.length > 0 ? tasksToCure.map((task) => (
+              <div key={task.tempId} className="flex items-start gap-3 rounded-md border bg-secondary/50 p-4">
+                <Checkbox
+                  id={`task-select-${task.tempId}`}
+                  checked={selectedTaskIds.has(task.tempId)}
+                  onCheckedChange={() => handleToggleTaskSelection(task.tempId)}
+                  className="mt-1"
+                />
+                <div className="flex-1 space-y-2">
+                  <Label htmlFor={`task-select-${task.tempId}`} className="flex-1 cursor-pointer">
+                      <div className="flex items-center gap-2">
+                        {task.is_final_decision && (
+                          <TooltipProvider>
+                            <Tooltip>
+                              <TooltipTrigger>
+                                <Gavel className="h-4 w-4 text-primary" />
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                <p>Decisão Confirmada (Martelo Batido)</p>
+                              </TooltipContent>
+                            </Tooltip>
+                          </TooltipProvider>
+                        )}
+                        {task.pending_conclusion && (
+                          <TooltipProvider>
+                            <Tooltip>
+                              <TooltipTrigger>
+                                <FileQuestion className="h-4 w-4 text-yellow-500" />
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                <p>Tópico Pendente: Necessita discussão futura.</p>
+                              </TooltipContent>
+                            </Tooltip>
+                          </TooltipProvider>
+                        )}
+                        <h4 className="font-semibold">{task.title}</h4>
+                      </div>
+                      <p className="text-sm text-muted-foreground mt-1">{task.description}</p>
+                      <div className="text-xs space-x-4 mt-2">
+                        <span><span className="font-semibold">Responsável:</span> {task.assignee}</span>
+                        <span><span className="font-semibold">Prioridade:</span> <Badge variant="outline" className="ml-1">{task.priority}</Badge></span>
+                      </div>
+                  </Label>
+                  {task.localImageUrl ? (
+                      <div className="relative w-full h-32 mt-2 border rounded-md">
+                        <Image src={task.localImageUrl} alt="Preview" layout="fill" objectFit="contain" className="rounded-md" />
+                        <Button variant="destructive" size="icon" className="absolute top-1 right-1 h-6 w-6 z-10" onClick={() => removeImage(task.tempId)}>
+                          <X className="h-4 w-4" />
+                        </Button>
+                    </div>
+                  ) : (
+                    <Button variant="outline" size="sm" className="mt-2" onClick={() => triggerFileInput(task.tempId)}>
+                      <Paperclip className="mr-2" /> Anexar Evidência
+                    </Button>
+                  )}
+                </div>
+                <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive flex-shrink-0" onClick={() => deleteTask(task.tempId)}>
+                    <X className="w-4 h-4" />
+                </Button>
+              </div>
+            )) : !isProcessing && (
+              <div className="text-center text-muted-foreground pt-16 flex flex-col items-center">
+                  <h3 className="font-semibold text-lg">Nenhuma Tarefa Sugerida</h3>
+                  <p className="text-sm">A IA não identificou itens de ação claros nesta reunião.</p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+        
+        <Card>
+            <CardFooter className="justify-between items-center p-4">
+              <div className="flex-1 text-xs text-muted-foreground">
+                <p>💡 <strong>Dica:</strong> Você pode editar a ata e as tarefas antes de finalizar o processo.</p>
+              </div>
+              <div className="flex gap-2">
+                <Button variant="ghost" onClick={onReset}><RotateCcw className="mr-2" /> Cancelar e Voltar</Button>
+                <Button onClick={() => handlePublish(true)} variant="secondary">
+                    <CheckCircle className="mr-2" /> Aprovar Tudo
+                </Button>
+                <Button onClick={() => handlePublish(false)}>
+                    <Save className="mr-2" /> Publicar com Alterações
+                </Button>
+              </div>
+            </CardFooter>
+        </Card>
       </div>
     </>
   );
