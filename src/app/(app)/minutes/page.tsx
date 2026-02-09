@@ -36,6 +36,7 @@ import { TasksTable } from './_components/tasks-table';
 import { TaskFilters } from './_components/task-filters';
 import { storageService } from '@/services/storageService';
 import { projectService } from '@/services/projectService';
+import { taskService } from '@/services/taskService';
 
 export type LogbookFilter = 'pendentes' | 'atrasadas' | 'concluidas' | 'todas';
 
@@ -287,12 +288,17 @@ export default function LogbookPage() {
     }
   }, [tasks, logbookFilter]);
 
+  const projectTasks = React.useMemo(() => {
+    if (!selectedProject) return [];
+    return taskService.getTasksByProject(selectedProject.id, currentUser.id, currentUser.role);
+  }, [selectedProject, tasks, currentUser]);
+
   if (selectedProject) {
     return <>
         <PageHeader title="Logbook & Atas" navId="planning" />
         <ProjectDashboard 
             project={selectedProject}
-            allTasks={tasks}
+            tasks={projectTasks}
             allAtas={atas}
             allTeamMembers={allTeamMembers}
             onBack={() => setSelectedProject(null)}

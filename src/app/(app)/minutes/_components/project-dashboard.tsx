@@ -18,7 +18,7 @@ type LogbookFilter = 'pendentes' | 'atrasadas' | 'concluidas' | 'todas';
 
 interface ProjectDashboardProps {
   project: { id: string; nome: string; };
-  allTasks: Task[];
+  tasks: Task[];
   allAtas: Ata[];
   allTeamMembers: TeamMember[];
   onBack: () => void;
@@ -35,7 +35,7 @@ interface ProjectDashboardProps {
 
 export function ProjectDashboard({ 
     project, 
-    allTasks, 
+    tasks, 
     allAtas,
     allTeamMembers,
     onBack, 
@@ -52,7 +52,7 @@ export function ProjectDashboard({
   const [activeTab, setActiveTab] = useState('logbook');
   const [filter, setFilter] = useState<LogbookFilter>('pendentes');
 
-  const projectTasks = useMemo(() => allTasks.filter(t => t.project === project.nome), [allTasks, project.nome]);
+  const projectTasks = tasks;
   const projectAtas = useMemo(() => allAtas.filter(a => a.project === project.nome), [allAtas, project.nome]);
   
   // New logic to calculate team metrics for the current project
