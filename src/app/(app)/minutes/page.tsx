@@ -235,20 +235,23 @@ export default function LogbookPage() {
   };
   
   const projectSummaries = React.useMemo(() => {
-    const projectMap = new Map<string, { id: string; nome: string; atrasos: number; pendencias: number }>();
+    const projectMap = new Map<string, { id: string; nome: string; atrasos: number; pendencias: number; concluidas: number; codigo: string; }>();
     const hoje = new Date();
     
     tasks.forEach(task => {
         if (!projectMap.has(task.project)) {
-            projectMap.set(task.project, { id: task.project, nome: task.project, atrasos: 0, pendencias: 0 });
+            const codigo = `OBR-${(projectMap.size + 1).toString().padStart(3, '0')}`;
+            projectMap.set(task.project, { id: task.project, nome: task.project, atrasos: 0, pendencias: 0, concluidas: 0, codigo });
         }
         const summary = projectMap.get(task.project)!;
 
         const isAtrasada = new Date(task.date) < hoje && task.status !== 'Concluído' && task.status !== 'Arquivado';
         const isPendente = task.status !== 'Concluído' && task.status !== 'Arquivado';
+        const isConcluida = task.status === 'Concluído' || task.status === 'Arquivado';
         
         if (isAtrasada) summary.atrasos++;
         if (isPendente) summary.pendencias++;
+        if (isConcluida) summary.concluidas++;
     });
 
     return Array.from(projectMap.values());
