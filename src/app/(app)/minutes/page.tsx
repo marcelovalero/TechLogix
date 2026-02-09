@@ -3,8 +3,8 @@
 import * as React from 'react';
 import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { tasks as initialTasks, atas as initialAtas, teamMembers as initialTeamMembers } from '@/lib/data';
-import type { Task, TaskStatus, Ata, Assignee, MeetingProcessingResult, TeamMember } from '@/lib/types';
+import { tasks as initialTasks, atas as initialAtas, teamMembers as initialTeamMembers, portfolioProjects as initialPortfolioProjects } from '@/lib/data';
+import type { Task, TaskStatus, Ata, Assignee, MeetingProcessingResult, TeamMember, PortfolioProject } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { PlusCircle, NotebookPen, Bell } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
@@ -34,8 +34,12 @@ import { EditMemberDialog } from '@/app/(app)/team/_components/edit-member-dialo
 import { TasksTable } from './_components/tasks-table';
 import { TaskFilters } from './_components/task-filters';
 import { storageService } from '@/services/storageService';
+import { projectService } from '@/services/projectService';
 
 export type LogbookFilter = 'pendentes' | 'atrasadas' | 'concluidas' | 'todas';
+
+// Mock current user
+const currentUser: TeamMember = teamMembers.find(m => m.id === 'TM02') ?? teamMembers[0];
 
 export default function LogbookPage() {
   const { toast } = useToast();
@@ -71,6 +75,8 @@ export default function LogbookPage() {
   
   // State for the main tasks view filter
   const [logbookFilter, setLogbookFilter] = React.useState<LogbookFilter>('pendentes');
+  
+  const [portfolioProjects, setPortfolioProjects] = React.useState<PortfolioProject[]>(initialPortfolioProjects);
 
 
   const triggerNotification = () => {
@@ -89,6 +95,11 @@ export default function LogbookPage() {
 
     const storedMembers = storageService.get<TeamMember[]>('teamMembersData');
     if (storedMembers) setAllTeamMembers(storedMembers);
+    
+    const storedPortfolioProjects = storageService.get<PortfolioProject[]>('portfolioProjectsData');
+    if (storedPortfolioProjects) {
+      setPortfolioProjects(storedPortfolioProjects);
+    }
   }, []);
 
   // Save state to localStorage whenever it changes
@@ -103,6 +114,10 @@ export default function LogbookPage() {
   React.useEffect(() => {
     storageService.save('teamMembersData', allTeamMembers);
   }, [allTeamMembers]);
+  
+  React.useEffect(() => {
+    storageService.save('portfolioProjectsData', portfolioProjects);
+  }, [portfolioProjects]);
 
   // --- Task Management ---
   const handleOpenEditTaskDialog = (task: Task | null = null) => {
@@ -232,27 +247,26 @@ export default function LogbookPage() {
   };
   
   const projectSummaries = React.useMemo(() => {
-    const projectMap = new Map<string, { id: string; nome: string; atrasos: number; pendencias: number; concluidas: number; codigo: string; }>();
     const hoje = new Date();
-    
-    tasks.forEach(task => {
-        if (!projectMap.has(task.project)) {
-            const codigo = `OBR-${(projectMap.size + 1).toString().padStart(3, '0')}`;
-            projectMap.set(task.project, { id: task.project, nome: task.project, atrasos: 0, pendencias: 0, concluidas: 0, codigo });
-        }
-        const summary = projectMap.get(task.project)!;
+    const allowedProjects = projectService.getProjectsByUser(currentUser.id, currentUser.role);
 
-        const isAtrasada = new Date(task.date) < hoje && task.status !== 'Concluído' && task.status !== 'Arquivado';
-        const isPendente = task.status !== 'Concluído' && task.status !== 'Arquivado';
-        const isConcluida = task.status === 'Concluído' || task.status === 'Arquivado';
-        
-        if (isAtrasada) summary.atrasos++;
-        if (isPendente) summary.pendencias++;
-        if (isConcluida) summary.concluidas++;
+    return allowedProjects.map((project, index) => {
+        const projectTasks = tasks.filter(t => t.project === project.projectName);
+        const atrasos = projectTasks.filter(t => new Date(t.date) < hoje && t.status !== 'Concluído' && t.status !== 'Arquivado').length;
+        const pendencias = projectTasks.filter(t => t.status !== 'Concluído' && t.status !== 'Arquivado').length;
+        const concluidas = projectTasks.filter(t => t.status === 'Concluído' || t.status === 'Arquivado').length;
+        const codigo = `OBR-${(index + 1).toString().padStart(3, '0')}`;
+
+        return {
+            id: project.projectName,
+            nome: project.projectName,
+            atrasos,
+            pendencias,
+            concluidas,
+            codigo,
+        };
     });
-
-    return Array.from(projectMap.values());
-  }, [tasks]);
+  }, [tasks, portfolioProjects, currentUser.id, currentUser.role]);
 
   const filteredLogbookTasks = React.useMemo(() => {
     const hoje = new Date().setHours(0, 0, 0, 0);
