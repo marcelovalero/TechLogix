@@ -180,7 +180,7 @@ export function CurationView({ result, ataToEdit, meetingId, onSaveAta, onSaveTa
     };
     onSaveAta(newAta);
     
-    meetingService.approveAtaTasks(newAta.project, newAta.id, tasksToCreate);
+    meetingService.approveSuggestedTasks(newAta.project, newAta.id, tasksToCreate);
 
     toast.success("Publicado com Sucesso!", {
         description: `A ata da reunião foi salva e ${tasksToCreate.length} tarefa(s) foram criadas no Logbook.` 
