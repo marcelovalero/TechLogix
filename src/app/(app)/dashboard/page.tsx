@@ -7,6 +7,7 @@ import { tasks as initialTasks, atas as initialAtas, teamMembers as initialTeamM
 import type { Task, Ata, TeamMember } from '@/lib/types';
 import { storageService } from '@/services/storageService';
 import { StorageHealthCard } from './_components/storage-health-card';
+import { ScheduleEvolutionChart } from './_components/project-health-trend-chart';
 
 
 export default function GlobalDashboard() {
@@ -90,28 +91,32 @@ export default function GlobalDashboard() {
         </Card>
       </div>
 
-      {/* Seção de Alerta: Top 5 Projetos Críticos */}
-      <div className="rounded-xl border border-border bg-card overflow-hidden">
-        <div className="p-4 border-b border-border bg-secondary/20">
-          <h2 className="text-sm font-bold uppercase tracking-widest text-muted-foreground">Ranking de Criticidade</h2>
-        </div>
-        <div className="divide-y divide-border">
-          {metrics.atrasosPorObra.map((obra) => (
-            <div key={obra.id} className="flex items-center justify-between p-4 hover:bg-secondary/40 transition-colors group">
-              <div className="flex flex-col">
-                <span className="text-sm font-semibold">{obra.nome}</span>
-                <span className="text-[10px] text-muted-foreground uppercase tracking-tighter">Engenheiro Responsável: {obra.lider}</span>
-              </div>
-              <div className="flex items-center gap-6">
-                <div className="text-right">
-                  <span className="text-xs font-bold text-destructive">{obra.qtdAtrasos} atrasos</span>
-                </div>
-                <ArrowUpRight className="text-muted-foreground group-hover:text-primary transition-colors" size={16} />
-              </div>
+       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <ScheduleEvolutionChart />
+          {/* Seção de Alerta: Top 5 Projetos Críticos */}
+          <div className="rounded-xl border border-border bg-card overflow-hidden">
+            <div className="p-4 border-b border-border bg-secondary/20">
+              <h2 className="text-sm font-bold uppercase tracking-widest text-muted-foreground">Ranking de Criticidade</h2>
             </div>
-          ))}
-        </div>
-      </div>
+            <div className="divide-y divide-border">
+              {metrics.atrasosPorObra.map((obra) => (
+                <div key={obra.id} className="flex items-center justify-between p-4 hover:bg-secondary/40 transition-colors group">
+                  <div className="flex flex-col">
+                    <span className="text-sm font-semibold">{obra.nome}</span>
+                    <span className="text-[10px] text-muted-foreground uppercase tracking-tighter">Engenheiro Responsável: {obra.lider}</span>
+                  </div>
+                  <div className="flex items-center gap-6">
+                    <div className="text-right">
+                      <span className="text-xs font-bold text-destructive">{obra.qtdAtrasos} atrasos</span>
+                    </div>
+                    <ArrowUpRight className="text-muted-foreground group-hover:text-primary transition-colors" size={16} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+       </div>
+
     </div>
   );
 }

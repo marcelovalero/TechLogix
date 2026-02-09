@@ -34,6 +34,7 @@ import { cn } from '@/lib/utils';
 import { ActionPanel } from './action-panel';
 import { teamMembers } from '@/lib/data';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { PrecedenceStatus } from './precedence-status';
 
 type DisplayStatus = 'Atrasada' | 'Urgente' | 'Em Dia' | 'Finalizado' | 'Arquivado';
 
@@ -115,6 +116,7 @@ export function TasksTable({ data, onUpdateTaskStatus, onDeleteTask, onViewTask,
                 <TableHead className="text-muted-foreground font-bold">RESPONSÁVEL</TableHead>
                 <TableHead className="text-muted-foreground font-bold text-center">PRAZO</TableHead>
                 <TableHead className="text-muted-foreground font-bold">STATUS</TableHead>
+                <TableHead className="text-muted-foreground font-bold">MOBILIZAÇÃO</TableHead>
                 <TableHead className="text-right text-muted-foreground font-bold">AÇÕES</TableHead>
             </TableRow>
           </TableHeader>
@@ -175,6 +177,10 @@ export function TasksTable({ data, onUpdateTaskStatus, onDeleteTask, onViewTask,
                 {/* Coluna 4: Status (Pills Pastéis) */}
                 <TableCell>
                     <StatusBadge displayStatus={task.displayStatus} originalStatus={task.status} />
+                </TableCell>
+
+                <TableCell>
+                  <PrecedenceStatus task={task} />
                 </TableCell>
                 
                 {/* Coluna 5: Botões de Ação Final */}
