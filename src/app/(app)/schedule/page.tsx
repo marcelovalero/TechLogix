@@ -188,7 +188,7 @@ export default function SchedulePage() {
         )}
 
         {analysisResult && (
-          <StrategySimulator scheduleTasks={displayTasks} />
+          <StrategySimulator scheduleTasks={displayTasks} project={parsedSchedule} />
         )}
 
         <Card>

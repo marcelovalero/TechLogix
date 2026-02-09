@@ -11,6 +11,7 @@ import { Loader2, Zap } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { parse, format, addDays, differenceInDays, isValid } from 'date-fns';
 import { cn } from '@/lib/utils';
+import { FinancialImpactBanner } from './FinancialImpactBanner';
 
 const dateParser = (dateStr: string): Date | null => {
     // Tenta analisar o formato 'E dd/MM/yy' (ex: 'Ter 08/07/25')
@@ -30,47 +31,14 @@ const formatDate = (date: Date): string => {
     return format(date, 'E dd/MM/yy');
 };
 
-const ImpactReport = ({ initialEndDate, newEndDate }: { initialEndDate: string, newEndDate: string }) => {
-    const initialDate = dateParser(initialEndDate);
-    const finalDate = dateParser(newEndDate);
 
-    if (!initialDate || !finalDate) return null;
-
-    const diff = differenceInDays(finalDate, initialDate);
-
-    return (
-        <Card className="bg-muted/50 border-primary/30 animate-in fade-in">
-            <CardHeader className="p-4">
-                <CardTitle className="text-sm font-bold text-primary uppercase flex items-center gap-2">Análise de Impacto (Simulação)</CardTitle>
-            </CardHeader>
-            <CardContent className="p-4 pt-0 space-y-2">
-                <div className="text-xs flex justify-between">
-                    <span className="text-muted-foreground">Data Final Original:</span>
-                    <span className="font-bold">{initialEndDate}</span>
-                </div>
-                <div className="text-xs flex justify-between">
-                    <span className="text-muted-foreground">Nova Data Final (Simulada):</span>
-                    <span className="font-bold">{newEndDate}</span>
-                </div>
-                 <div className="text-xs flex justify-between pt-2 border-t">
-                    <span className="text-muted-foreground">Impacto no Prazo:</span>
-                    <span className={`font-bold ${diff > 0 ? 'text-destructive' : 'text-health-good'}`}>
-                        {diff > 0 ? `+${diff} dias` : `${diff} dias`}
-                    </span>
-                </div>
-            </CardContent>
-        </Card>
-    );
-};
-
-
-export function StrategySimulator({ scheduleTasks }: { scheduleTasks: ScheduleTask[] }) {
+export function StrategySimulator({ scheduleTasks, project }: { scheduleTasks: ScheduleTask[], project: any }) {
     const { toast } = useToast();
     const [isLoading, setIsLoading] = React.useState(true);
     const [optimizations, setOptimizations] = React.useState<OptimizationSuggestion[]>([]);
     const [selectedTask, setSelectedTask] = React.useState<ScheduleTask | null>(null);
     const [simulatedTasks, setSimulatedTasks] = React.useState<ScheduleTask[]>(scheduleTasks);
-    const [simulationResult, setSimulationResult] = React.useState<{initialEndDate: string, newEndDate: string} | null>(null);
+    const [simulationResult, setSimulationResult] = React.useState<{initialEndDate: string, newEndDate: string, daysDelayed: number} | null>(null);
     const initialEndDate = React.useMemo(() => scheduleTasks.find(t => t.isSummary)?.end, [scheduleTasks]);
 
     React.useEffect(() => {
@@ -139,7 +107,17 @@ export function StrategySimulator({ scheduleTasks }: { scheduleTasks: ScheduleTa
         
         const newFinalDate = newSimulatedTasks.find(t => t.isSummary)?.end;
         if(initialEndDate && newFinalDate) {
-            setSimulationResult({initialEndDate, newEndDate: newFinalDate});
+            const initialDate = dateParser(initialEndDate);
+            const finalDate = dateParser(newFinalDate);
+
+            if (initialDate && finalDate) {
+                const totalDaysDelayed = differenceInDays(finalDate, initialDate);
+                setSimulationResult({
+                    initialEndDate, 
+                    newEndDate: newFinalDate,
+                    daysDelayed: totalDaysDelayed
+                });
+            }
         }
     };
 
@@ -205,7 +183,7 @@ export function StrategySimulator({ scheduleTasks }: { scheduleTasks: ScheduleTa
                             </Card>
                          )}
                          {simulationResult && (
-                             <ImpactReport initialEndDate={simulationResult.initialEndDate} newEndDate={simulationResult.newEndDate} />
+                             <FinancialImpactBanner daysDelayed={simulationResult.daysDelayed} project={project} />
                          )}
                     </div>
                 </div>

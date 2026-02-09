@@ -13,6 +13,11 @@ export interface ParsedSchedule {
   projectName: string;
   baselineDate: string;
   tasks: ParsedTask[];
+  budget: {
+    fixedCosts: number;
+    totalValue: number;
+    profit: number;
+  }
 }
 
 export const scheduleParser = {
@@ -27,6 +32,11 @@ export const scheduleParser = {
     return {
       projectName: "Obra Exemplo Berton",
       baselineDate: "2026-02-09",
+      budget: {
+        fixedCosts: 150000, // R$ 5k/dia
+        totalValue: 5000000,
+        profit: 800000
+      },
       tasks: [
         { id: "1", name: "Mobilização", start: "2026-03-01", end: "2026-03-05", predecessors: [], isCritical: true },
         { id: "2", name: "Fundação", start: "2026-03-06", end: "2026-04-10", predecessors: ["1"], isCritical: true },
