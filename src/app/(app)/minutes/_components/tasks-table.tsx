@@ -22,6 +22,12 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Button, buttonVariants } from '@/components/ui/button';
 import { MoreHorizontal, ArchiveRestore, CheckCircle, Trash2, AlertCircle, User2 } from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import type { Task, TaskStatus, TaskPriority } from '@/lib/types';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
