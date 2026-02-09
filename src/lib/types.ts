@@ -475,6 +475,8 @@ export type GovernanceCriticalAction = {
   subject: string;
   daysOverdue: number;
   responsible: string;
+  project: string;
+  dueDate: string;
 };
 
 export type GovernanceDeadlineRisk = {
@@ -482,6 +484,7 @@ export type GovernanceDeadlineRisk = {
   subject: string;
   responsible: string;
   dueDate: string;
+  project: string;
 };
 
 export type GovernanceUnassignedTask = {

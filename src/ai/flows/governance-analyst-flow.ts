@@ -20,13 +20,16 @@ const GovernanceOutputSchema = z.object({
     taskId: z.string().describe("O ID da tarefa crítica."),
     subject: z.string().describe("O título da tarefa."),
     daysOverdue: z.number().describe("O número de dias que a tarefa está atrasada."),
-    responsible: z.string().describe("O principal responsável pela tarefa.")
+    responsible: z.string().describe("O principal responsável pela tarefa."),
+    project: z.string().describe("O nome do projeto ao qual a tarefa pertence."),
+    dueDate: z.string().describe("A data de vencimento da tarefa no formato YYYY-MM-DD."),
   })).describe("Lista de ações críticas que estão paradas (status 'Aberto' ou 'Pendente') e com prazo vencido há mais de 3 dias."),
   deadlineRisks: z.array(z.object({
     taskId: z.string().describe("O ID da tarefa em risco."),
     subject: z.string().describe("O título da tarefa."),
     responsible: z.string().describe("O principal responsável pela tarefa."),
-    dueDate: z.string().describe("A data de vencimento da tarefa.")
+    dueDate: z.string().describe("A data de vencimento da tarefa."),
+    project: z.string().describe("O nome do projeto ao qual a tarefa pertence."),
   })).describe("Lista de riscos de prazo. Priorize tarefas com status 'Aberto' ou 'Em Andamento', prioridade 'High' e prazo vencendo nos próximos 7 dias."),
   unassignedTasks: z.array(z.object({
     taskId: z.string().describe("O ID da tarefa sem responsável."),
@@ -62,10 +65,10 @@ Tarefas:
 {{{json tasks}}}
 
 Sua tarefa é identificar:
-1. Ações críticas: Tarefas com status "Aberto" ou "Pendente" cujo prazo ('date') já passou há mais de 3 dias em relação à data atual.
-2. Riscos de prazo: Tarefas com status "Aberto" ou "Em Andamento" e prioridade "High", cujo prazo ('date') está para vencer nos próximos 7 dias.
+1. Ações críticas: Tarefas com status "Aberto" ou "Pendente" cujo prazo ('date') já passou há mais de 3 dias em relação à data atual. Para cada, inclua o nome do projeto e a data de vencimento.
+2. Riscos de prazo: Tarefas com status "Aberto" ou "Em Andamento" e prioridade "High", cujo prazo ('date') está para vencer nos próximos 7 dias. Para cada, inclua o nome do projeto.
 3. Tarefas sem responsável: Tarefas que não possuem um responsável atribuído (o array 'responsibles' está vazio).
-4. Mensagem Sugerida: Com base na tarefa mais crítica (o primeiro item da lista de ações críticas, se houver, ou o primeiro item da lista de riscos de prazo), sugira uma mensagem diplomática, curta e profissional em português para cobrar o responsável. Exemplo: "Olá [Responsável], tudo bem? Gostaria de verificar o andamento da tarefa '[Título da Tarefa]', pois ela é crítica para o cronograma. Há algo em que possamos ajudar?".
+4. Mensagem Sugerida: Com base na tarefa mais crítica (o primeiro item da lista de ações críticas ou de riscos de prazo), gere um texto curto e profissional para ser enviado por e-mail a um parceiro externo (cliente/fornecedor). O tom deve ser de parceria, reforçando a importância do prazo para a governança do projeto e para a subida de documentos no Autodoc. Não use termos agressivos. Exemplo: "Prezado(a) [Responsável], espero que esteja bem. Referente à obra [Nome do Projeto], identificamos em nosso sistema que a pendência '[Título da Tarefa]' está com o prazo vencido. Poderia nos dar uma atualização sobre o andamento? Sua resolução é importante para as próximas etapas e para a correta documentação no Autodoc. Agradecemos a parceria."
 
 Responda estritamente no formato JSON solicitado.`
     });
