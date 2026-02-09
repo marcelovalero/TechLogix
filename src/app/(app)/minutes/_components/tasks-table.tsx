@@ -11,12 +11,6 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -27,7 +21,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { Button, buttonVariants } from '@/components/ui/button';
-import { MoreHorizontal, ArchiveRestore, CheckCircle } from 'lucide-react';
+import { MoreHorizontal, ArchiveRestore, CheckCircle, Trash2 } from 'lucide-react';
 import type { Task, TaskStatus, TaskPriority } from '@/lib/types';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
@@ -171,31 +165,48 @@ export function TasksTable({ data, onUpdateTaskStatus, onDeleteTask, onViewTask,
                   </div>
                 </TableCell>
                 <TableCell className="text-right">
-                  {isUrgencyView ? <ActionPanel task={task} /> : (
+                  <div className="flex items-center justify-end gap-1">
+                    {isUrgencyView && task.status !== 'Concluído' && <ActionPanel task={task} />}
+                    
+                    {isArchivedView && onUnarchiveTask ? (
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                           <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => onUnarchiveTask(task.id)}>
+                            <ArchiveRestore className="h-4 w-4" />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent><p>Restaurar Tarefa</p></TooltipContent>
+                      </Tooltip>
+                    ) : null}
+
+                    {!isArchivedView && task.status !== 'Concluído' && (
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button variant="ghost" size="icon" className="h-8 w-8 text-green-500 hover:text-green-500 hover:bg-green-500/10" onClick={() => onUpdateTaskStatus(task.id, 'Concluído')}>
+                            <CheckCircle className="h-4 w-4" />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent><p>Marcar como Concluído</p></TooltipContent>
+                      </Tooltip>
+                    )}
+                    
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <Button variant="ghost" className="h-8 w-8 p-0">
-                          <span className="sr-only">Open menu</span>
                           <MoreHorizontal className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        {isArchivedView ? (
-                          <DropdownMenuItem onClick={() => onUnarchiveTask?.(task.id)}>
-                              <ArchiveRestore className="mr-2 h-4 w-4" />
-                              Restaurar Tarefa
-                          </DropdownMenuItem>
-                        ) : (
-                          <DropdownMenuItem onClick={() => onUpdateTaskStatus(task.id, 'Concluído')} disabled={task.status === 'Concluído'}>
-                              Marcar como Concluído
-                          </DropdownMenuItem>
-                        )}
+                         <DropdownMenuItem onClick={() => onViewTask(task)}>
+                          Ver Detalhes
+                        </DropdownMenuItem>
                         <DropdownMenuItem className="text-destructive focus:text-destructive focus:bg-destructive/10" onClick={() => setTaskToDelete(task)}>
+                          <Trash2 className="mr-2 h-4 w-4" />
                           Excluir Tarefa
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
-                  )}
+                  </div>
                 </TableCell>
               </TableRow>
             ))}

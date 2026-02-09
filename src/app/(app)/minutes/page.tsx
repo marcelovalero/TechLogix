@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { tasks as initialTasks, atas as initialAtas } from '@/lib/data';
 import type { Task, TaskStatus, Ata, Assignee, MeetingProcessingResult } from '@/lib/types';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, NotebookPen, Bell } from 'lucide-react';
+import { PlusCircle, NotebookPen, Bell, ListFilter, Clock, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { KanbanBoard } from './_components/kanban-board';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -33,6 +33,18 @@ import { ProcessVideoDialog } from './_components/process-video-dialog';
 import { CurationView } from './_components/curation-view';
 import { HelperTooltip } from '@/components/ui/helper-tooltip';
 
+type LogbookFilter = 'pendentes' | 'atrasadas' | 'concluidas' | 'todas';
+
+const FilterButton = ({ filter, currentFilter, setFilter, children }: { filter: LogbookFilter, currentFilter: LogbookFilter, setFilter: (f: LogbookFilter) => void, children: React.ReactNode }) => (
+    <Button
+        variant={currentFilter === filter ? 'default' : 'ghost'}
+        onClick={() => setFilter(filter)}
+        className="flex gap-2"
+    >
+        {children}
+    </Button>
+);
+
 export default function LogbookPage() {
   const { toast } = useToast();
   
@@ -43,6 +55,7 @@ export default function LogbookPage() {
   const [isEditTaskOpen, setIsEditTaskOpen] = React.useState(false);
   const [taskToDelete, setTaskToDelete] = React.useState<Task | null>(null);
   const [hasTaskNotification, setHasTaskNotification] = React.useState(false);
+  const [logbookFilter, setLogbookFilter] = React.useState<LogbookFilter>('pendentes');
 
   // State for Atas
   const [atas, setAtas] = React.useState<Ata[]>(initialAtas);
@@ -243,8 +256,23 @@ export default function LogbookPage() {
     setTaskToDelete(task);
   };
 
-  const activeTasks = tasks.filter(t => t.status !== 'Arquivado');
-  const archivedTasks = tasks.filter(t => t.status === 'Arquivado');
+  const activeTasks = tasks.filter(t => t.status !== 'Arquivado' && t.status !== 'Concluído');
+  
+  const filteredLogbookTasks = React.useMemo(() => {
+    const hoje = new Date().setHours(0, 0, 0, 0);
+
+    switch (logbookFilter) {
+      case 'concluidas':
+        return tasks.filter(t => t.status === 'Concluído' || t.status === 'Arquivado');
+      case 'atrasadas':
+        return tasks.filter(t => t.status !== 'Concluído' && t.status !== 'Arquivado' && new Date(t.date).setHours(0, 0, 0, 0) < hoje);
+      case 'todas':
+        return tasks;
+      case 'pendentes':
+      default:
+        return tasks.filter(t => t.status !== 'Concluído' && t.status !== 'Arquivado');
+    }
+  }, [tasks, logbookFilter]);
 
 
   return (
@@ -284,9 +312,8 @@ export default function LogbookPage() {
         <Tabs defaultValue="minhas-tarefas" className="flex-1 flex flex-col">
           <TabsList>
             <TabsTrigger value="minhas-tarefas">Minhas Tarefas</TabsTrigger>
-            <TabsTrigger value="logbook-geral">Logbook Geral</TabsTrigger>
+            <TabsTrigger value="logbook">Logbook de Tarefas</TabsTrigger>
             <TabsTrigger value="atas">Atas de Reunião</TabsTrigger>
-            <TabsTrigger value="arquivadas">Tarefas Arquivadas</TabsTrigger>
           </TabsList>
           <TabsContent value="minhas-tarefas" className="flex-1 -mx-4">
               <ScrollArea className="h-full">
@@ -295,21 +322,31 @@ export default function LogbookPage() {
                   </div>
               </ScrollArea>
           </TabsContent>
-           <TabsContent value="logbook-geral">
+           <TabsContent value="logbook">
                <Card>
                   <CardHeader>
-                      <CardTitle>Logbook Geral de Tarefas</CardTitle>
+                      <CardTitle>Logbook de Tarefas</CardTitle>
                       <CardDescription>
-                      Visão completa de todas as tarefas ativas, priorizadas por criticidade. Use as ações para notificar equipes e acelerar resoluções.
+                      Visão completa de todas as tarefas, com filtros para focar no que é mais importante.
                       </CardDescription>
                   </CardHeader>
                   <CardContent>
+                      <div className="flex flex-wrap gap-2 mb-4 p-2 bg-muted/50 rounded-lg border">
+                          <FilterButton filter="pendentes" currentFilter={logbookFilter} setFilter={setLogbookFilter}><Clock size={16}/> Em Aberto</FilterButton>
+                          <FilterButton filter="atrasadas" currentFilter={logbookFilter} setFilter={setLogbookFilter}><AlertCircle size={16}/> Atrasadas</FilterButton>
+                          <FilterButton filter="concluidas" currentFilter={logbookFilter} setFilter={setLogbookFilter}><CheckCircle2 size={16}/> Concluídas</FilterButton>
+                          <div className="ml-auto">
+                            <FilterButton filter="todas" currentFilter={logbookFilter} setFilter={setLogbookFilter}><ListFilter size={16}/> Todas</FilterButton>
+                          </div>
+                      </div>
                       <TasksTable 
-                        data={activeTasks} 
+                        data={filteredLogbookTasks} 
                         onUpdateTaskStatus={handleUpdateTaskStatus}
                         onDeleteTask={handleDeleteTask}
                         onViewTask={setTaskToView}
-                        isUrgencyView={true}
+                        isUrgencyView={logbookFilter !== 'concluidas'}
+                        isArchivedView={logbookFilter === 'concluidas'}
+                        onUnarchiveTask={handleUnarchiveTask}
                       />
                   </CardContent>
               </Card>
@@ -345,26 +382,6 @@ export default function LogbookPage() {
                         onView={setAtaToView}
                         onEdit={handleEditAtaRequest}
                         onDelete={handleDeleteAta}
-                      />
-                  </CardContent>
-              </Card>
-          </TabsContent>
-          <TabsContent value="arquivadas">
-               <Card>
-                  <CardHeader>
-                      <CardTitle>Registro de Tarefas Arquivadas</CardTitle>
-                      <CardDescription>
-                      Histórico de tarefas que foram concluídas e arquivadas para consulta.
-                      </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                      <TasksTable 
-                        data={archivedTasks} 
-                        onUpdateTaskStatus={handleUpdateTaskStatus}
-                        onDeleteTask={handleDeleteTask}
-                        onUnarchiveTask={handleUnarchiveTask}
-                        onViewTask={setTaskToView}
-                        isArchivedView={true}
                       />
                   </CardContent>
               </Card>
