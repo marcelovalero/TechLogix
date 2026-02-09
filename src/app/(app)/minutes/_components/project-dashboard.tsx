@@ -10,9 +10,10 @@ import {
 } from "lucide-react";
 import { TasksTable } from "./tasks-table";
 import { TaskFilters } from "./task-filters";
-import type { Task, Ata, TeamMember } from '@/lib/types';
+import type { Task, Ata, TeamMember, EntityId } from '@/lib/types';
 import { MinutesTable } from './minutes-table';
 import { TeamView, type TeamMetric } from './team-view';
+import { EmitirCertificado } from './emitir-certificado';
 
 type LogbookFilter = 'pendentes' | 'atrasadas' | 'concluidas' | 'todas';
 
@@ -31,6 +32,7 @@ interface ProjectDashboardProps {
   onDeleteAta: (ataId: string) => void;
   onEditMember: (member: TeamMember) => void;
   onAddTask: () => void;
+  currentUser: TeamMember;
 }
 
 export function ProjectDashboard({ 
@@ -48,6 +50,7 @@ export function ProjectDashboard({
     onDeleteAta,
     onEditMember,
     onAddTask,
+    currentUser
 }: ProjectDashboardProps) {
   const [activeTab, setActiveTab] = useState('logbook');
   const [filter, setFilter] = useState<LogbookFilter>('pendentes');
@@ -55,15 +58,13 @@ export function ProjectDashboard({
   const projectTasks = tasks;
   const projectAtas = useMemo(() => allAtas.filter(a => a.project === project.nome), [allAtas, project.nome]);
   
-  // New logic to calculate team metrics for the current project
   const teamMetrics = useMemo((): TeamMetric[] => {
     const memberMetrics: Map<string, TeamMetric> = new Map();
     const hoje = new Date();
     hoje.setHours(0, 0, 0, 0);
 
-    // Initialize map with all members involved
     projectTasks.forEach(task => {
-        task.assignees.forEach(assignee => {
+        (task.assignees || []).forEach(assignee => {
             if (assignee.member && !memberMetrics.has(assignee.member.id)) {
                 memberMetrics.set(assignee.member.id, {
                     member: assignee.member,
@@ -74,12 +75,11 @@ export function ProjectDashboard({
         });
     });
 
-    // Calculate metrics
     projectTasks.forEach(task => {
         const isPendente = task.status !== 'Concluído' && task.status !== 'Arquivado';
         if (isPendente) {
             const isAtrasada = new Date(task.date).setHours(0, 0, 0, 0) < hoje.getTime();
-            task.assignees.forEach(assignee => {
+            (task.assignees || []).forEach(assignee => {
                 if (assignee.member && memberMetrics.has(assignee.member.id)) {
                     const metric = memberMetrics.get(assignee.member.id)!;
                     metric.totalPendentes++;
@@ -129,8 +129,8 @@ export function ProjectDashboard({
           <Badge variant="secondary">EM ANDAMENTO</Badge>
         </div>
         
-        <Button>
-          <PlusCircle size={18} className="mr-2" /> Nova Ata de Reunião
+        <Button onClick={onAddTask}>
+          <PlusCircle size={18} className="mr-2" /> Nova Tarefa
         </Button>
       </div>
 
@@ -216,10 +216,10 @@ export function ProjectDashboard({
               </div>
             </CardContent>
           </Card>
-          <Button variant="outline" className="w-full border-dashed border-primary text-primary hover:bg-primary/5 h-20 flex flex-col gap-1" disabled>
-            <span className="text-xs">Rodar Curadoria</span>
-            <span className="text-[10px] opacity-70">Análise de IA sobre esta obra</span>
-          </Button>
+          
+          {(currentUser.role === 'Admin' || currentUser.role.includes('Gestor')) && (
+            <EmitirCertificado projectId={project.id} userId={currentUser.id} />
+          )}
         </div>
       </div>
     </div>

@@ -299,6 +299,7 @@ export default function LogbookPage() {
             onDeleteAta={handleDeleteAta}
             onEditMember={handleOpenEditMemberDialog}
             onAddTask={() => handleOpenEditTaskDialog()}
+            currentUser={currentUser}
         />
         {/* Render dialogs */}
         <TaskDialog open={!!taskToView} onOpenChange={(open) => !open && setTaskToView(null)} task={taskToView} onEdit={handleEditTaskFromDialog} onDelete={handleDeleteTaskFromDialog} onUpdateTask={handleUpdateTask} onArchiveTask={handleArchiveTask} />
