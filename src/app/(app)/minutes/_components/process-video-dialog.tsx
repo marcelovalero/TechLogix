@@ -27,6 +27,7 @@ import { Progress } from '@/components/ui/progress';
 import { HelperTooltip } from '@/components/ui/helper-tooltip';
 import { extractAudioFromVideo } from '@/lib/audio-utils';
 import { storageService } from '@/services/storageService';
+import { AtaComplianceBadge } from './ata-compliance-badge';
 
 
 interface ProcessVideoDialogProps {
@@ -271,7 +272,7 @@ export function ProcessVideoDialog({
                 </CollapsibleTrigger>
                 <p className="text-xs text-muted-foreground">Forneça mídia ou transcrição</p>
             </div>
-            <CollapsibleContent className="space-y-2 mt-2">
+            <CollapsibleContent className="space-y-4 mt-2">
                  <Textarea
                     placeholder="Cole aqui a transcrição gerada pelo Microsoft Teams ou outra ferramenta para melhorar a precisão..."
                     value={transcript}
@@ -279,6 +280,7 @@ export function ProcessVideoDialog({
                     className="h-32"
                     disabled={loading}
                 />
+                 <AtaComplianceBadge rawText={transcript} />
                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <div className="flex-grow border-t"></div>
                     <span>OU</span>
