@@ -74,7 +74,7 @@ export default function LogbookPage() {
   const [liveMeetingId, setLiveMeetingId] = React.useState<string | null>(null);
 
   // New state for project view
-  const [selectedProject, setSelectedProject] = React.useState<{id: string, nome: string} | null>(null);
+  const [selectedProject, setSelectedProject] = React.useState<{id: string, nome: string, client: string} | null>(null);
   
   // State for the main tasks view filter
   const [logbookFilter, setLogbookFilter] = React.useState<LogbookFilter>('pendentes');
@@ -289,6 +289,7 @@ export default function LogbookPage() {
             pendencias,
             concluidas,
             codigo,
+            client: (project as any).client || 'N/A',
         };
     });
   }, [tasks, currentUser.id, currentUser.role]);
@@ -377,7 +378,7 @@ export default function LogbookPage() {
             <TabsTrigger value="logbook">Logbook Geral</TabsTrigger>
           </TabsList>
           <TabsContent value="obras">
-              <ProjectSelector projects={projectSummaries} onSelect={(projectId) => setSelectedProject({ id: projectId, nome: projectSummaries.find(p=>p.id === projectId)?.nome || projectId })} />
+              <ProjectSelector projects={projectSummaries} onSelect={(projectId) => setSelectedProject(projectSummaries.find(p => p.id === projectId) || null)} />
           </TabsContent>
           <TabsContent value="logbook" className="flex-1 flex flex-col">
               <TaskFilters 

@@ -134,3 +134,22 @@
     filter: blur(5px);
   }
 }
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #report-to-print, #report-to-print * {
+    visibility: visible;
+  }
+  #report-to-print {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+  #photo-report-dialog-content {
+      box-shadow: none !important;
+      border: none !important;
+  }
+}

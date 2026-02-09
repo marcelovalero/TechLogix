@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { 
   ChevronLeft, FileText, ClipboardList, 
-  Users, BarChart3, PlusCircle 
+  Users, BarChart3, PlusCircle, FileImage 
 } from "lucide-react";
 import { TasksTable } from "./tasks-table";
 import { TaskFilters } from "./task-filters";
@@ -15,11 +15,12 @@ import { MinutesTable } from './minutes-table';
 import { TeamView, type TeamMetric } from './team-view';
 import { EmitirCertificado } from './emitir-certificado';
 import { ExecutiveReportDialog } from './executive-report-dialog';
+import { PhotoReportDialog } from './photo-report-dialog';
 
 type LogbookFilter = 'pendentes' | 'atrasadas' | 'concluidas' | 'todas';
 
 interface ProjectDashboardProps {
-  project: { id: string; nome: string; };
+  project: { id: string; nome: string; client: string; };
   tasks: Task[];
   allAtas: Ata[];
   allTeamMembers: TeamMember[];
@@ -56,6 +57,7 @@ export function ProjectDashboard({
   const [activeTab, setActiveTab] = useState('logbook');
   const [filter, setFilter] = useState<LogbookFilter>('pendentes');
   const [isReportOpen, setIsReportOpen] = useState(false);
+  const [isPhotoReportOpen, setIsPhotoReportOpen] = useState(false);
 
   const projectTasks = tasks;
   const projectAtas = useMemo(() => allAtas.filter(a => a.project === project.nome), [allAtas, project.nome]);
@@ -136,6 +138,10 @@ export function ProjectDashboard({
             <Button onClick={() => setIsReportOpen(true)}>
                 <FileText size={18} className="mr-2" />
                 Relatório Executivo
+            </Button>
+             <Button variant="outline" onClick={() => setIsPhotoReportOpen(true)}>
+                <FileImage size={18} className="mr-2" />
+                Relatório Fotográfico
             </Button>
             <Button onClick={onAddTask}>
             <PlusCircle size={18} className="mr-2" /> Nova Tarefa
@@ -237,6 +243,12 @@ export function ProjectDashboard({
         onOpenChange={setIsReportOpen}
         projectId={project.id}
     />
+     <PhotoReportDialog
+        open={isPhotoReportOpen}
+        onOpenChange={setIsPhotoReportOpen}
+        project={{ name: project.nome, client: project.client }}
+        tasks={projectTasks}
+      />
     </>
   );
 }

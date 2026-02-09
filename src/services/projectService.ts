@@ -13,11 +13,11 @@ type SimpleProject = {
 
 export const projectService = {
   // Retorna apenas os projetos que o utilizador tem permissão para ver
-  getProjectsByUser: (userId: EntityId, role: UserRole): Partial<PortfolioProject>[] => {
+  getProjectsByUser: (userId: EntityId, role: UserRole): Partial<PortfolioProject & { client: string }>[] => {
     // The user's script seeds 'projects'. Let's use that as the primary source.
     const seededProjects = storageService.get<SimpleProject[]>('projects');
 
-    let allProjects: Partial<PortfolioProject>[];
+    let allProjects: Partial<PortfolioProject & { client: string }>[];
 
     if (seededProjects) {
         // If seeded data exists, use it. Map it to the structure needed for the views.
@@ -25,6 +25,7 @@ export const projectService = {
             id: p.id,
             projectName: p.name, // Map 'name' to 'projectName'
             teamMemberIds: p.teamMemberIds,
+            client: p.client,
         }));
     } else {
         // Fallback to the original portfolio projects if no seed is found
