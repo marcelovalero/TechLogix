@@ -7,7 +7,7 @@ import { tasks as initialTasks, atas as initialAtas, teamMembers as initialTeamM
 import { portfolioProjects as initialPortfolioProjects } from '@/lib/portfolio-data';
 import type { Task, TaskStatus, Ata, Assignee, MeetingProcessingResult, TeamMember, PortfolioProject } from '@/lib/types';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, NotebookPen, Bell } from 'lucide-react';
+import { PlusCircle, NotebookPen, Bell, Video } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { WeeklyMeetingAgenda } from './_components/weekly-meeting-agenda';
 import { EditTaskDialog } from './_components/edit-task-dialog';
@@ -323,6 +323,10 @@ export default function LogbookPage() {
                 )}
                 <Bell className="h-5 w-5" />
                 <span className="sr-only">Ver notificações de tarefas</span>
+              </Button>
+              <Button variant="outline" onClick={() => setIsProcessVideoOpen(true)}>
+                <Video className="mr-2" />
+                Analisar Reunião (IA)
               </Button>
               <Button variant="outline" onClick={() => setIsWeeklyMeetingOpen(true)}>
                 <NotebookPen className="mr-2" />
