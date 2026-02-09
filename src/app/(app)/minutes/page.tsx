@@ -284,8 +284,9 @@ export default function LogbookPage() {
         <Tabs defaultValue="minhas-tarefas" className="flex-1 flex flex-col">
           <TabsList>
             <TabsTrigger value="minhas-tarefas">Minhas Tarefas</TabsTrigger>
+            <TabsTrigger value="logbook-geral">Logbook Geral</TabsTrigger>
             <TabsTrigger value="atas">Atas de Reunião</TabsTrigger>
-            <TabsTrigger value="registro">Registro de Tarefas</TabsTrigger>
+            <TabsTrigger value="arquivadas">Tarefas Arquivadas</TabsTrigger>
           </TabsList>
           <TabsContent value="minhas-tarefas" className="flex-1 -mx-4">
               <ScrollArea className="h-full">
@@ -293,6 +294,25 @@ export default function LogbookPage() {
                       <KanbanBoard tasks={activeTasks} onTaskMove={handleUpdateTaskStatus} onViewTask={setTaskToView} onArchiveTask={handleArchiveTask} />
                   </div>
               </ScrollArea>
+          </TabsContent>
+           <TabsContent value="logbook-geral">
+               <Card>
+                  <CardHeader>
+                      <CardTitle>Logbook Geral de Tarefas</CardTitle>
+                      <CardDescription>
+                      Visão completa de todas as tarefas ativas, priorizadas por criticidade. Use as ações para notificar equipes e acelerar resoluções.
+                      </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                      <TasksTable 
+                        data={activeTasks} 
+                        onUpdateTaskStatus={handleUpdateTaskStatus}
+                        onDeleteTask={handleDeleteTask}
+                        onViewTask={setTaskToView}
+                        isUrgencyView={true}
+                      />
+                  </CardContent>
+              </Card>
           </TabsContent>
            <TabsContent value="atas">
                <Card>
@@ -329,7 +349,7 @@ export default function LogbookPage() {
                   </CardContent>
               </Card>
           </TabsContent>
-          <TabsContent value="registro">
+          <TabsContent value="arquivadas">
                <Card>
                   <CardHeader>
                       <CardTitle>Registro de Tarefas Arquivadas</CardTitle>
