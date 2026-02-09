@@ -103,6 +103,7 @@ export type Task = {
   isGenerated?: boolean;
   imageUrl?: string;
   imageHint?: string;
+  referenciaAta?: string;
 };
 
 export type ScheduleTask = {

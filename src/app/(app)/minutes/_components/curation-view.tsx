@@ -9,7 +9,7 @@ import type { MeetingProcessingResult, SuggestedTask, Task, Ata, PerformanceClim
 import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { FileText, ListTodo, RotateCcw, Save, AlertTriangle, Paperclip, X, CheckCircle, Gavel, Loader2, FileQuestion, Sparkles, Trash2, ChevronLeft } from 'lucide-react';
+import { FileText, ListTodo, RotateCcw, Save, AlertTriangle, Paperclip, X, CheckCircle, Gavel, Loader2, FileQuestion, Sparkles, Trash2, ChevronLeft, Flame, FileSignature } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { createTaskFromSuggestion } from '@/lib/meeting-utils';
@@ -179,7 +179,7 @@ export function CurationView({ result, ataToEdit, meetingId, onSaveAta, onSaveTa
     onSaveAta(newAta);
     
     tasksToCreate.forEach(curatedTask => {
-        const newTask = createTaskFromSuggestion(curatedTask, newAta.project, curatedTask.localImageUrl);
+        const newTask = createTaskFromSuggestion(curatedTask, newAta.project, curatedTask.localImageUrl, newAta.id);
         onSaveTask(newTask);
     });
 
