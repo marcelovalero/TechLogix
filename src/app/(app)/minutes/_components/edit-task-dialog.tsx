@@ -56,19 +56,14 @@ const teamMemberOptions = teamMembers;
 export function EditTaskDialog({ open, onOpenChange, task, onSave }: EditTaskDialogProps) {
   const { toast } = useToast();
   const [formData, setFormData] = React.useState<Partial<Omit<Task, 'id' | 'status' | 'comments'>>>(defaultTask);
-  const [imagePreview, setImagePreview] = React.useState<string | null>(null);
-  const fileInputRef = React.useRef<HTMLInputElement>(null);
   
   React.useEffect(() => {
     if (open) {
       if (task) {
         setFormData(task);
-        setImagePreview(task.imageUrl || null);
       } else {
         setFormData(defaultTask);
-        setImagePreview(null);
       }
-      if (fileInputRef.current) fileInputRef.current.value = '';
     }
   }, [task, open]);
 
@@ -97,31 +92,12 @@ export function EditTaskDialog({ open, onOpenChange, task, onSave }: EditTaskDia
     });
   };
 
-  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      if (!file.type.startsWith('image/')) {
-        toast({
-          variant: 'destructive',
-          title: 'Arquivo inválido',
-          description: 'Por favor, selecione um arquivo de imagem.',
-        });
-        return;
-      }
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setImagePreview(reader.result as string);
-      };
-      reader.readAsDataURL(file);
-    }
-  };
-
   const handleSave = () => {
     if (!formData.subject || !formData.project || !formData.date) {
       toast({
         variant: 'destructive',
         title: 'Campos obrigatórios',
-        description: 'Preencha "Tarefa", "Projeto" e "Prazo" para continuar.',
+        description: 'Preencha "Descrição", "Projeto" e "Prazo" para continuar.',
       });
       return;
     }
@@ -132,14 +108,13 @@ export function EditTaskDialog({ open, onOpenChange, task, onSave }: EditTaskDia
       comments: task?.comments || [],
       ...defaultTask,
       ...formData,
-      imageUrl: imagePreview || undefined,
-      imageHint: imagePreview ? 'task evidence' : undefined,
+      isGenerated: task?.isGenerated ?? false,
     } as Task;
 
     onSave(newTask);
     toast({
         title: task ? 'Tarefa Atualizada' : 'Tarefa Adicionada',
-        description: `A tarefa "${newTask.subject}" foi salva com sucesso.`,
+        description: `A tarefa foi salva com sucesso.`,
     });
     onOpenChange(false);
   };
@@ -152,76 +127,33 @@ export function EditTaskDialog({ open, onOpenChange, task, onSave }: EditTaskDia
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <PlusCircle className="w-6 h-6 text-primary" />
-            {isEditing ? 'Editar Tarefa' : 'Registrar Tarefa de Governança'}
+            {isEditing ? 'Editar Tarefa' : 'Registrar Tarefa Manual'}
           </DialogTitle>
           <DialogDescription>
-            {isEditing ? 'Edite os detalhes da tarefa abaixo.' : 'Preencha os dados técnicos para o controle de governança.'}
+            {isEditing ? 'Edite os detalhes da tarefa abaixo.' : 'Adicione pendências operacionais detectadas no canteiro de obras.'}
           </DialogDescription>
         </DialogHeader>
-        <div className="space-y-6 py-4 max-h-[60vh] overflow-y-auto pr-4">
+        <div className="grid gap-6 py-4 max-h-[60vh] overflow-y-auto pr-4">
           
           <div className="space-y-2">
-            <Label htmlFor="subject" className="text-muted-foreground font-bold text-xs uppercase tracking-wider">Título da Tarefa</Label>
-            <Input id="subject" value={formData.subject || ''} onChange={(e) => handleChange('subject', e.target.value)} placeholder="Ex: Conferência de armadura do bloco B" className="h-12" />
+            <Label htmlFor="subject" className="text-xs uppercase font-bold text-muted-foreground tracking-widest">Descrição Técnica da Tarefa</Label>
+            <Textarea id="subject" value={formData.subject || ''} onChange={(e) => handleChange('subject', e.target.value)} placeholder="Descreva o que precisa ser feito..." className="min-h-[100px]" />
           </div>
 
           <div className="grid md:grid-cols-2 gap-6">
             <div className="space-y-2">
-              <Label htmlFor="project" className="text-muted-foreground font-bold text-xs uppercase tracking-wider">Projeto</Label>
+              <Label htmlFor="project" className="text-xs uppercase font-bold text-muted-foreground tracking-widest">Projeto</Label>
               <Input id="project" value={formData.project || ''} onChange={(e) => handleChange('project', e.target.value)} placeholder="Nome do Projeto" className="h-11"/>
             </div>
             <div className="space-y-2">
-                <Label htmlFor="date" className="text-muted-foreground font-bold text-xs uppercase tracking-wider flex items-center gap-2"><CalendarIcon size={14}/>Prazo de Entrega</Label>
+                <Label htmlFor="date" className="text-xs uppercase font-bold text-muted-foreground tracking-widest flex items-center gap-2"><CalendarIcon size={14}/>Prazo Final</Label>
                 <Input id="date" type="date" value={formData.date || ''} onChange={(e) => handleChange('date', e.target.value)} className="h-11" />
             </div>
           </div>
           
-          <div className="space-y-2">
-            <Label className="text-muted-foreground font-bold text-xs uppercase tracking-wider">Notas Adicionais</Label>
-            <Textarea 
-              id="summary" 
-              value={formData.summary || ''} 
-              onChange={(e) => handleChange('summary', e.target.value)} 
-              placeholder="Detalhes técnicos que ajudam na curadoria..." 
-              className="min-h-[100px]"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label className="text-muted-foreground font-bold text-xs uppercase tracking-wider">Anexar Evidência (Opcional)</Label>
-            <Input id="image-upload" type="file" accept="image/*" onChange={handleImageChange} className="hidden" ref={fileInputRef} />
-            {imagePreview ? (
-              <div className="relative w-full h-40 border rounded-md">
-                  <Image src={imagePreview} alt="Preview" layout="fill" objectFit="contain" className="rounded-md" />
-                  <Button variant="destructive" size="icon" className="absolute top-2 right-2 h-6 w-6" onClick={() => { setImagePreview(null); if (fileInputRef.current) fileInputRef.current.value = ''; }}>
-                    <X className="h-4 w-4" />
-                  </Button>
-              </div>
-            ) : (
-              <Button variant="outline" className="w-full h-40 border-dashed" onClick={() => fileInputRef.current?.click()}>
-                <div className="flex flex-col items-center gap-2 text-muted-foreground">
-                  <Upload className="w-8 h-8" />
-                  <span>Adicionar Imagem</span>
-                </div>
-              </Button>
-            )}
-          </div>
-          
           <div className="grid md:grid-cols-2 gap-6">
             <div className="space-y-2">
-              <Label className="text-muted-foreground font-bold text-xs uppercase tracking-wider flex items-center gap-2"><AlertCircle size={14}/>Prioridade</Label>
-              <Select value={formData.priority} onValueChange={(value: TaskPriority) => handleChange('priority', value)}>
-                  <SelectTrigger className="h-11"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                      <SelectItem value="High">Alta</SelectItem>
-                      <SelectItem value="Medium">Média</SelectItem>
-                      <SelectItem value="Low">Baixa</SelectItem>
-                      <SelectItem value="None">Nenhuma</SelectItem>
-                  </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label className="text-muted-foreground font-bold text-xs uppercase tracking-wider flex items-center gap-2"><Tag size={14}/>Disciplinas Técnicas</Label>
+              <Label className="text-xs uppercase font-bold text-muted-foreground tracking-widest flex items-center gap-2"><Tag size={14}/>Disciplinas</Label>
               <Popover>
                 <PopoverTrigger asChild>
                   <Button variant="outline" className="w-full justify-between font-normal h-11">
@@ -245,11 +177,23 @@ export function EditTaskDialog({ open, onOpenChange, task, onSave }: EditTaskDia
                 </PopoverContent>
               </Popover>
             </div>
+             <div className="space-y-2">
+              <Label className="text-xs uppercase font-bold text-muted-foreground tracking-widest flex items-center gap-2"><AlertCircle size={14}/>Prioridade</Label>
+              <Select value={formData.priority} onValueChange={(value: TaskPriority) => handleChange('priority', value)}>
+                  <SelectTrigger className="h-11"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                      <SelectItem value="High">Alta</SelectItem>
+                      <SelectItem value="Medium">Média</SelectItem>
+                      <SelectItem value="Low">Baixa</SelectItem>
+                      <SelectItem value="None">Nenhuma</SelectItem>
+                  </SelectContent>
+              </Select>
+            </div>
           </div>
           
           <div className="grid md:grid-cols-2 gap-6">
               <div className="space-y-2">
-                <Label className="text-muted-foreground font-bold text-xs uppercase tracking-wider flex items-center gap-2"><User2 size={14}/>Designados (Quem executa)</Label>
+                <Label className="text-xs uppercase font-bold text-muted-foreground tracking-widest flex items-center gap-2"><User2 size={14}/>Designados (Quem executa)</Label>
                 <Popover>
                   <PopoverTrigger asChild>
                     <Button variant="outline" className="w-full justify-between font-normal h-11">
@@ -274,7 +218,7 @@ export function EditTaskDialog({ open, onOpenChange, task, onSave }: EditTaskDia
                 </Popover>
               </div>
               <div className="space-y-2">
-                <Label className="text-muted-foreground font-bold text-xs uppercase tracking-wider flex items-center gap-2"><User2 size={14}/>Responsáveis (Quem responde)</Label>
+                <Label className="text-xs uppercase font-bold text-muted-foreground tracking-widest flex items-center gap-2"><User2 size={14}/>Responsáveis (Quem responde)</Label>
                 <Popover>
                   <PopoverTrigger asChild>
                     <Button variant="outline" className="w-full justify-between font-normal h-11">
@@ -302,11 +246,11 @@ export function EditTaskDialog({ open, onOpenChange, task, onSave }: EditTaskDia
         </div>
         <DialogFooter className="border-t pt-4">
           <DialogClose asChild>
-            <Button type="button" variant="outline">
+            <Button type="button" variant="ghost">
               Cancelar
             </Button>
           </DialogClose>
-          <Button type="button" onClick={handleSave} className="h-11 px-8 rounded-lg">Salvar no Logbook</Button>
+          <Button type="button" onClick={handleSave} className="h-11 px-8 rounded-lg font-bold">Salvar no Logbook</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
