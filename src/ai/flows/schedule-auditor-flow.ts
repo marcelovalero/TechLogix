@@ -11,7 +11,7 @@ import { scheduleTasksSchema } from '@/lib/zod-schemas';
 
 const ScheduleAuditorOutputSchema = z.object({
   logicErrors: z.array(z.object({
-    taskId: z.number().describe("ID da tarefa com inconsistência."),
+    taskId: z.string().describe("ID da tarefa com inconsistência."),
     taskName: z.string().describe("Nome da tarefa com inconsistência."),
     errorType: z.enum(['Tarefa Solta', 'Restrição Fixa']).describe("Tipo de erro lógico encontrado ('Tarefa Solta' ou 'Restrição Fixa')."),
     description: z.string().describe("Descrição do erro e seu impacto potencial.")
