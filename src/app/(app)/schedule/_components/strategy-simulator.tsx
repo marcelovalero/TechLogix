@@ -10,10 +10,24 @@ import { getScheduleOptimizations } from '@/ai/flows/schedule-optimizer-flow';
 import { Loader2, Zap } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { parse, format, addDays, differenceInDays, isValid } from 'date-fns';
+import { cn } from '@/lib/utils';
 
 const dateParser = (dateStr: string): Date | null => {
-    const parsedDate = parse(dateStr, 'E dd/MM/yy', new Date());
-    return isValid(parsedDate) ? parsedDate : null;
+    // Tenta analisar o formato 'E dd/MM/yy' (ex: 'Ter 08/07/25')
+    let parsedDate = parse(dateStr, 'E dd/MM/yy', new Date());
+    if (isValid(parsedDate)) {
+        return parsedDate;
+    }
+    // Fallback para o formato ISO 'yyyy-MM-dd'
+    parsedDate = new Date(dateStr);
+    if (isValid(parsedDate)) {
+        return parsedDate;
+    }
+    return null;
+};
+
+const formatDate = (date: Date): string => {
+    return format(date, 'E dd/MM/yy');
 };
 
 const ImpactReport = ({ initialEndDate, newEndDate }: { initialEndDate: string, newEndDate: string }) => {
@@ -84,33 +98,43 @@ export function StrategySimulator({ scheduleTasks }: { scheduleTasks: ScheduleTa
         if (!originalTask || !originalEndDate) return;
 
         const daysDiff = differenceInDays(newEndDate, originalEndDate);
-
-        // Simple propagation logic for demonstration
-        const taskMap = new Map(scheduleTasks.map(t => [t.id, { ...t }]));
-        const affectedTasks = new Set<string>();
         
-        const propagate = (currentTaskId: string) => {
-            if (affectedTasks.has(currentTaskId)) return;
-            affectedTasks.add(currentTaskId);
-            
-            const task = taskMap.get(currentTaskId);
-            if (task) {
-                 const currentStartDate = dateParser(task.start);
-                 const currentEndDate = dateParser(task.end);
-                 if(currentStartDate) task.start = format(addDays(currentStartDate, daysDiff), 'E dd/MM/yy');
-                 if(currentEndDate) task.end = format(addDays(currentEndDate, daysDiff), 'E dd/MM/yy');
-            }
+        const taskMap = new Map(simulatedTasks.map(t => [t.id, { ...t }]));
 
-            for (const t of scheduleTasks) {
-                if (t.predecessors?.split(';').includes(currentTaskId)) {
-                    propagate(t.id);
+        const propagate = (currentTaskId: string, visited: Set<string> = new Set()) => {
+            if (visited.has(currentTaskId)) return;
+            visited.add(currentTaskId);
+            
+            for (const task of scheduleTasks) {
+                if (task.predecessors?.split(';').map(p => p.trim()).includes(currentTaskId)) {
+                    const successor = taskMap.get(task.id);
+                    if(successor) {
+                        const currentStartDate = dateParser(successor.start);
+                        const currentEndDate = dateParser(successor.end);
+                        if(currentStartDate) successor.start = formatDate(addDays(currentStartDate, daysDiff));
+                        if(currentEndDate) successor.end = formatDate(addDays(currentEndDate, daysDiff));
+                        taskMap.set(successor.id, successor);
+                        propagate(successor.id, visited);
+                    }
                 }
             }
         }
         
+        // Propagate from the initially changed task
         propagate(taskId);
+
+        // Update the task that was directly changed
+        const changedTask = taskMap.get(taskId);
+        if(changedTask) {
+             const originalStartDate = dateParser(originalTask.start);
+             if (originalStartDate) {
+                changedTask.start = formatDate(addDays(originalStartDate, daysDiff));
+             }
+             changedTask.end = formatDate(newEndDate);
+             taskMap.set(taskId, changedTask);
+        }
         
-        const newSimulatedTasks = scheduleTasks.map(t => taskMap.get(t.id) || t);
+        const newSimulatedTasks = Array.from(taskMap.values());
         setSimulatedTasks(newSimulatedTasks);
         
         const newFinalDate = newSimulatedTasks.find(t => t.isSummary)?.end;
@@ -154,7 +178,7 @@ export function StrategySimulator({ scheduleTasks }: { scheduleTasks: ScheduleTa
                                 <div key={task.id} className={`p-2 rounded cursor-pointer transition-all ${selectedTask?.id === task.id ? 'bg-primary/10' : 'hover:bg-muted/50'}`} onClick={() => setSelectedTask(task)}>
                                     <div className="flex justify-between text-sm">
                                         <span className="font-medium">{task.name}</span>
-                                        <span className={`font-mono text-xs ${dateParser(task.end) && initialEndDate && dateParser(task.end)! > dateParser(initialEndDate)! ? 'text-destructive' : 'text-muted-foreground'}`}>{task.end}</span>
+                                        <span className={`font-mono text-xs ${dateParser(task.end) && initialEndDate && dateParser(initialEndDate) && dateParser(task.end)! > dateParser(initialEndDate)! ? 'text-destructive' : 'text-muted-foreground'}`}>{task.end}</span>
                                     </div>
                                 </div>
                             ))}
@@ -170,7 +194,13 @@ export function StrategySimulator({ scheduleTasks }: { scheduleTasks: ScheduleTa
                                 <CardContent className="p-4 pt-0 space-y-2">
                                     <p className="text-sm font-semibold">{selectedTask.name}</p>
                                     <Label htmlFor="sim-date" className="text-xs">Nova Data de Término</Label>
-                                    <Input id="sim-date" type="date" className="bg-background" onChange={(e) => handleSimulateChange(selectedTask.id, e.target.value)} />
+                                    <Input 
+                                      id="sim-date" 
+                                      type="date" 
+                                      className="bg-background" 
+                                      onChange={(e) => handleSimulateChange(selectedTask.id, e.target.value)} 
+                                      defaultValue={dateParser(selectedTask.end)?.toISOString().split('T')[0]}
+                                    />
                                 </CardContent>
                             </Card>
                          )}
