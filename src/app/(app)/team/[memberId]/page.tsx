@@ -6,7 +6,7 @@ import { teamMembers } from '@/lib/data';
 import type { TeamMember } from '@/lib/types';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Loader2 } from 'lucide-react';
+import { ChevronLeft, Loader2 } from 'lucide-react';
 import { MemberProfileHeader } from './_components/member-profile-header';
 import { SkillsRadarChart } from './_components/skills-radar-chart';
 import { ObjectivesProgress } from './_components/objectives-progress';
@@ -50,8 +50,8 @@ export default function MemberProfilePage() {
   return (
     <>
       <PageHeader title="Perfil do Colaborador" navId="team">
-        <Button variant="outline" onClick={() => router.push('/team')}>
-          <ArrowLeft className="mr-2" />
+        <Button variant="outline" onClick={() => router.back()}>
+          <ChevronLeft className="mr-2" />
           Voltar para Equipe
         </Button>
       </PageHeader>

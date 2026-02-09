@@ -116,8 +116,9 @@ export function ProjectDashboard({
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <Button variant="outline" size="icon" onClick={onBack}>
-            <ChevronLeft size={20} />
+          <Button variant="outline" onClick={onBack}>
+            <ChevronLeft className="mr-2" />
+            Voltar para Obras
           </Button>
           <div>
             <h1 className="text-2xl font-bold">{project.nome}</h1>
