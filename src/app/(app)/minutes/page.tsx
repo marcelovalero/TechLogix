@@ -8,8 +8,6 @@ import type { Task, TaskStatus, Ata, Assignee, MeetingProcessingResult, TeamMemb
 import { Button } from '@/components/ui/button';
 import { PlusCircle, NotebookPen, Bell } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { KanbanBoard } from './_components/kanban-board';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { WeeklyMeetingAgenda } from './_components/weekly-meeting-agenda';
 import { EditTaskDialog } from './_components/edit-task-dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -30,10 +28,11 @@ import { MinuteDetailsDialog } from './_components/minute-details-dialog';
 import { BotIcon } from '@/components/icons/bot-icon';
 import { ProcessVideoDialog } from './_components/process-video-dialog';
 import { CurationView } from './_components/curation-view';
-import { HelperTooltip } from '@/components/ui/helper-tooltip';
 import { ProjectSelector } from './_components/project-selector';
 import { ProjectDashboard } from './_components/project-dashboard';
 import { EditMemberDialog } from '@/app/(app)/team/_components/edit-member-dialog';
+import { TasksTable } from './_components/tasks-table';
+import { TaskFilters } from './_components/task-filters';
 
 export type LogbookFilter = 'pendentes' | 'atrasadas' | 'concluidas' | 'todas';
 
@@ -68,6 +67,9 @@ export default function LogbookPage() {
 
   // New state for project view
   const [selectedProject, setSelectedProject] = React.useState<{id: string, nome: string} | null>(null);
+  
+  // State for the main tasks view filter
+  const [logbookFilter, setLogbookFilter] = React.useState<LogbookFilter>('pendentes');
 
 
   const triggerNotification = () => {
@@ -252,7 +254,20 @@ export default function LogbookPage() {
     return Array.from(projectMap.values());
   }, [tasks]);
 
-  const activeTasks = tasks.filter(t => t.status !== 'Arquivado' && t.status !== 'Concluído');
+  const filteredLogbookTasks = React.useMemo(() => {
+    const hoje = new Date().setHours(0, 0, 0, 0);
+    switch (logbookFilter) {
+      case 'concluidas':
+        return tasks.filter(t => t.status === 'Concluído' || t.status === 'Arquivado');
+      case 'atrasadas':
+        return tasks.filter(t => t.status !== 'Concluído' && t.status !== 'Arquivado' && new Date(t.date).setHours(0, 0, 0, 0) < hoje);
+      case 'todas':
+        return tasks;
+      case 'pendentes':
+      default:
+        return tasks.filter(t => t.status !== 'Concluído' && t.status !== 'Arquivado');
+    }
+  }, [tasks, logbookFilter]);
 
   if (selectedProject) {
     return <>
@@ -318,17 +333,22 @@ export default function LogbookPage() {
         <Tabs defaultValue="obras" className="flex-1 flex flex-col">
           <TabsList>
             <TabsTrigger value="obras">Visão por Obra</TabsTrigger>
-            <TabsTrigger value="minhas-tarefas">Minhas Tarefas (Kanban)</TabsTrigger>
+            <TabsTrigger value="logbook">Logbook Geral</TabsTrigger>
           </TabsList>
           <TabsContent value="obras">
               <ProjectSelector projects={projectSummaries} onSelect={(projectId) => setSelectedProject({ id: projectId, nome: projectId })} />
           </TabsContent>
-          <TabsContent value="minhas-tarefas" className="flex-1 -mx-4">
-              <ScrollArea className="h-full">
-                  <div className="p-4">
-                      <KanbanBoard tasks={activeTasks} onTaskMove={handleUpdateTaskStatus} onViewTask={setTaskToView} onArchiveTask={handleArchiveTask} />
-                  </div>
-              </ScrollArea>
+          <TabsContent value="logbook" className="flex-1 flex flex-col">
+              <TaskFilters currentFilter={logbookFilter} setFilter={setLogbookFilter} />
+              <TasksTable
+                data={filteredLogbookTasks}
+                isUrgencyView={logbookFilter !== 'concluidas'}
+                isArchivedView={logbookFilter === 'concluidas'}
+                onUpdateTaskStatus={handleUpdateTaskStatus}
+                onDeleteTask={handleDeleteTask}
+                onViewTask={setTaskToView}
+                onUnarchiveTask={handleUnarchiveTask}
+              />
           </TabsContent>
         </Tabs>
       )}
