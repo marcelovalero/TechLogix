@@ -4,42 +4,64 @@ import * as React from 'react';
 import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { ScheduleTable } from './_components/schedule-table';
-import { scheduleTasks as initialScheduleTasks } from '@/lib/schedule-data';
-import type { ScheduleTask, ScheduleAuditResult, EntityId } from '@/lib/types';
+import type { ScheduleTask as DisplayTask, ScheduleAuditResult, EntityId } from '@/lib/types';
+import type { ParsedSchedule } from '@/services/scheduleParser';
 import { AddMeetingLinkDialog } from './_components/add-meeting-link-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Bot, Loader2 } from 'lucide-react';
 import { auditSchedule } from '@/ai/flows/schedule-auditor-flow';
 import { ScheduleAuditDashboard } from './_components/schedule-audit-dashboard';
-import { storageService } from '@/services/storageService';
 import { StrategySimulator } from './_components/strategy-simulator';
+import { ProjectUploadZone } from './_components/project-upload-zone';
+import { differenceInDays, parse } from 'date-fns';
 
 export default function SchedulePage() {
-  const [tasks, setTasks] = React.useState<ScheduleTask[]>(initialScheduleTasks);
-  const [taskForLink, setTaskForLink] = React.useState<ScheduleTask | null>(null);
+  const [parsedSchedule, setParsedSchedule] = React.useState<ParsedSchedule | null>(null);
+  const [displayTasks, setDisplayTasks] = React.useState<DisplayTask[]>([]);
+  const [taskForLink, setTaskForLink] = React.useState<DisplayTask | null>(null);
   const [isLoading, setIsLoading] = React.useState(false);
   const [analysisResult, setAnalysisResult] = React.useState<ScheduleAuditResult | null>(null);
   const { toast } = useToast();
 
-  // Load state from localStorage on initial render
-  React.useEffect(() => {
-    const storedTasks = storageService.get<ScheduleTask[]>('scheduleTasksData');
-    if (storedTasks) {
-      setTasks(storedTasks);
-    }
-  }, []);
+  const adaptParsedDataToDisplay = (data: ParsedSchedule): DisplayTask[] => {
+    return data.tasks.map(task => {
+        let duration = 0;
+        try {
+            const start = new Date(task.start);
+            const end = new Date(task.end);
+            duration = differenceInDays(end, start);
+        } catch(e) {
+            console.error("Could not parse dates to calculate duration", e);
+        }
 
-  // Save state to localStorage whenever it changes
-  React.useEffect(() => {
-    storageService.save('scheduleTasksData', tasks);
-  }, [tasks]);
+        return {
+            id: task.id,
+            name: task.name,
+            start: task.start,
+            end: task.end,
+            predecessors: task.predecessors.join('; '),
+            duration: `${duration} dias`,
+            progress: task.isCritical ? 100 : 50, // Mock progress based on critical path
+        }
+    });
+  }
+
+  const handleDataParsed = (data: ParsedSchedule) => {
+    setParsedSchedule(data);
+    const adaptedTasks = adaptParsedDataToDisplay(data);
+    setDisplayTasks(adaptedTasks);
+    toast({
+      title: 'Cronograma Carregado!',
+      description: `Projeto "${data.projectName}" foi extraído com sucesso.`,
+    });
+  };
 
   const updateTaskInTree = (
-    nodes: ScheduleTask[],
+    nodes: DisplayTask[],
     taskId: EntityId,
-    updates: Partial<ScheduleTask>
-  ): ScheduleTask[] => {
+    updates: Partial<DisplayTask>
+  ): DisplayTask[] => {
     return nodes.map((node) => {
       if (node.id === taskId) {
         return { ...node, ...updates };
@@ -55,7 +77,7 @@ export default function SchedulePage() {
   };
 
   const handleSaveLink = (taskId: EntityId, link: string) => {
-    setTasks((prevTasks) =>
+    setDisplayTasks((prevTasks) =>
       updateTaskInTree(prevTasks, taskId, { meetingLink: link })
     );
      toast({
@@ -65,10 +87,12 @@ export default function SchedulePage() {
   };
 
   const handleAnalyzeSchedule = async () => {
+    if (!displayTasks) return;
     setIsLoading(true);
     setAnalysisResult(null);
     try {
-      const result = await auditSchedule({ schedule: tasks });
+      // @ts-ignore
+      const result = await auditSchedule({ schedule: displayTasks });
       setAnalysisResult(result);
       toast({
         title: 'Auditoria Concluída!',
@@ -85,18 +109,26 @@ export default function SchedulePage() {
       setIsLoading(false);
     }
   };
-
-  const handleTranscribeRequest = (task: ScheduleTask) => {
+  
+  const handleTranscribeRequest = (task: DisplayTask) => {
     toast({
         title: 'Funcionalidade Movida',
         description: 'A análise de reuniões agora está centralizada no Logbook > Atas de Reunião.'
     })
   }
 
+  if (!parsedSchedule) {
+     return (
+      <>
+        <PageHeader title="Auditoria de Cronograma" navId="planning" />
+        <ProjectUploadZone onDataParsed={handleDataParsed} />
+      </>
+    );
+  }
 
   return (
     <>
-      <PageHeader title="Auditoria de Cronograma" navId="planning">
+      <PageHeader title={`Cronograma: ${parsedSchedule.projectName}`} navId="planning">
         <Button onClick={handleAnalyzeSchedule} disabled={isLoading}>
           {isLoading ? (
             <Loader2 className="mr-2 animate-spin" />
@@ -125,7 +157,7 @@ export default function SchedulePage() {
         )}
 
         {analysisResult && (
-          <StrategySimulator scheduleTasks={tasks} />
+          <StrategySimulator scheduleTasks={displayTasks} />
         )}
 
         <Card>
@@ -137,7 +169,7 @@ export default function SchedulePage() {
           </CardHeader>
           <CardContent>
             <ScheduleTable
-              data={tasks}
+              data={displayTasks}
               onSetMeetingLink={setTaskForLink}
               onTranscribe={handleTranscribeRequest}
             />
