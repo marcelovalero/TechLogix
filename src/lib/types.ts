@@ -2,7 +2,7 @@
 
 import type { LucideIcon } from 'lucide-react';
 
-export type EntityId = string;
+export type EntityId = string; // Alias para facilitar busca/substituição futura
 
 export type UserRole = 'Admin' | 'Gestor de Projetos' | 'Gestor de Obra' | 'Projetos' | 'Obra';
 

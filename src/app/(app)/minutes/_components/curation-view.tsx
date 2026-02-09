@@ -24,6 +24,7 @@ import {
 } from '@/components/ui/tooltip';
 import { Progress } from '@/components/ui/progress';
 import { storageService } from '@/services/storageService';
+import { meetingService } from '@/services/meetingService';
 
 
 type CuratedTask = SuggestedTask & { tempId: string; localImageUrl?: string };
@@ -179,10 +180,7 @@ export function CurationView({ result, ataToEdit, meetingId, onSaveAta, onSaveTa
     };
     onSaveAta(newAta);
     
-    tasksToCreate.forEach(curatedTask => {
-        const newTask = createTaskFromSuggestion(curatedTask, newAta.project, curatedTask.localImageUrl, newAta.id);
-        onSaveTask(newTask);
-    });
+    meetingService.approveAtaTasks(newAta.project, newAta.id, tasksToCreate);
 
     toast.success("Publicado com Sucesso!", {
         description: `A ata da reunião foi salva e ${tasksToCreate.length} tarefa(s) foram criadas no Logbook.` 

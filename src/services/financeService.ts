@@ -9,7 +9,7 @@ import {
 
 function initializeData<T>(key: string, initialData: T): T {
     const storedData = storageService.get<T>(key);
-    if (storedData && Array.isArray(storedData) && storedData.length > 0) {
+    if (storedData && (!Array.isArray(storedData) || storedData.length > 0)) {
         return storedData;
     }
     storageService.save(key, initialData);
@@ -17,22 +17,28 @@ function initializeData<T>(key: string, initialData: T): T {
 }
 
 export const financeService = {
+  // Consolida os dados financeiros de todos os projetos ativos
   getFinancialSummary: () => {
-    const projects = initializeData<FinancialProject[]>('financialProjectsData', initialFinancialProjects);
+    const projects = initializeData<FinancialProject[]>('financial_projects', initialFinancialProjects);
     
     const totalRevenue = projects.reduce((acc, p) => acc + p.totalRevenue, 0);
     const totalActualCost = projects.reduce((acc, p) => acc + p.actualCost, 0);
-    
+    const averageMargin = projects.length > 0 
+      ? projects.reduce((acc, p) => acc + p.margin, 0) / projects.length 
+      : 0;
+
     return {
       totalRevenue,
       totalActualCost,
       totalProfit: totalRevenue - totalActualCost,
-      projects: projects.sort((a, b) => b.profit - a.profit)
+      averageMargin,
+      projects: projects.sort((a, b) => b.profit - a.profit) // Top rentáveis primeiro
     };
   },
 
+  // Busca dados para o gráfico de fluxo de caixa mensal
   getCashFlow: (): CashFlowData[] => {
-    return initializeData<CashFlowData[]>('cashFlowData', initialCashFlowData);
+    return initializeData<CashFlowData[]>('cash_flow_history', initialCashFlowData);
   },
   
   getCostCategories: (): CostCategory[] => {
