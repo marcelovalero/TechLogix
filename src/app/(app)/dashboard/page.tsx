@@ -1,158 +1,115 @@
 'use client';
 
-import Link from 'next/link';
-import {
-  Briefcase,
-  Wallet,
-  GanttChartSquare,
-  Clock,
-  MessageSquareWarning,
-  ShieldAlert,
-} from 'lucide-react';
-import { PageHeader } from '@/components/page-header';
-import { HealthCard } from './_components/health-card';
-import { ScheduleEvolutionChart } from './_components/project-health-trend-chart';
-import { CriticalProjectsList } from './_components/critical-projects-list';
-import type { ProjectHealth, ProjectHealthStatus, TeamMember } from '@/lib/types';
-import { budgets, tasks, teamMembers } from '@/lib/data';
-import { ProjectImpactDashboard } from './_components/project-impact-dashboard';
+import * as React from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { AlertCircle, FileSearch, BarChart3, ArrowUpRight } from "lucide-react";
+import { Badge } from '@/components/ui/badge';
+import { tasks, atas, teamMembers } from '@/lib/data';
 
-// Helper to format currency
-const formatCurrency = (value: number) =>
-  new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+// Helper to aggregate data
+const getGlobalMetrics = () => {
+    const hoje = new Date();
+    const atrasadas = tasks.filter(t => new Date(t.date) < hoje && t.status !== 'Concluído' && t.status !== 'Arquivado');
+    const atasPendentes = atas.filter(a => a.status === 'Pendente');
 
-// --- METRIC CALCULATIONS ---
-const activeProjects = budgets.length;
-const totalBudget = budgets.reduce((acc, budget) => acc + budget.total, 0);
-const overdueTasks = tasks.filter(task => new Date(task.date) < new Date() && task.status !== 'Concluído').length;
-const pendingDecisions = tasks.filter(task => task.status === 'Pendente').length;
-const openNCRs = tasks.filter(task => task.subject.toLowerCase().includes('rnc') && task.status === 'Aberto').length;
-const scheduleAdherence = 85; // Mocked for now
+    const atrasosPorObra = atrasadas.reduce((acc, task) => {
+        if (!acc[task.project]) {
+            acc[task.project] = {
+                id: task.project,
+                nome: task.project,
+                lider: teamMembers.find(m => m.role.includes('Gestor'))?.name || 'N/A', // Simplified leader logic
+                qtdAtrasos: 0,
+            };
+        }
+        acc[task.project].qtdAtrasos++;
+        return acc;
+    }, {} as Record<string, { id: string, nome: string, lider: string, qtdAtrasos: number }>);
 
-// --- STATUS LOGIC ---
-const getScheduleStatus = (value: number): ProjectHealthStatus => {
-  if (value >= 90) return 'good';
-  if (value >= 80) return 'warning';
-  return 'danger';
-};
-const getOverdueStatus = (count: number): ProjectHealthStatus => {
-  if (count === 0) return 'good';
-  if (count <= 3) return 'warning';
-  return 'danger';
-};
-const getPendingStatus = (count: number): ProjectHealthStatus => {
-  if (count <= 2) return 'good';
-  if (count <= 5) return 'warning';
-  return 'danger';
-};
-const getNCRStatus = (count: number): ProjectHealthStatus => {
-  if (count === 0) return 'good';
-  if (count <= 2) return 'warning';
-  return 'danger';
+    return {
+        totalAtrasos: atrasadas.length,
+        totalAtasPendentes: atasPendentes.length,
+        atrasosPorObra: Object.values(atrasosPorObra).sort((a, b) => b.qtdAtrasos - a.qtdAtrasos).slice(0, 5),
+        lastUpdate: new Date().toISOString()
+    };
 };
 
-// --- MOCK DATA FOR LIST ---
-const MOCK_CRITICAL_PROJECTS: ProjectHealth[] = [
-  {
-    id: 'PH01',
-    name: 'Reforma Apartamento 72',
-    isp: 65,
-    costDeviation: 15,
-    scheduleAdherence: 80,
-    reworkIndex: 8,
-    pendingDecisions: 3,
-    status: 'warning',
-    mainRisk: 'Custo',
-  },
-  {
-    id: 'PH03',
-    name: 'Flórida Magik',
-    isp: 40,
-    costDeviation: 25,
-    scheduleAdherence: 60,
-    reworkIndex: 15,
-    pendingDecisions: 8,
-    status: 'danger',
-    mainRisk: 'Custo',
-  },
-  {
-    id: 'PH02',
-    name: 'Escritório Comercial Cyrela',
-    isp: 88,
-    costDeviation: -2,
-    scheduleAdherence: 95,
-    reworkIndex: 2,
-    pendingDecisions: 1,
-    status: 'good',
-    mainRisk: 'Prazo',
-  },
-];
+export default function GlobalDashboard() {
+  const [metrics, setMetrics] = React.useState({
+    totalAtrasos: 0,
+    totalAtasPendentes: 0,
+    atrasosPorObra: [] as { id: string; nome: string; lider: string; qtdAtrasos: number }[],
+  });
 
-// Mock current user to determine role. In a real app, this would come from an auth context.
-const currentUser: TeamMember = teamMembers.find(m => m.role === 'Admin') ?? teamMembers[0];
+  React.useEffect(() => {
+    // In a real app, this would be a fetch call.
+    setMetrics(getGlobalMetrics());
+  }, []);
 
-export default function DashboardPage() {
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader title="Dashboard de Saúde da Operação" navId="dashboard" />
+    <div className="p-1 md:p-8 space-y-8 bg-background min-h-screen text-foreground">
+      <header>
+        <h1 className="text-3xl font-bold tracking-tight">Painel de Governança</h1>
+        <p className="text-muted-foreground">Consolidado estratégico de todas as unidades Berton.</p>
+      </header>
 
-      {/* Health Indicators */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-        <HealthCard
-          title="Projetos Ativos"
-          value={activeProjects.toString()}
-          description="Total de projetos em andamento"
-          status="neutral"
-          icon={Briefcase}
-        />
-        <HealthCard
-          title="Orçamento Total"
-          value={formatCurrency(totalBudget)}
-          description="Soma dos orçamentos aprovados"
-          status="neutral"
-          icon={Wallet}
-        />
-        <HealthCard
-          title="Aderência ao Cronograma"
-          value={`${scheduleAdherence}%`}
-          description="Progresso vs. Planejado"
-          status={getScheduleStatus(scheduleAdherence)}
-          icon={GanttChartSquare}
-        />
-        <HealthCard
-          title="Tarefas Atrasadas"
-          value={overdueTasks.toString()}
-          description="Fora do prazo e não concluídas"
-          status={getOverdueStatus(overdueTasks)}
-          icon={Clock}
-        />
-        <HealthCard
-          title="Decisões Pendentes"
-          value={pendingDecisions.toString()}
-          description="Aguardando resolução em ata"
-          status={getPendingStatus(pendingDecisions)}
-          icon={MessageSquareWarning}
-        />
-        <HealthCard
-          title="RNCs Abertas"
-          value={openNCRs.toString()}
-          description="Registros de Não Conformidade"
-          status={getNCRStatus(openNCRs)}
-          icon={ShieldAlert}
-        />
+      {/* Cards de Métricas Rápidas */}
+      <div className="grid gap-4 md:grid-cols-3">
+        <Card className="bg-card border-destructive/30">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-xs font-bold uppercase text-destructive">Total de Atrasos</CardTitle>
+            <AlertCircle className="text-destructive" size={18} />
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold text-destructive-foreground">{metrics.totalAtrasos}</div>
+            <p className="text-[10px] text-destructive/60 mt-1 uppercase font-bold">Ações urgentes necessárias</p>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-card border-border">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-xs font-bold uppercase text-muted-foreground">Curadorias Pendentes</CardTitle>
+            <FileSearch className="text-primary" size={18} />
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold">{metrics.totalAtasPendentes}</div>
+            <p className="text-[10px] text-muted-foreground mt-1 uppercase font-bold">Atas aguardando revisão</p>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-card border-border">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-xs font-bold uppercase text-muted-foreground">Eficiência Semanal</CardTitle>
+            <BarChart3 className="text-health-good" size={18} />
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold text-health-good-foreground">92%</div>
+            <p className="text-[10px] text-health-good/60 mt-1 uppercase font-bold">+4% em relação a semana passada</p>
+          </CardContent>
+        </Card>
       </div>
 
-      {/* Charts & Lists */}
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
-        <div className="lg:col-span-3">
-          <ScheduleEvolutionChart />
+      {/* Seção de Alerta: Top 5 Projetos Críticos */}
+      <div className="rounded-xl border border-border bg-card overflow-hidden">
+        <div className="p-4 border-b border-border bg-secondary/20">
+          <h2 className="text-sm font-bold uppercase tracking-widest text-muted-foreground">Ranking de Criticidade</h2>
         </div>
-        <div className="lg:col-span-2">
-          <CriticalProjectsList projects={MOCK_CRITICAL_PROJECTS} />
+        <div className="divide-y divide-border">
+          {metrics.atrasosPorObra.map((obra) => (
+            <div key={obra.id} className="flex items-center justify-between p-4 hover:bg-secondary/40 transition-colors group">
+              <div className="flex flex-col">
+                <span className="text-sm font-semibold">{obra.nome}</span>
+                <span className="text-[10px] text-muted-foreground uppercase tracking-tighter">Engenheiro Responsável: {obra.lider}</span>
+              </div>
+              <div className="flex items-center gap-6">
+                <div className="text-right">
+                  <span className="text-xs font-bold text-destructive">{obra.qtdAtrasos} atrasos</span>
+                </div>
+                <ArrowUpRight className="text-muted-foreground group-hover:text-primary transition-colors" size={16} />
+              </div>
+            </div>
+          ))}
         </div>
       </div>
-
-      <ProjectImpactDashboard />
     </div>
   );
 }
