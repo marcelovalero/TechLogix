@@ -10,13 +10,14 @@ import {
 } from "lucide-react";
 import { TasksTable } from "./tasks-table";
 import { TaskFilters } from "./task-filters";
-import type { Task, Ata, TeamMember, EntityId } from '@/lib/types';
+import type { Task, Ata, TeamMember, EntityId, TaskStatus } from '@/lib/types';
 import { MinutesTable } from './minutes-table';
 import { TeamView, type TeamMetric } from './team-view';
 import { EmitirCertificado } from './emitir-certificado';
 import { ExecutiveReportDialog } from './executive-report-dialog';
 import { PhotoReportDialog } from './photo-report-dialog';
 import { LogbookTimeline } from './LogbookTimeline';
+import { TimelineFilters } from './timeline-filters';
 
 type LogbookFilter = 'pendentes' | 'atrasadas' | 'concluidas' | 'todas';
 
@@ -59,6 +60,7 @@ export function ProjectDashboard({
   const [filter, setFilter] = useState<LogbookFilter>('pendentes');
   const [isReportOpen, setIsReportOpen] = useState(false);
   const [isPhotoReportOpen, setIsPhotoReportOpen] = useState(false);
+  const [timelineFilters, setTimelineFilters] = React.useState<string[]>(['all']);
 
   const projectTasks = tasks;
   const projectAtas = useMemo(() => allAtas.filter(a => a.project === project.nome), [allAtas, project.nome]);
@@ -113,6 +115,40 @@ export function ProjectDashboard({
         return projectTasks.filter(t => t.status !== 'Concluído' && t.status !== 'Arquivado');
     }
   }, [projectTasks, filter]);
+
+  const filteredTimelineTasks = useMemo(() => {
+    if (timelineFilters.includes('all')) {
+        return projectTasks;
+    }
+
+    const statusFilters = timelineFilters.filter(f => ['pendente', 'concluido'].includes(f));
+    const contentFilters = timelineFilters.filter(f => ['hasPhoto', 'hasMeasurement'].includes(f));
+    
+    const nonFinalStates: TaskStatus[] = ['Aberto', 'Em Andamento', 'Pendente'];
+    const finalStates: TaskStatus[] = ['Concluído', 'Arquivado'];
+
+    return projectTasks.filter(task => {
+        let statusMatch = true;
+        if (statusFilters.length > 0) {
+            statusMatch = statusFilters.some(filter => {
+                if (filter === 'pendente') return nonFinalStates.includes(task.status);
+                if (filter === 'concluido') return finalStates.includes(task.status);
+                return false;
+            });
+        }
+        
+        let contentMatch = true;
+        if (contentFilters.length > 0) {
+            contentMatch = contentFilters.every(filter => {
+                if (filter === 'hasPhoto') return task.attachments && task.attachments.length > 0;
+                if (filter === 'hasMeasurement') return !!task.technicalSpecs;
+                return false;
+            });
+        }
+        
+        return statusMatch && contentMatch;
+    });
+}, [projectTasks, timelineFilters]);
   
   const tasksConcluidas = useMemo(() => projectTasks.filter(t => t.status === 'Concluído' || t.status === 'Arquivado').length, [projectTasks]);
   const tasksAtrasadas = useMemo(() => projectTasks.filter(t => t.status !== 'Concluído' && t.status !== 'Arquivado' && new Date(t.date).setHours(0, 0, 0, 0) < new Date().setHours(0, 0, 0, 0)).length, [projectTasks]);
@@ -209,8 +245,11 @@ export function ProjectDashboard({
              <TeamView teamData={teamMetrics} />
           )}
            {activeTab === 'timeline' && (
-             <LogbookTimeline tasks={projectTasks} />
-          )}
+            <>
+              <TimelineFilters onFilterChange={setTimelineFilters} />
+              <LogbookTimeline tasks={filteredTimelineTasks} />
+            </>
+           )}
         </div>
 
         <div className="space-y-4">
@@ -262,3 +301,5 @@ export function ProjectDashboard({
     </>
   );
 }
+
+    
