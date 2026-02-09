@@ -21,6 +21,7 @@ import {
   FileSearch,
   ClipboardCheck,
   Gavel,
+  BarChart3,
 } from 'lucide-react';
 import type { UserRole } from '@/lib/types';
 
@@ -51,6 +52,7 @@ export const navItems: NavItem[] = [
         { id: 'schedule', href: '/schedule', icon: GanttChartSquare, label: 'Cronograma' },
         { id: 'proposals', href: '/proposals', icon: Wallet, label: 'Orçamentos' },
         { id: 'commercial', href: '/commercial', icon: FileText, label: 'Comercial' },
+        { id: 'financial', href: '/financial', icon: BarChart3, label: 'Financeiro' },
         { id: 'logbook', href: '/minutes', icon: BookCopy, label: 'Logbook & Atas' },
         { id: 'governance', href: '/governance', icon: Gavel, label: 'Governança' },
     ]
@@ -120,7 +122,7 @@ export const navItems: NavItem[] = [
 
 export const permissions: Record<UserRole, string[]> = {
     'Admin': [
-      'dashboard', 'planning', 'schedule', 'proposals', 'commercial', 'logbook', 'governance',
+      'dashboard', 'planning', 'schedule', 'proposals', 'commercial', 'financial', 'logbook', 'governance',
       'internal-procedures', 'checklists', 'forms',
       'project-revision', 'new-revision', 'revision-history',
       'team', 'team-members', 'team-assessments', 'team-university',
@@ -128,7 +130,7 @@ export const permissions: Record<UserRole, string[]> = {
       'institutional', 'institutional-culture', 'institutional-portfolio',
     ],
     'Gestor de Obra': [
-      'dashboard', 'planning', 'schedule', 'proposals', 'commercial', 'logbook', 'governance',
+      'dashboard', 'planning', 'schedule', 'proposals', 'commercial', 'financial', 'logbook', 'governance',
       'internal-procedures', 'checklists', 'forms',
       'project-revision', 'new-revision', 'revision-history',
       'team', 'team-members', 'team-assessments', 'team-university',
@@ -136,7 +138,7 @@ export const permissions: Record<UserRole, string[]> = {
       'institutional', 'institutional-culture', 'institutional-portfolio',
     ],
     'Gestor de Projetos': [
-      'dashboard', 'planning', 'schedule', 'proposals', 'commercial', 'logbook', 'governance',
+      'dashboard', 'planning', 'schedule', 'proposals', 'commercial', 'financial', 'logbook', 'governance',
       'internal-procedures', 'checklists', 'forms',
       'project-revision', 'new-revision', 'revision-history',
       'team', 'team-members', 'team-assessments', 'team-university',
