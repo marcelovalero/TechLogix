@@ -100,6 +100,7 @@ export type Task = {
   assignees: Assignee[];
   comments: Comment[];
   origin: 'manual' | 'ata';
+  isGenerated?: boolean;
   imageUrl?: string;
   imageHint?: string;
 };

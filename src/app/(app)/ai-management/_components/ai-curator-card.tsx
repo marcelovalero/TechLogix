@@ -34,7 +34,7 @@ export function AICuratorCard() {
       const storedIntegrations = localStorage.getItem('aiIntegrationsData');
       const integrations: AIIntegration[] = storedIntegrations ? JSON.parse(storedIntegrations) : [];
       
-      const geminiConnector = integrations.find(i => i.status === 'Ativa' && i.config?.model?.includes('gemini'));
+      const geminiConnector = integrations.find(i => i.status === 'Ativa' && i.name.toLowerCase().includes('processador'));
 
       if (!geminiConnector) {
          toast({

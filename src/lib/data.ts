@@ -498,37 +498,37 @@ export const budgets: Budget[] = [
 
 export const aiIntegrations: AIIntegration[] = [
   {
-    id: 'ai-02',
-    name: 'Berta Chatbot',
-    description: 'The main conversational AI for the Berton system.',
-    type: 'IA Generativa',
-    category: 'Geração de texto',
-    accessMethod: 'sdk',
-    status: 'Ativa',
-    config: { model: 'gemini-2.5-flash' },
-    notes: 'Handles general chat and contextual questions about screenshots.'
-  },
-  {
     id: 'ai-01',
-    name: 'Genkit Transcription',
-    description: 'Handles audio transcription via Genkit and Google AI.',
+    name: 'Processador de Atas',
+    description: 'Analisa transcrições de reuniões e extrai automaticamente decisões, tarefas e pendências, gerando um rascunho de ata técnica.',
     type: 'IA Analítica',
     category: 'Análise',
     accessMethod: 'sdk',
     status: 'Ativa',
-    config: { model: 'gemini-2.5-flash-preview-tts' },
-    notes: 'Internal SDK call, no external API key needed in this UI.'
+    config: { model: 'googleai/gemini-1.5-pro' },
+    notes: 'Utiliza o Genkit com o modelo Gemini 1.5 Pro para análise de texto e vídeo.'
+  },
+  {
+    id: 'ai-02',
+    name: 'Berta Chatbot',
+    description: 'Assistente conversacional para auxiliar os usuários a navegar e utilizar as funcionalidades do sistema Berton.',
+    type: 'IA Generativa',
+    category: 'Geração de texto',
+    accessMethod: 'sdk',
+    status: 'Ativa',
+    config: { model: 'googleai/gemini-2.5-flash' },
+    notes: 'Responde a perguntas gerais e a dúvidas contextuais baseadas em screenshots da tela.'
   },
   {
     id: 'ai-03',
-    name: 'Resend Email Service',
-    description: 'External API for sending transactional emails.',
+    name: 'Serviço de E-mail Resend',
+    description: 'API externa para o envio de e-mails transacionais, como propostas comerciais e notificações.',
     type: 'API Externa',
     category: 'Orquestração',
     accessMethod: 'api',
     status: 'Ativa',
     config: { endpoint: 'https://api.resend.com' },
-    notes: 'Used for sending proposal emails to clients.'
+    notes: 'A chave de API é gerenciada via variáveis de ambiente no servidor.'
   }
 ];
 
