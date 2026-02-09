@@ -8,6 +8,7 @@ import type { Task, Ata, TeamMember } from '@/lib/types';
 import { storageService } from '@/services/storageService';
 import { StorageHealthCard } from './_components/storage-health-card';
 import { ScheduleEvolutionChart } from './_components/project-health-trend-chart';
+import { FlowlineChart } from './_components/flowline-chart';
 
 
 export default function GlobalDashboard() {
@@ -16,9 +17,11 @@ export default function GlobalDashboard() {
     totalAtasPendentes: 0,
     atrasosPorObra: [] as { id: string; nome: string; lider: string; qtdAtrasos: number }[],
   });
+  const [tasks, setTasks] = React.useState<Task[]>(initialTasks);
 
   React.useEffect(() => {
     const storedTasks = storageService.get<Task[]>('tasks') || initialTasks;
+    setTasks(storedTasks);
     const storedAtas = storageService.get<Ata[]>('atasData') || initialAtas;
     const storedMembers = storageService.get<TeamMember[]>('teamMembersData') || initialTeamMembers;
 
@@ -116,6 +119,8 @@ export default function GlobalDashboard() {
             </div>
           </div>
        </div>
+
+        <FlowlineChart tasks={tasks} />
 
     </div>
   );

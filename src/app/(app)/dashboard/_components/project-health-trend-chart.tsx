@@ -2,17 +2,20 @@
 
 import { LineChart, Line, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-
-// Mock data for Planned vs. Actual progress curve (S-Curve)
-const data = [
-  { week: 'S-4', planned: 10, actual: 8 },
-  { week: 'S-3', planned: 25, actual: 22 },
-  { week: 'S-2', planned: 50, actual: 45 },
-  { week: 'S-1', planned: 75, actual: 68 },
-  { week: 'Atual', planned: 90, actual: 85 },
-];
+import { analyticsService } from '@/services/analyticsService';
+import { storageService } from '@/services/storageService';
+import type { Task } from '@/lib/types';
+import * as React from 'react';
 
 export function ScheduleEvolutionChart() {
+  const [data, setData] = React.useState<any[]>([]);
+
+  React.useEffect(() => {
+    const tasks = storageService.get<Task[]>('tasks') || [];
+    const sCurveData = analyticsService.getSCurveData(tasks);
+    setData(sCurveData);
+  }, []);
+
   return (
     <Card className="h-full">
       <CardHeader>
