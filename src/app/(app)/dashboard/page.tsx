@@ -2,126 +2,133 @@
 
 import * as React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { AlertCircle, FileSearch, BarChart3, ArrowUpRight } from "lucide-react";
-import { tasks as initialTasks, atas as initialAtas, teamMembers as initialTeamMembers } from '@/lib/data';
-import type { Task, Ata, TeamMember } from '@/lib/types';
+import { BarChart3, Radio, Bot } from "lucide-react";
+import { tasks as initialTasks } from '@/lib/data';
+import type { Task } from '@/lib/types';
 import { storageService } from '@/services/storageService';
-import { StorageHealthCard } from './_components/storage-health-card';
 import { ScheduleEvolutionChart } from './_components/project-health-trend-chart';
 import { FlowlineChart } from './_components/flowline-chart';
+import { cn } from '@/lib/utils';
+
+// Local component for metric display
+const MetricCard = ({ label, value, status }: { label: string; value: string; status: 'success' | 'warning' | 'danger' }) => {
+    const statusClasses = {
+        success: 'text-health-good',
+        warning: 'text-health-warning',
+        danger: 'text-health-danger',
+    };
+    return (
+        <div className="bg-secondary/50 p-3 rounded-lg border border-border/50">
+            <p className="text-xs text-muted-foreground">{label}</p>
+            <p className={cn("text-xl font-bold", statusClasses[status])}>{value}</p>
+        </div>
+    );
+};
+
+// Local component for notification items
+const NotificationItem = ({ task, trigger, status, to }: { task: string; trigger: string; status: 'SENT' | 'WAITING'; to: string }) => {
+    return (
+        <div className="p-3 bg-secondary/50 border border-border/50 rounded-lg">
+            <div className="flex justify-between items-start mb-1">
+                <p className="text-sm font-bold text-foreground">{task}</p>
+                {status === 'SENT' ? (
+                    <span className="text-[9px] bg-blue-500/20 text-blue-400 px-2 py-0.5 rounded font-bold uppercase flex items-center gap-1">
+                        <Radio className="w-3 h-3 animate-pulse" /> Enviado
+                    </span>
+                ) : (
+                     <span className="text-[9px] bg-muted px-2 py-0.5 rounded font-bold uppercase">
+                        Aguardando
+                    </span>
+                )}
+            </div>
+            <p className="text-xs text-muted-foreground">Para: <span className="font-medium text-foreground/80">{to}</span></p>
+            <p className="text-[10px] text-muted-foreground/70 mt-1">Gatilho: {trigger}</p>
+        </div>
+    );
+};
 
 
 export default function GlobalDashboard() {
-  const [metrics, setMetrics] = React.useState({
-    totalAtrasos: 0,
-    totalAtasPendentes: 0,
-    atrasosPorObra: [] as { id: string; nome: string; lider: string; qtdAtrasos: number }[],
-  });
   const [tasks, setTasks] = React.useState<Task[]>(initialTasks);
 
   React.useEffect(() => {
     const storedTasks = storageService.get<Task[]>('tasks') || initialTasks;
     setTasks(storedTasks);
-    const storedAtas = storageService.get<Ata[]>('atasData') || initialAtas;
-    const storedMembers = storageService.get<TeamMember[]>('teamMembersData') || initialTeamMembers;
-
-    const hoje = new Date();
-    const atrasadas = storedTasks.filter(t => new Date(t.date) < hoje && t.status !== 'Concluído' && t.status !== 'Arquivado');
-    const atasPendentes = storedAtas.filter(a => a.status === 'Pendente');
-
-    const atrasosPorObra = atrasadas.reduce((acc, task) => {
-        if (!acc[task.project]) {
-            acc[task.project] = {
-                id: task.project,
-                nome: task.project,
-                lider: storedMembers.find(m => m.role.includes('Gestor'))?.name || 'N/A',
-                qtdAtrasos: 0,
-            };
-        }
-        acc[task.project].qtdAtrasos++;
-        return acc;
-    }, {} as Record<string, { id: string, nome: string, lider: string, qtdAtrasos: number }>);
-
-    setMetrics({
-        totalAtrasos: atrasadas.length,
-        totalAtasPendentes: atasPendentes.length,
-        atrasosPorObra: Object.values(atrasosPorObra).sort((a, b) => b.qtdAtrasos - a.qtdAtrasos).slice(0, 5),
-    });
   }, []);
 
   return (
-    <div className="p-1 md:p-8 space-y-8 bg-background min-h-screen text-foreground">
-      <header>
-        <h1 className="text-3xl font-bold tracking-tight">Painel de Governança</h1>
-        <p className="text-muted-foreground">Consolidado estratégico de todas as unidades Berton.</p>
+    <div className="space-y-6">
+       <header className="flex justify-between items-end">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground font-headline">Cockpit de Governança</h1>
+          <p className="text-muted-foreground">Integridade Físico-Financeira e Fluxo de Produção</p>
+        </div>
+        <div className="bg-card/70 px-4 py-2 rounded-lg border border-border">
+          <span className="text-[10px] text-muted-foreground uppercase block font-bold">Status Global</span>
+          <span className="text-health-good font-black">EM CONFORMIDADE</span>
+        </div>
       </header>
 
-      <StorageHealthCard />
-
-      {/* Cards de Métricas Rápidas */}
-      <div className="grid gap-4 md:grid-cols-3">
-        <Card className="bg-card border-destructive/30">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-bold uppercase text-destructive">Total de Atrasos</CardTitle>
-            <AlertCircle className="text-destructive" size={18} />
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold text-destructive-foreground">{metrics.totalAtrasos}</div>
-            <p className="text-[10px] text-destructive/60 mt-1 uppercase font-bold">Ações urgentes necessárias</p>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-card border-border">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-bold uppercase text-muted-foreground">Curadorias Pendentes</CardTitle>
-            <FileSearch className="text-primary" size={18} />
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold">{metrics.totalAtasPendentes}</div>
-            <p className="text-[10px] text-muted-foreground mt-1 uppercase font-bold">Atas aguardando revisão</p>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-card border-border">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-bold uppercase text-muted-foreground">Eficiência Semanal</CardTitle>
-            <BarChart3 className="text-health-good" size={18} />
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold text-health-good-foreground">92%</div>
-            <p className="text-[10px] text-health-good/60 mt-1 uppercase font-bold">+4% em relação a semana passada</p>
-          </CardContent>
-        </Card>
-      </div>
-
-       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <ScheduleEvolutionChart />
-          {/* Seção de Alerta: Top 5 Projetos Críticos */}
-          <div className="rounded-xl border border-border bg-card overflow-hidden">
-            <div className="p-4 border-b border-border bg-secondary/20">
-              <h2 className="text-sm font-bold uppercase tracking-widest text-muted-foreground">Ranking de Criticidade</h2>
-            </div>
-            <div className="divide-y divide-border">
-              {metrics.atrasosPorObra.map((obra) => (
-                <div key={obra.id} className="flex items-center justify-between p-4 hover:bg-secondary/40 transition-colors group">
-                  <div className="flex flex-col">
-                    <span className="text-sm font-semibold">{obra.nome}</span>
-                    <span className="text-[10px] text-muted-foreground uppercase tracking-tighter">Engenheiro Responsável: {obra.lider}</span>
-                  </div>
-                  <div className="flex items-center gap-6">
-                    <div className="text-right">
-                      <span className="text-xs font-bold text-destructive">{obra.qtdAtrasos} atrasos</span>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <div className="lg:col-span-2 space-y-6">
+            <Card>
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                        <BarChart3 className="text-primary" /> Curva S: Planejado vs. Realizado
+                    </CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <ScheduleEvolutionChart />
+                    <div className="mt-4 grid grid-cols-3 gap-4">
+                    <MetricCard label="IDP (Prazo)" value="0.92" status="warning" />
+                    <MetricCard label="IDC (Custo)" value="1.05" status="success" />
+                    <MetricCard label="Desvio Total" value="-8.5%" status="warning" />
                     </div>
-                    <ArrowUpRight className="text-muted-foreground group-hover:text-primary transition-colors" size={16} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-       </div>
+                </CardContent>
+            </Card>
+          
+            <FlowlineChart tasks={tasks} />
+        </div>
 
-        <FlowlineChart tasks={tasks} />
+        <div className="space-y-6">
+          <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                    <Radio className="text-primary" /> Gatilhos de Precedência
+                </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <NotificationItem 
+                task="Reboco Interno" 
+                trigger="80% Alvenaria" 
+                status="SENT" 
+                to="Gesso & Arte Ltda" 
+              />
+              <NotificationItem 
+                task="Instalação Cristais" 
+                trigger="90% Pintura" 
+                status="WAITING" 
+                to="Vidros Prime" 
+              />
+            </CardContent>
+          </Card>
 
+          <Card className="bg-primary/5 border-primary/20">
+            <CardHeader>
+                <CardTitle className="text-sm font-bold text-primary flex items-center gap-2">
+                    <Bot /> Insight da IA Berton
+                </CardTitle>
+            </CardHeader>
+            <CardContent>
+                <p className="text-xs text-foreground/80 leading-relaxed italic">
+                  "A curva de avanço está 8% abaixo do previsto, mas a Linha de Balanço mostra que a equipe de pintura recuperará 3 dias se for mobilizada 48h antes do planejado. Alerta de precedência já enviado para garantir este ganho."
+                </p>
+            </CardContent>
+          </Card>
+        </div>
+
+      </div>
     </div>
   );
 }
