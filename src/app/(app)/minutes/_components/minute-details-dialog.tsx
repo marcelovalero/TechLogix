@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import jsPDF from 'jspdf';
-import html2canvas from 'html2canvas';
+import autoTable from 'jspdf-autotable';
 import {
   Dialog,
   DialogContent,
@@ -17,7 +17,6 @@ import type { Ata } from '@/lib/types';
 import { BotIcon } from '@/components/icons/bot-icon';
 import { Button } from '@/components/ui/button';
 import { Download, Loader2 } from 'lucide-react';
-import { AtaPdfTemplate } from './ata-pdf-template';
 import { useToast } from '@/hooks/use-toast';
 import { HelperTooltip } from '@/components/ui/helper-tooltip';
 
@@ -29,46 +28,75 @@ interface MinuteDetailsDialogProps {
 
 export function MinuteDetailsDialog({ open, onOpenChange, minute }: MinuteDetailsDialogProps) {
   const { toast } = useToast();
-  const certificateRef = React.useRef<HTMLDivElement>(null);
   const [isGeneratingPdf, setIsGeneratingPdf] = React.useState(false);
 
-  const handleDownloadCertificate = async () => {
-    if (!certificateRef.current || !minute) return;
+  const handleDownloadPdf = async () => {
+    if (!minute) return;
     setIsGeneratingPdf(true);
 
     try {
-      const canvas = await html2canvas(certificateRef.current, {
-        scale: 2,
-        backgroundColor: null,
-      });
-      const imgData = canvas.toDataURL('image/png');
+      const doc = new jsPDF();
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const pageHeight = doc.internal.pageSize.getHeight();
 
-      const pdf = new jsPDF({
-        orientation: 'portrait',
-        unit: 'px',
-        format: 'a4',
-      });
+      // Header
+      doc.setFontSize(18);
+      doc.setTextColor(41, 59, 95); // #293B5F
+      doc.text("ATA DE REUNIÃO E GOVERNANÇA", pageWidth / 2, 20, { align: 'center' });
       
-      const pdfWidth = pdf.internal.pageSize.getWidth();
-      const pdfHeight = pdf.internal.pageSize.getHeight();
-      const imgProps = pdf.getImageProperties(imgData);
-      const ratio = imgProps.height / imgProps.width;
+      doc.setFontSize(10);
+      doc.setTextColor(100);
+      doc.text(`Projeto: ${minute.project}`, 14, 30);
+      doc.text(`Data da Reunião: ${new Date(minute.date).toLocaleDateString('pt-BR')}`, 14, 35);
+      doc.text(`ID do Documento: ${minute.id}`, pageWidth - 14, 30, { align: 'right' });
+      doc.line(14, 40, pageWidth - 14, 40);
+
+      // Body Content
+      doc.setFontSize(12);
+      doc.setTextColor(40);
+      doc.setFont("helvetica", "bold");
+      doc.text("1. RESUMO DA ATA", 14, 50);
       
-      let imgHeight = pdfWidth * ratio;
-      let heightLeft = imgHeight;
-      let position = 0;
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(11);
+      const splitText = doc.splitTextToSize(minute.summary || 'Nenhum resumo fornecido.', pageWidth - 28);
+      doc.text(splitText, 14, 60);
+      let finalY = doc.getTextDimensions(splitText).h + 60;
 
-      pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeight);
-      heightLeft -= pdfHeight;
+      // Tasks Table
+      if (minute.suggestedTasks && minute.suggestedTasks.length > 0) {
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(12);
+        
+        // Check if there is enough space, otherwise add a new page
+        if (finalY + 30 > pageHeight) {
+            doc.addPage();
+            finalY = 20;
+        }
+        
+        doc.text("2. TAREFAS E PENDÊNCIAS REGISTRADAS", 14, finalY + 10);
 
-      while (heightLeft >= 0) {
-        position = heightLeft - imgHeight;
-        pdf.addPage();
-        pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeight);
-        heightLeft -= pdfHeight;
+        autoTable(doc, {
+          startY: finalY + 15,
+          head: [['Tarefa', 'Responsável', 'Prioridade']],
+          body: minute.suggestedTasks.map(t => [
+            t.title,
+            t.assignee,
+            t.priority,
+          ]),
+          headStyles: { fillColor: [41, 59, 95] }, // #293B5F
+          theme: 'striped',
+        });
       }
       
-      pdf.save(`Ata_${minute.project.replace(/\s+/g, '_')}_${minute.date}.pdf`);
+      // Footer
+      doc.setFontSize(9);
+      doc.setTextColor(150);
+      doc.text("Documento gerado pelo Sistema Berton para fins de registro e governança.", 14, pageHeight - 20);
+      doc.line(14, pageHeight - 15, 60, pageHeight - 15);
+      doc.text("Assinatura do Responsável", 14, pageHeight - 10);
+
+      doc.save(`Ata_${minute.project.replace(/\s+/g, '_')}_${minute.date}.pdf`);
 
     } catch (error) {
       console.error("Error generating PDF:", error);
@@ -121,9 +149,9 @@ export function MinuteDetailsDialog({ open, onOpenChange, minute }: MinuteDetail
           </div>
           <DialogFooter className="mt-4">
             <div className="flex items-center gap-2">
-              <Button onClick={handleDownloadCertificate} disabled={isGeneratingPdf}>
+              <Button onClick={handleDownloadPdf} disabled={isGeneratingPdf}>
                 {isGeneratingPdf ? <Loader2 className="mr-2 animate-spin" /> : <Download className="mr-2" />}
-                {isGeneratingPdf ? 'Gerando...' : 'Exportar PDF'}
+                {isGeneratingPdf ? 'Gerando...' : 'Exportar para Autodoc (PDF)'}
               </Button>
               <HelperTooltip content="Gera um documento formatado para subida em plataformas de gestão como Autodoc." />
             </div>
@@ -133,14 +161,6 @@ export function MinuteDetailsDialog({ open, onOpenChange, minute }: MinuteDetail
           </DialogFooter>
         </DialogContent>
       </Dialog>
-      <div className="absolute -z-10 -left-[10000px] top-0 w-[800px]">
-        {minute && (
-          <AtaPdfTemplate
-            ref={certificateRef}
-            ata={minute}
-          />
-        )}
-      </div>
     </>
   );
 }
