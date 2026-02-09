@@ -124,6 +124,15 @@ export function TaskDialog({ open, onOpenChange, task, onEdit, onDelete, onUpdat
                     </div>
                   </div>
                 )}
+                
+                {(!task.attachments || task.attachments.length === 0) && task.note && (
+                    <div>
+                        <h4 className="font-semibold mb-2 flex items-center gap-2"><Paperclip/> Evidências Anexadas</h4>
+                        <div className="p-3 bg-secondary/50 rounded-md border border-border/50 text-xs text-muted-foreground italic">
+                            {task.note}
+                        </div>
+                    </div>
+                )}
 
                 {/* Shared Task Progress */}
                 {task.assignees && task.assignees.length > 1 && (

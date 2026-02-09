@@ -105,6 +105,7 @@ export type Task = {
   isGenerated?: boolean;
   attachments?: string[]; // Array of base64 strings
   referenciaAta?: EntityId;
+  note?: string;
 };
 
 export type ScheduleTask = {

@@ -6,6 +6,7 @@ import { AlertCircle, FileSearch, BarChart3, ArrowUpRight } from "lucide-react";
 import { tasks as initialTasks, atas as initialAtas, teamMembers as initialTeamMembers } from '@/lib/data';
 import type { Task, Ata, TeamMember } from '@/lib/types';
 import { storageService } from '@/services/storageService';
+import { StorageHealthCard } from './_components/storage-health-card';
 
 
 export default function GlobalDashboard() {
@@ -16,7 +17,7 @@ export default function GlobalDashboard() {
   });
 
   React.useEffect(() => {
-    const storedTasks = storageService.get<Task[]>('tasksData') || initialTasks;
+    const storedTasks = storageService.get<Task[]>('tasks') || initialTasks;
     const storedAtas = storageService.get<Ata[]>('atasData') || initialAtas;
     const storedMembers = storageService.get<TeamMember[]>('teamMembersData') || initialTeamMembers;
 
@@ -50,6 +51,8 @@ export default function GlobalDashboard() {
         <h1 className="text-3xl font-bold tracking-tight">Painel de Governança</h1>
         <p className="text-muted-foreground">Consolidado estratégico de todas as unidades Berton.</p>
       </header>
+
+      <StorageHealthCard />
 
       {/* Cards de Métricas Rápidas */}
       <div className="grid gap-4 md:grid-cols-3">
