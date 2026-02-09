@@ -1,25 +1,29 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { permissions } from '@/config/nav';
-import type { UserRole } from '@/lib/types';
+import { permissions } from './config/nav';
+import type { UserRole } from './lib/types';
 
 export function middleware(request: NextRequest) {
-  // 1. Mock de Auth: Pega a role de um cookie ou assume 'Obra'
-  const userRole = (request.cookies.get('user-role')?.value as UserRole) || 'Obra';
   const { pathname } = request.nextUrl;
 
-  // 2. Exceções: Login, pasta pública e arquivos estáticos
-  if (pathname === '/login' || pathname.startsWith('/_next') || pathname === '/unauthorized' || pathname === '/') {
+  // 1. BYPASS DE DESENVOLVEDOR (CHAVE MESTRA)
+  // Se estivermos em localhost ou se você quiser forçar o acesso total:
+  const isDevelopment = process.env.NODE_ENV === 'development';
+  if (isDevelopment) {
+    return NextResponse.next(); // Libera tudo sem perguntas
+  }
+
+  // 2. Lógica de Produção (Só será executada quando você subir o sistema)
+  const userRole = (request.cookies.get('user-role')?.value as UserRole) || 'Obra';
+
+  if (pathname === '/login' || pathname === '/unauthorized' || pathname.startsWith('/_next')) {
     return NextResponse.next();
   }
 
-  // 3. Validação baseada no nav.ts
-  const allowedIds = permissions[userRole] || [];
-  
-  // Verifica se o caminho atual contém algum ID permitido
-  const isAuthorized = allowedIds.some(id => pathname.includes(id));
+  const userPermissions = permissions[userRole] || [];
+  const isAllowed = userPermissions.some(routeId => pathname.includes(routeId));
 
-  if (!isAuthorized) {
+  if (!isAllowed) {
     return NextResponse.redirect(new URL('/unauthorized', request.url));
   }
 
@@ -27,14 +31,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    /*
-     * Match all request paths except for the ones starting with:
-     * - api (API routes)
-     * - _next/static (static files)
-     * - _next/image (image optimization files)
-     * - favicon.ico (favicon file)
-     */
-    '/((?!api|_next/static|_next/image|favicon.ico).*)',
-  ],
-}
+  matcher: ['/((?!api|_next/static|_next/image|favicon.ico).*)'],
+};
