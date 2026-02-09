@@ -21,7 +21,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { Button, buttonVariants } from '@/components/ui/button';
-import { MoreHorizontal, ArchiveRestore, CheckCircle, Trash2, AlertCircle, User2 } from 'lucide-react';
+import { MoreHorizontal, ArchiveRestore, CheckCircle, Trash2, AlertCircle, User2, FileText, PlusCircle } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -33,6 +33,7 @@ import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { ActionPanel } from './action-panel';
 import { teamMembers } from '@/lib/data';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 type DisplayStatus = 'Atrasada' | 'Urgente' | 'Em Dia' | 'Finalizado' | 'Arquivado';
 
@@ -122,17 +123,35 @@ export function TasksTable({ data, onUpdateTaskStatus, onDeleteTask, onViewTask,
               <TableRow key={task.id} className={cn("group hover:bg-muted/50 transition-colors", task.displayStatus === 'Atrasada' && "bg-red-500/10")}>
                 {/* Coluna 1: Título e Categoria */}
                 <TableCell className="py-3">
-                    <div className="flex items-center gap-3">
-                    {task.displayStatus === 'Atrasada' && <AlertCircle className="text-red-500 shrink-0" size={18} />}
+                  <div className="flex items-start gap-3">
+                    {/* Ícone de Origem */}
+                    <div className="mt-1 flex-shrink-0">
+                      <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger>
+                            {task.isGenerated ? (
+                              <FileText size={16} className="text-purple-400" />
+                            ) : (
+                              <PlusCircle size={16} className="text-blue-400" />
+                            )}
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            <p>{task.isGenerated ? 'Tarefa gerada a partir de uma Ata' : 'Tarefa registrada manualmente'}</p>
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
+                    </div>
+
                     <div className="flex flex-col cursor-pointer" onClick={() => onViewTask(task)}>
-                        <span className="text-sm font-semibold text-foreground leading-tight group-hover:underline">
+                      <span className="text-sm font-semibold text-foreground leading-tight group-hover:underline flex items-center gap-2">
+                        {task.displayStatus === 'Atrasada' && <AlertCircle className="text-red-500 shrink-0" size={16} />}
                         {task.subject}
-                        </span>
-                        <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider mt-1">
-                        {task.discipline.join(', ')}
-                        </span>
+                      </span>
+                      <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider mt-1">
+                        {task.discipline.join(', ')} • {task.isGenerated ? 'ATA DE REUNIÃO' : 'LANÇAMENTO DIRETO'}
+                      </span>
                     </div>
-                    </div>
+                  </div>
                 </TableCell>
 
                 {/* Coluna 2: Responsável com Indicador Interno/Externo */}
