@@ -289,6 +289,7 @@ export default function LogbookPage() {
             onEditAta={handleEditAtaRequest}
             onDeleteAta={handleDeleteAta}
             onEditMember={handleOpenEditMemberDialog}
+            onAddTask={() => handleOpenEditTaskDialog()}
         />
         {/* Render dialogs */}
         <TaskDialog open={!!taskToView} onOpenChange={(open) => !open && setTaskToView(null)} task={taskToView} onEdit={handleEditTaskFromDialog} onDelete={handleDeleteTaskFromDialog} onUpdateTask={handleUpdateTask} onArchiveTask={handleArchiveTask} />
@@ -315,10 +316,6 @@ export default function LogbookPage() {
                 <NotebookPen className="mr-2" />
                 Pauta Reunião Semanal
               </Button>
-              <Button onClick={() => handleOpenEditTaskDialog()}>
-                  <PlusCircle className="mr-2" />
-                  Nova Tarefa
-              </Button>
           </div>
         )}
       </PageHeader>
@@ -342,7 +339,11 @@ export default function LogbookPage() {
               <ProjectSelector projects={projectSummaries} onSelect={(projectId) => setSelectedProject({ id: projectId, nome: projectId })} />
           </TabsContent>
           <TabsContent value="logbook" className="flex-1 flex flex-col">
-              <TaskFilters currentFilter={logbookFilter} setFilter={setLogbookFilter} />
+              <TaskFilters 
+                currentFilter={logbookFilter} 
+                setFilter={setLogbookFilter}
+                onAddTask={() => handleOpenEditTaskDialog()}
+              />
               <TasksTable
                 data={filteredLogbookTasks}
                 isUrgencyView={logbookFilter !== 'concluidas'}

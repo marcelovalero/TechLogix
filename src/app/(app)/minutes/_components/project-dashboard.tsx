@@ -30,6 +30,7 @@ interface ProjectDashboardProps {
   onEditAta: (ata: Ata) => void;
   onDeleteAta: (ataId: string) => void;
   onEditMember: (member: TeamMember) => void;
+  onAddTask: () => void;
 }
 
 export function ProjectDashboard({ 
@@ -45,7 +46,8 @@ export function ProjectDashboard({
     onViewAta,
     onEditAta,
     onDeleteAta,
-    onEditMember
+    onEditMember,
+    onAddTask,
 }: ProjectDashboardProps) {
   const [activeTab, setActiveTab] = useState('logbook');
   const [filter, setFilter] = useState<LogbookFilter>('pendentes');
@@ -157,7 +159,11 @@ export function ProjectDashboard({
         <div className="lg:col-span-3 space-y-4">
           {activeTab === 'logbook' && (
             <>
-              <TaskFilters currentFilter={filter} setFilter={setFilter} />
+              <TaskFilters 
+                currentFilter={filter} 
+                setFilter={setFilter} 
+                onAddTask={onAddTask}
+              />
               <TasksTable 
                 data={filteredTasks}
                 isUrgencyView={filter !== 'concluidas'}
