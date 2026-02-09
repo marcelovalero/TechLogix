@@ -9,8 +9,9 @@ import type { MeetingProcessingResult, SuggestedTask, Task, Ata, PerformanceClim
 import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { FileText, ListTodo, RotateCcw, Save, AlertTriangle, Paperclip, X, CheckCircle, Gavel, Loader2, FileSignature, Flame, FileQuestion, Sparkles, Trash2 } from 'lucide-react';
+import { FileText, ListTodo, RotateCcw, Save, AlertTriangle, Paperclip, X, CheckCircle, Gavel, Loader2, FileQuestion, Sparkles, Trash2, ChevronLeft } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
 import { createTaskFromSuggestion } from '@/lib/meeting-utils';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -33,6 +34,20 @@ interface CurationViewProps {
   onSaveAta: (ata: Ata) => void;
   onSaveTask: (task: Task) => void;
   onReset: () => void;
+}
+
+const BackButton = ({ label = "Voltar para a lista de atas", onBack }: {label?: string, onBack: () => void}) => {
+  return (
+    <Button 
+      variant="ghost" 
+      size="sm" 
+      onClick={onBack}
+      className="flex items-center gap-1 text-muted-foreground hover:text-foreground -ml-2 mb-4"
+    >
+      <ChevronLeft size={18} />
+      <span className="text-sm font-medium">{label}</span>
+    </Button>
+  );
 }
 
 export function CurationView({ result, ataToEdit, meetingId, onSaveAta, onSaveTask, onReset }: CurationViewProps) {
@@ -132,6 +147,12 @@ export function CurationView({ result, ataToEdit, meetingId, onSaveAta, onSaveTa
         window.removeEventListener('storage', handleStorageUpdate);
     };
   }, [meetingId, isProcessing, originalText]);
+  
+  const minutesData = React.useMemo(() => ({
+      titulo: ataToEdit?.subject || (result?.ata_markdown ? result.ata_markdown.substring(0, 30) + '...' : 'Nova Ata'),
+      data: ataToEdit?.date ? new Date(ataToEdit.date).toLocaleDateString('pt-BR') : new Date().toLocaleDateString('pt-BR'),
+      projeto: ataToEdit?.project || "Projeto a definir",
+  }), [ataToEdit, result]);
 
   const handlePublish = () => {
     const tasksToCreate = tasksToCure;
@@ -212,6 +233,37 @@ export function CurationView({ result, ataToEdit, meetingId, onSaveAta, onSaveTa
         className="hidden"
         ref={fileInputRef}
       />
+      <div className="space-y-2">
+        <BackButton onBack={onReset} label="Voltar para a lista de atas" />
+        
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2 mb-1">
+              <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                Processo de Governança
+              </span>
+              <Badge className="bg-yellow-500/10 text-yellow-500 border-yellow-500/20 text-[10px]">
+                CURADORIA EM ANDAMENTO
+              </Badge>
+            </div>
+            <h1 className="text-2xl font-bold text-foreground">
+              Revisão de Ata: {minutesData.titulo}
+            </h1>
+            <p className="text-sm text-muted-foreground italic">
+              Data da Reunião: {minutesData.data} • Obra: {minutesData.projeto}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3">
+             <span className="text-xs text-muted-foreground text-right hidden lg:block">
+               As alterações são salvas <br/> automaticamente no Logbook.
+             </span>
+          </div>
+        </div>
+      </div>
+      
+      <Separator className="my-6" />
+
       <div className="space-y-6">
         {isProcessing && (
           <div className="flex items-center gap-2 p-3 rounded-lg bg-card border border-primary/20 text-sm text-primary">
@@ -392,7 +444,6 @@ export function CurationView({ result, ataToEdit, meetingId, onSaveAta, onSaveTa
                 <p>💡 <strong>Dica:</strong> Você pode editar a ata e remover tarefas antes de finalizar o processo.</p>
               </div>
               <div className="flex gap-2">
-                <Button variant="ghost" onClick={onReset}><RotateCcw className="mr-2" /> Cancelar e Voltar</Button>
                 <Button onClick={handlePublish}>
                     <Save className="mr-2" /> Salvar Ata e Criar Tarefas
                 </Button>
@@ -403,5 +454,3 @@ export function CurationView({ result, ataToEdit, meetingId, onSaveAta, onSaveTa
     </>
   );
 }
-
-    
