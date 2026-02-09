@@ -8,6 +8,7 @@ import type { AssessmentResult, TeamMember } from '@/lib/types';
 import { teamMembers, assessmentResults as mockResults } from '@/lib/data';
 import { AssessmentResultsDialog } from './_components/assessment-results-dialog';
 import { useToast } from '@/hooks/use-toast';
+import { storageService } from '@/services/storageService';
 
 // Mock current user
 const currentUser: TeamMember = teamMembers.find(m => m.id === 'TM02') ?? teamMembers[0];
@@ -21,22 +22,18 @@ export default function AssessmentsPage() {
   React.useEffect(() => {
     // Simulate fetching results for the current user
     const userResults = mockResults.filter(r => r.userId === currentUser.id);
-    const storedResultsData = JSON.parse(localStorage.getItem('assessmentResults') || '{}');
+    const storedResultsData = storageService.get<Record<string, AssessmentResult[]>>('assessmentResults') || {};
     const storedResults = storedResultsData[currentUser.id] || [];
 
     const combined = [...userResults, ...storedResults];
     setResults(combined);
   }, []);
 
-  // Save results to localStorage whenever they change
+  // Save results to localStorage
   React.useEffect(() => {
-    try {
-        const allResults = JSON.parse(localStorage.getItem('assessmentResults') || '{}');
-        allResults[currentUser.id] = results;
-        localStorage.setItem('assessmentResults', JSON.stringify(allResults));
-    } catch(e) {
-        console.error("Failed to save results to local storage", e);
-    }
+    const allResults = storageService.get<Record<string, AssessmentResult[]>>('assessmentResults') || {};
+    allResults[currentUser.id] = results;
+    storageService.save('assessmentResults', allResults);
   }, [results]);
 
   const getTestStatus = (testType: string): 'Pendente' | 'Em Andamento' | 'Concluído' => {

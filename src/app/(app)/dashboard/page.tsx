@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AlertCircle, FileSearch, BarChart3, ArrowUpRight } from "lucide-react";
 import { tasks as initialTasks, atas as initialAtas, teamMembers as initialTeamMembers } from '@/lib/data';
 import type { Task, Ata, TeamMember } from '@/lib/types';
+import { storageService } from '@/services/storageService';
 
 
 export default function GlobalDashboard() {
@@ -15,42 +16,32 @@ export default function GlobalDashboard() {
   });
 
   React.useEffect(() => {
-    try {
-        const storedTasks = localStorage.getItem('tasksData');
-        const tasks: Task[] = storedTasks ? JSON.parse(storedTasks) : initialTasks;
-        
-        const storedAtas = localStorage.getItem('atasData');
-        const atas: Ata[] = storedAtas ? JSON.parse(storedAtas) : initialAtas;
+    const storedTasks = storageService.get<Task[]>('tasksData') || initialTasks;
+    const storedAtas = storageService.get<Ata[]>('atasData') || initialAtas;
+    const storedMembers = storageService.get<TeamMember[]>('teamMembersData') || initialTeamMembers;
 
-        const storedMembers = localStorage.getItem('teamMembersData');
-        const teamMembers: TeamMember[] = storedMembers ? JSON.parse(storedMembers) : initialTeamMembers;
+    const hoje = new Date();
+    const atrasadas = storedTasks.filter(t => new Date(t.date) < hoje && t.status !== 'Concluído' && t.status !== 'Arquivado');
+    const atasPendentes = storedAtas.filter(a => a.status === 'Pendente');
 
-        const hoje = new Date();
-        const atrasadas = tasks.filter(t => new Date(t.date) < hoje && t.status !== 'Concluído' && t.status !== 'Arquivado');
-        const atasPendentes = atas.filter(a => a.status === 'Pendente');
+    const atrasosPorObra = atrasadas.reduce((acc, task) => {
+        if (!acc[task.project]) {
+            acc[task.project] = {
+                id: task.project,
+                nome: task.project,
+                lider: storedMembers.find(m => m.role.includes('Gestor'))?.name || 'N/A',
+                qtdAtrasos: 0,
+            };
+        }
+        acc[task.project].qtdAtrasos++;
+        return acc;
+    }, {} as Record<string, { id: string, nome: string, lider: string, qtdAtrasos: number }>);
 
-        const atrasosPorObra = atrasadas.reduce((acc, task) => {
-            if (!acc[task.project]) {
-                acc[task.project] = {
-                    id: task.project,
-                    nome: task.project,
-                    lider: teamMembers.find(m => m.role.includes('Gestor'))?.name || 'N/A',
-                    qtdAtrasos: 0,
-                };
-            }
-            acc[task.project].qtdAtrasos++;
-            return acc;
-        }, {} as Record<string, { id: string, nome: string, lider: string, qtdAtrasos: number }>);
-
-        setMetrics({
-            totalAtrasos: atrasadas.length,
-            totalAtasPendentes: atasPendentes.length,
-            atrasosPorObra: Object.values(atrasosPorObra).sort((a, b) => b.qtdAtrasos - a.qtdAtrasos).slice(0, 5),
-        });
-
-    } catch (e) {
-        console.error("Failed to load dashboard metrics from localStorage", e);
-    }
+    setMetrics({
+        totalAtrasos: atrasadas.length,
+        totalAtasPendentes: atasPendentes.length,
+        atrasosPorObra: Object.values(atrasosPorObra).sort((a, b) => b.qtdAtrasos - a.qtdAtrasos).slice(0, 5),
+    });
   }, []);
 
   return (

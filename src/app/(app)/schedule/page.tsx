@@ -5,13 +5,14 @@ import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { ScheduleTable } from './_components/schedule-table';
 import { scheduleTasks as initialScheduleTasks } from '@/lib/schedule-data';
-import type { ScheduleTask, ScheduleAuditResult } from '@/lib/types';
+import type { ScheduleTask, ScheduleAuditResult, EntityId } from '@/lib/types';
 import { AddMeetingLinkDialog } from './_components/add-meeting-link-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Bot, Loader2 } from 'lucide-react';
 import { auditSchedule } from '@/ai/flows/schedule-auditor-flow';
 import { ScheduleAuditDashboard } from './_components/schedule-audit-dashboard';
+import { storageService } from '@/services/storageService';
 
 export default function SchedulePage() {
   const [tasks, setTasks] = React.useState<ScheduleTask[]>(initialScheduleTasks);
@@ -22,28 +23,20 @@ export default function SchedulePage() {
 
   // Load state from localStorage on initial render
   React.useEffect(() => {
-    try {
-      const storedTasks = localStorage.getItem('scheduleTasksData');
-      if (storedTasks) {
-        setTasks(JSON.parse(storedTasks));
-      }
-    } catch (e) {
-      console.error("Failed to load schedule tasks from localStorage", e);
+    const storedTasks = storageService.get<ScheduleTask[]>('scheduleTasksData');
+    if (storedTasks) {
+      setTasks(storedTasks);
     }
   }, []);
 
   // Save state to localStorage whenever it changes
   React.useEffect(() => {
-    try {
-      localStorage.setItem('scheduleTasksData', JSON.stringify(tasks));
-    } catch (e) {
-      console.error("Failed to save schedule tasks to localStorage", e);
-    }
+    storageService.save('scheduleTasksData', tasks);
   }, [tasks]);
 
   const updateTaskInTree = (
     nodes: ScheduleTask[],
-    taskId: number,
+    taskId: EntityId,
     updates: Partial<ScheduleTask>
   ): ScheduleTask[] => {
     return nodes.map((node) => {
@@ -60,7 +53,7 @@ export default function SchedulePage() {
     });
   };
 
-  const handleSaveLink = (taskId: number, link: string) => {
+  const handleSaveLink = (taskId: EntityId, link: string) => {
     setTasks((prevTasks) =>
       updateTaskInTree(prevTasks, taskId, { meetingLink: link })
     );

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 const baseScheduleTaskSchema = z.object({
-    id: z.number(),
+    id: z.string(),
     predecessors: z.string().optional(),
     name: z.string(),
     resource: z.string().optional(),

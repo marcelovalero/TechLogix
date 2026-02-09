@@ -19,6 +19,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
+import { storageService } from '@/services/storageService';
 
 const aiModelOptions = [
     { value: 'gemini-1.5-pro', label: 'Google Gemini 1.5 Pro' },
@@ -40,13 +41,9 @@ export function AIOrchestratorCard() {
     const [isAlertOpen, setIsAlertOpen] = React.useState(false);
 
     React.useEffect(() => {
-        try {
-            const storedConfig = localStorage.getItem('aiOrchestratorConfig');
-            if (storedConfig) {
-                setConfig(JSON.parse(storedConfig));
-            }
-        } catch (e) {
-            console.error("Failed to load orchestrator config from localStorage", e);
+        const storedConfig = storageService.get<AIOrchestratorConfig>('aiOrchestratorConfig');
+        if (storedConfig) {
+            setConfig(storedConfig);
         }
     }, []);
 
@@ -60,7 +57,7 @@ export function AIOrchestratorCard() {
         await new Promise(resolve => setTimeout(resolve, 1500));
 
         try {
-            localStorage.setItem('aiOrchestratorConfig', JSON.stringify(config));
+            storageService.save('aiOrchestratorConfig', config);
             toast({
                 title: 'Publicado com Sucesso!',
                 description: 'A nova configuração foi publicada e já está ativa.',

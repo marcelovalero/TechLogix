@@ -9,6 +9,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Bot, Loader2, Sparkles } from 'lucide-react';
 import { getAIToolSuggestions } from '@/ai/flows/ai-curator-flow';
 import type { AIIntegration } from '@/lib/types';
+import { storageService } from '@/services/storageService';
 
 export function AICuratorCard() {
   const { toast } = useToast();
@@ -31,8 +32,8 @@ export function AICuratorCard() {
     
     try {
       let apiKey: string | undefined;
-      const storedIntegrations = localStorage.getItem('aiIntegrationsData');
-      const integrations: AIIntegration[] = storedIntegrations ? JSON.parse(storedIntegrations) : [];
+      const storedIntegrations = storageService.get<AIIntegration[]>('aiIntegrationsData');
+      const integrations: AIIntegration[] = storedIntegrations || [];
       
       const geminiConnector = integrations.find(i => i.status === 'Ativa' && i.name.toLowerCase().includes('processador'));
 

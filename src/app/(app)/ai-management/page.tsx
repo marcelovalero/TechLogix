@@ -13,6 +13,7 @@ import { AIOrchestratorCard } from './_components/ai-orchestrator-card';
 import { useToast } from '@/hooks/use-toast';
 import { AICuratorCard } from './_components/ai-curator-card';
 import { EngineeringExtractorCard } from './_components/engineering-extractor-card';
+import { storageService } from '@/services/storageService';
 
 export default function AImanagementPage() {
   const [integrations, setIntegrations] = React.useState<AIIntegration[]>(initialIntegrations);
@@ -22,23 +23,15 @@ export default function AImanagementPage() {
 
   // Load state from localStorage on initial render
   React.useEffect(() => {
-    try {
-      const storedIntegrations = localStorage.getItem('aiIntegrationsData');
-      if (storedIntegrations) {
-        setIntegrations(JSON.parse(storedIntegrations));
-      }
-    } catch (e) {
-      console.error("Failed to load AI integrations from localStorage", e);
+    const storedIntegrations = storageService.get<AIIntegration[]>('aiIntegrationsData');
+    if (storedIntegrations) {
+      setIntegrations(storedIntegrations);
     }
   }, []);
 
   // Save state to localStorage whenever it changes
   React.useEffect(() => {
-    try {
-      localStorage.setItem('aiIntegrationsData', JSON.stringify(integrations));
-    } catch (e) {
-      console.error("Failed to save AI integrations to localStorage", e);
-    }
+    storageService.save('aiIntegrationsData', integrations);
   }, [integrations]);
 
 

@@ -12,6 +12,7 @@ import { EditProjectDialog } from './_components/edit-project-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { teamMembers } from '@/lib/data';
 import { permissions } from '@/config/nav';
+import { storageService } from '@/services/storageService';
 
 // Mock current user
 const currentUser: TeamMember = teamMembers.find(m => m.id === 'TM02') ?? teamMembers[0];
@@ -27,23 +28,15 @@ export default function PortfolioPage() {
 
   // Load state from localStorage on initial render
   React.useEffect(() => {
-    try {
-      const storedProjects = localStorage.getItem('portfolioProjectsData');
-      if (storedProjects) {
-        setProjects(JSON.parse(storedProjects));
-      }
-    } catch (e) {
-      console.error("Failed to load portfolio from localStorage", e);
+    const storedProjects = storageService.get<PortfolioProject[]>('portfolioProjectsData');
+    if (storedProjects) {
+      setProjects(storedProjects);
     }
   }, []);
 
   // Save state to localStorage whenever it changes
   React.useEffect(() => {
-    try {
-      localStorage.setItem('portfolioProjectsData', JSON.stringify(projects));
-    } catch (e) {
-      console.error("Failed to save portfolio to localStorage", e);
-    }
+    storageService.save('portfolioProjectsData', projects);
   }, [projects]);
 
   const handleOpenEditDialog = (project: PortfolioProject | null = null) => {

@@ -23,6 +23,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { Progress } from '@/components/ui/progress';
+import { storageService } from '@/services/storageService';
 
 
 type CuratedTask = SuggestedTask & { tempId: string; localImageUrl?: string };
@@ -94,13 +95,13 @@ export function CurationView({ result, ataToEdit, meetingId, onSaveAta, onSaveTa
     const draftKey = `draft-ata-${meetingId}`;
 
     const handleStorageUpdate = (event?: StorageEvent) => {
-        if (event && event.key !== draftKey) return;
+        if (event && event.key !== `berton_${draftKey}`) return;
         
-        const draftRaw = localStorage.getItem(draftKey);
+        const draftRaw = storageService.get<any>(draftKey);
         if (!draftRaw) return;
 
         try {
-            const data = JSON.parse(draftRaw);
+            const data = draftRaw;
             const markdown = data.markdown || '';
             setEditedMarkdown(markdown);
             

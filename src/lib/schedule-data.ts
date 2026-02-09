@@ -2,7 +2,7 @@ import type { ScheduleTask } from './types';
 
 export const scheduleTasks: ScheduleTask[] = [
   {
-    id: 1,
+    id: '1',
     name: '7053-CYR-EP-CRONOGRAMA-R05',
     duration: '205 dias',
     start: 'Ter 08/07/25',
@@ -13,7 +13,7 @@ export const scheduleTasks: ScheduleTask[] = [
     isSummary: true,
   },
   {
-    id: 2,
+    id: '2',
     name: 'REUNIÃO DE PASSAGEM DE EVA PARA EP',
     duration: '1 dia',
     start: 'Ter 08/07/25',
@@ -22,7 +22,7 @@ export const scheduleTasks: ScheduleTask[] = [
     isSummary: true,
     children: [
       {
-        id: 3,
+        id: '3',
         name: 'Reunião de Passagem',
         resource: 'ARQ',
         duration: '1 dia',
@@ -33,7 +33,7 @@ export const scheduleTasks: ScheduleTask[] = [
     ],
   },
   {
-    id: 4,
+    id: '4',
     name: 'ESTUDO PRELIMINAR',
     duration: '203 dias',
     start: 'Sex 11/07/25',
@@ -42,7 +42,7 @@ export const scheduleTasks: ScheduleTask[] = [
     isSummary: true,
   },
   {
-    id: 5,
+    id: '5',
     name: 'PROJETOS E CONSULTORIAS - TIPO PARA CIMA',
     duration: '203 dias',
     start: 'Sex 11/07/25',
@@ -51,7 +51,7 @@ export const scheduleTasks: ScheduleTask[] = [
     isSubHeader: true,
   },
   {
-    id: 6,
+    id: '6',
     name: 'ARQUITETURA',
     duration: '203 dias',
     start: 'Sex 11/07/25',
@@ -60,7 +60,7 @@ export const scheduleTasks: ScheduleTask[] = [
     isSubHeader: true,
     children: [
       {
-        id: 7,
+        id: '7',
         name: 'Cadastro do EVA Completo R02',
         resource: 'ARQ',
         duration: '1 dia',
@@ -69,7 +69,7 @@ export const scheduleTasks: ScheduleTask[] = [
         progress: 100,
       },
       {
-        id: 8,
+        id: '8',
         predecessors: '3;7',
         name: 'Plantas TIPO PARA CIMA + OPÇÕES - ARQ-EP-R00 - na malha, c/FITs de INS, c/EST, cortes AA e BB e CXO dos pavtos',
         resource: 'ARQ',
@@ -84,7 +84,7 @@ export const scheduleTasks: ScheduleTask[] = [
     ],
   },
   {
-    id: 20,
+    id: '20',
     name: 'ESTRUTURA',
     duration: '123 dias',
     start: 'Ter 29/07/25',
@@ -93,7 +93,7 @@ export const scheduleTasks: ScheduleTask[] = [
     isSubHeader: true,
     children: [
         {
-            id: 21,
+            id: '21',
             predecessors: '8',
             name: 'Plantas dos Pavtos de TIPO PARA CIMA - EST-EP-R00',
             resource: 'EST',
@@ -106,7 +106,7 @@ export const scheduleTasks: ScheduleTask[] = [
             progress: 100,
         },
         {
-            id: 22,
+            id: '22',
             predecessors: '9',
             name: 'Plantas dos Pavtos de TIPO PARA CIMA - EST-EP-R01',
             resource: 'EST',

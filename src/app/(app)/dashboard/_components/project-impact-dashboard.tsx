@@ -7,6 +7,7 @@ import { BarChart, Bar, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend, Cart
 import type { Task, Ata } from '@/lib/types';
 import { BookCopy, ListTodo, CheckCircle2, Bot } from 'lucide-react';
 import { HelperTooltip } from '@/components/ui/helper-tooltip';
+import { storageService } from '@/services/storageService';
 
 type MonthlyData = {
     month: string;
@@ -25,10 +26,10 @@ export function ProjectImpactDashboard() {
     React.useEffect(() => {
         // In a real app, this would be a fetch call. Here we use localStorage.
         try {
-            const storedAtas = localStorage.getItem('atasData');
-            const storedTasks = localStorage.getItem('tasksData');
-            const atas: Ata[] = storedAtas ? JSON.parse(storedAtas) : [];
-            const tasks: Task[] = storedTasks ? JSON.parse(storedTasks) : [];
+            const storedAtas = storageService.get<Ata[]>('atasData');
+            const storedTasks = storageService.get<Task[]>('tasksData');
+            const atas: Ata[] = storedAtas || [];
+            const tasks: Task[] = storedTasks || [];
             
             const aiGeneratedTasks = tasks.filter(t => t.isGenerated);
             const completedAITasks = aiGeneratedTasks.filter(t => t.status === 'Concluído' || t.status === 'Arquivado');

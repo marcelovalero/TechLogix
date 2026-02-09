@@ -33,6 +33,7 @@ import { ProjectDashboard } from './_components/project-dashboard';
 import { EditMemberDialog } from '@/app/(app)/team/_components/edit-member-dialog';
 import { TasksTable } from './_components/tasks-table';
 import { TaskFilters } from './_components/task-filters';
+import { storageService } from '@/services/storageService';
 
 export type LogbookFilter = 'pendentes' | 'atrasadas' | 'concluidas' | 'todas';
 
@@ -73,39 +74,35 @@ export default function LogbookPage() {
 
 
   const triggerNotification = () => {
-    localStorage.setItem('new-task-notification', 'true');
+    storageService.save('new-task-notification', 'true');
     window.dispatchEvent(new Event('task-notification'));
     setHasTaskNotification(true);
   };
 
   // Load state from localStorage on initial render
   React.useEffect(() => {
-    try {
-      // ... (existing curation/notification logic) ...
+    const storedTasks = storageService.get<Task[]>('tasksData');
+    if (storedTasks) setTasks(storedTasks);
+    
+    const storedAtas = storageService.get<Ata[]>('atasData');
+    if (storedAtas) setAtas(storedAtas);
 
-      const storedTasks = localStorage.getItem('tasksData');
-      if (storedTasks) setTasks(JSON.parse(storedTasks));
-      
-      const storedAtas = localStorage.getItem('atasData');
-      if (storedAtas) setAtas(JSON.parse(storedAtas));
-
-      const storedMembers = localStorage.getItem('teamMembersData');
-      if (storedMembers) setAllTeamMembers(JSON.parse(storedMembers));
-    } catch (e) {
-      console.error("Failed to load data from localStorage", e);
-    }
+    const storedMembers = storageService.get<TeamMember[]>('teamMembersData');
+    if (storedMembers) setAllTeamMembers(storedMembers);
   }, []);
 
   // Save state to localStorage whenever it changes
   React.useEffect(() => {
-    try {
-      localStorage.setItem('tasksData', JSON.stringify(tasks));
-      localStorage.setItem('atasData', JSON.stringify(atas));
-      localStorage.setItem('teamMembersData', JSON.stringify(allTeamMembers));
-    } catch (e) {
-      console.error("Failed to save data to localStorage", e);
-    }
-  }, [tasks, atas, allTeamMembers]);
+    storageService.save('tasksData', tasks);
+  }, [tasks]);
+
+  React.useEffect(() => {
+    storageService.save('atasData', atas);
+  }, [atas]);
+
+  React.useEffect(() => {
+    storageService.save('teamMembersData', allTeamMembers);
+  }, [allTeamMembers]);
 
   // --- Task Management ---
   const handleOpenEditTaskDialog = (task: Task | null = null) => {
@@ -216,7 +213,7 @@ export default function LogbookPage() {
 
   const handleCurationReset = () => {
     if (liveMeetingId) {
-      localStorage.removeItem(`draft-ata-${liveMeetingId}`);
+      storageService.save(`draft-ata-${liveMeetingId}`, null);
     }
     setLiveMeetingId(null);
     setAtaToCure(null);

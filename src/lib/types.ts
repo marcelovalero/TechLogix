@@ -2,6 +2,8 @@
 
 import type { LucideIcon } from 'lucide-react';
 
+export type EntityId = string;
+
 export type UserRole = 'Admin' | 'Gestor de Projetos' | 'Gestor de Obra' | 'Projetos' | 'Obra';
 
 export type Skill = {
@@ -37,7 +39,7 @@ export type DevelopmentPoint = {
 
 
 export type TeamMember = {
-  id: string;
+  id: EntityId;
   name: string;
   avatarUrl: string;
   avatarHint: string;
@@ -56,7 +58,7 @@ export type TeamMember = {
 };
 
 export type Comment = {
-  id: string;
+  id: EntityId;
   author: TeamMember;
   date: string;
   text: string;
@@ -65,12 +67,12 @@ export type Comment = {
 // Represents the minutes of a meeting or a logbook entry
 export type AtaStatus = 'Informativo' | 'Concluído' | 'Pendente' | 'Em Andamento' | 'Cancelado' | 'Aberto';
 export type Ata = {
-  id: string;
+  id: EntityId;
   date: string;
-  project: string;
+  project: EntityId;
   discipline: string[];
   subject: string;
-  responsibles: string[];
+  responsibles: EntityId[];
   status: AtaStatus;
   summary?: string;
   isGenerated?: boolean;
@@ -88,12 +90,12 @@ export type Assignee = {
 };
 
 export type Task = {
-  id: string;
+  id: EntityId;
   date: string; // Due Date
-  project: string;
+  project: EntityId;
   discipline: string[];
   subject: string; // Title
-  responsibles: string[]; // Main responsible people
+  responsibles: EntityId[]; // Main responsible people
   status: TaskStatus;
   summary?: string; // Description
   priority: TaskPriority;
@@ -103,11 +105,11 @@ export type Task = {
   isGenerated?: boolean;
   imageUrl?: string;
   imageHint?: string;
-  referenciaAta?: string;
+  referenciaAta?: EntityId;
 };
 
 export type ScheduleTask = {
-  id: number;
+  id: EntityId;
   predecessors?: string;
   name: string;
   resource?: string;
@@ -127,7 +129,7 @@ export type ScheduleTask = {
 export type BudgetStatus = 'Em Estudo' | 'Fechado' | 'Revisado';
 
 export type BudgetItem = {
-  id: string;
+  id: EntityId;
   code: string;
   category: string;
   description: string;
@@ -152,7 +154,7 @@ export type Revision = {
 };
 
 export type Budget = {
-  id: string;
+  id: EntityId;
   projectName: string;
   projectType: string;
   clients: string[];
@@ -174,7 +176,7 @@ export type AICategory = 'Análise' | 'Classificação' | 'Geração de texto' |
 export type AIAccessMethod = 'api' | 'webhook' | 'sdk';
 
 export type AIIntegration = {
-  id: string;
+  id: EntityId;
   name: string;
   type: AIType;
   category: AICategory;
@@ -206,7 +208,7 @@ export type ProjectHealth = {
 };
 
 export type FinancialProject = {
-  id: string;
+  id: EntityId;
   name: string;
   totalRevenue: number;
   budgetedCost: number;
@@ -227,7 +229,7 @@ export type CostCategory = {
 };
 
 export type AccountEntry = {
-  id: string;
+  id: EntityId;
   description: string;
   dueDate: string;
   amount: number;
@@ -244,7 +246,7 @@ export type DisciplineInfo = {
 export type ChecklistItemStatus = 'pending' | 'checked' | 'unchecked' | 'not_applicable';
 
 export type Checklist = {
-  id: string;
+  id: EntityId;
   disciplineId: string;
   name: string; // This is the "Item" from user's request
   description: string;
@@ -253,7 +255,7 @@ export type Checklist = {
 };
 
 export type Prompt = {
-  id: string;
+  id: EntityId;
   title: string;
   description: string;
   prompt: string;
@@ -275,7 +277,7 @@ export type AssessmentQuestion = {
 };
 
 export type AssessmentResult = {
-  userId: string;
+  userId: EntityId;
   testType: AssessmentTestType;
   scores: { subject: string; score: number; fullMark: number }[]; // For radar chart
   completedAt: string;
@@ -316,7 +318,7 @@ export type InstitutionalValue = {
 };
 
 export type PortfolioProject = {
-  id: string;
+  id: EntityId;
   projectName: string;
   description: string;
   imageUrl: string;
@@ -334,7 +336,7 @@ export type GoNoGoCategory = 'Capacidade Técnica' | 'Saúde Financeira' | 'Rela
 export type ProposalStatus = 'Em Elaboração' | 'Enviada' | 'Em Negociação' | 'Ganha' | 'Perdida' | 'Expirada';
 
 export type CommercialProposal = {
-  id: string;
+  id: EntityId;
   projectName: string;
   client: string;
   status: ProposalStatus;
@@ -354,7 +356,7 @@ export type PartnerDocument = {
 }
 
 export type Partner = {
-  id: string;
+  id: EntityId;
   name: string;
   cnpj: string;
   type: PartnerType;
@@ -407,7 +409,7 @@ export type CompatibilityAnalysisResult = {
 // --- SCHEDULE AUDITOR ---
 
 export type LogicError = {
-    taskId: number;
+    taskId: EntityId;
     taskName: string;
     errorType: 'Tarefa Solta' | 'Restrição Fixa';
     description: string;
@@ -429,7 +431,7 @@ export type ScheduleAuditResult = {
 
 // --- Governance ---
 export type GovernanceCriticalAction = {
-  taskId: string;
+  taskId: EntityId;
   subject: string;
   daysOverdue: number;
   responsible: string;
@@ -438,7 +440,7 @@ export type GovernanceCriticalAction = {
 };
 
 export type GovernanceDeadlineRisk = {
-  taskId: string;
+  taskId: EntityId;
   subject: string;
   responsible: string;
   dueDate: string;
@@ -446,7 +448,7 @@ export type GovernanceDeadlineRisk = {
 };
 
 export type GovernanceUnassignedTask = {
-  taskId: string;
+  taskId: EntityId;
   subject: string;
 };
 

@@ -13,6 +13,7 @@ import { BudgetRevisions } from './_components/budget-revisions';
 import { Button } from '@/components/ui/button';
 import { FilePlus, Mail } from 'lucide-react';
 import { GenerateProposalEmailDialog } from './_components/generate-proposal-email-dialog';
+import { storageService } from '@/services/storageService';
 
 export default function ProposalsPage() {
   const [budgets, setBudgets] = React.useState<Budget[]>(initialBudgets);
@@ -21,27 +22,19 @@ export default function ProposalsPage() {
 
   // Load from localStorage
   React.useEffect(() => {
-    try {
-      const storedBudgets = localStorage.getItem('budgetsData');
-      if (storedBudgets) {
-        const parsedBudgets = JSON.parse(storedBudgets);
-        setBudgets(parsedBudgets);
-        if (!selectedBudget && parsedBudgets.length > 0) {
-            setSelectedBudget(parsedBudgets[0]);
-        }
+    const storedBudgets = storageService.get<Budget[]>('budgetsData');
+    if (storedBudgets) {
+      const parsedBudgets = storedBudgets;
+      setBudgets(parsedBudgets);
+      if (!selectedBudget && parsedBudgets.length > 0) {
+          setSelectedBudget(parsedBudgets[0]);
       }
-    } catch (e) {
-      console.error("Failed to load budgets from localStorage", e);
     }
   }, []);
 
   // Save to localStorage
   React.useEffect(() => {
-    try {
-      localStorage.setItem('budgetsData', JSON.stringify(budgets));
-    } catch (e) {
-      console.error("Failed to save budgets to localStorage", e);
-    }
+    storageService.save('budgetsData', budgets);
   }, [budgets]);
   
   return (

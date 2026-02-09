@@ -10,6 +10,7 @@ import type { Prompt, UserRole } from '@/lib/types';
 import { PromptDetailsDialog } from './_components/prompt-details-dialog';
 import { EditPromptDialog } from './_components/edit-prompt-dialog';
 import { useToast } from '@/hooks/use-toast';
+import { storageService } from '@/services/storageService';
 
 // Mock current user
 const currentUserRole: UserRole = 'Admin';
@@ -25,23 +26,15 @@ export default function PromptsPage() {
 
   // Load state from localStorage on initial render
   React.useEffect(() => {
-    try {
-      const storedPrompts = localStorage.getItem('promptsData');
-      if (storedPrompts) {
-        setPrompts(JSON.parse(storedPrompts));
-      }
-    } catch (e) {
-      console.error("Failed to load prompts from localStorage", e);
+    const storedPrompts = storageService.get<Prompt[]>('promptsData');
+    if (storedPrompts) {
+      setPrompts(storedPrompts);
     }
   }, []);
 
   // Save state to localStorage whenever it changes
   React.useEffect(() => {
-    try {
-      localStorage.setItem('promptsData', JSON.stringify(prompts));
-    } catch (e) {
-      console.error("Failed to save prompts to localStorage", e);
-    }
+    storageService.save('promptsData', prompts);
   }, [prompts]);
 
   const handleOpenEditDialog = (prompt: Prompt | null = null) => {

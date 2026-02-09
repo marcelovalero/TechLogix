@@ -26,6 +26,7 @@ import { getStorage, ref, uploadBytesResumable } from 'firebase/storage';
 import { Progress } from '@/components/ui/progress';
 import { HelperTooltip } from '@/components/ui/helper-tooltip';
 import { extractAudioFromVideo } from '@/lib/audio-utils';
+import { storageService } from '@/services/storageService';
 
 
 interface ProcessVideoDialogProps {
@@ -103,8 +104,8 @@ export function ProcessVideoDialog({
 
     let apiKey: string | undefined;
     try {
-      const storedIntegrations = localStorage.getItem('aiIntegrationsData');
-      const integrations: AIIntegration[] = storedIntegrations ? JSON.parse(storedIntegrations) : [];
+      const storedIntegrations = storageService.get<AIIntegration[]>('aiIntegrationsData');
+      const integrations: AIIntegration[] = storedIntegrations || [];
       const geminiConnector = integrations.find(i => i.status === 'Ativa' && i.config?.model?.includes('gemini'));
 
       if (!geminiConnector) {
@@ -128,7 +129,7 @@ export function ProcessVideoDialog({
         handleClose(true);
 
         setTimeout(async () => {
-            localStorage.setItem('analysis_status', JSON.stringify({ meetingId, meetingTitle, status: 'processing' }));
+            storageService.save('analysis_status', { meetingId, meetingTitle, status: 'processing' });
             window.dispatchEvent(new Event('storage'));
 
             try {
@@ -138,8 +139,8 @@ export function ProcessVideoDialog({
                     apiKey,
                 });
                 
-                localStorage.setItem(`draft-ata-${meetingId}`, JSON.stringify({ ...fullResult, status: 'completed' }));
-                localStorage.setItem('analysis_status', JSON.stringify({ meetingId, meetingTitle, status: 'completed' }));
+                storageService.save(`draft-ata-${meetingId}`, { ...fullResult, status: 'completed' });
+                storageService.save('analysis_status', { meetingId, meetingTitle, status: 'completed' });
                 window.dispatchEvent(new Event('storage'));
 
             } catch (error: any) {
@@ -152,7 +153,7 @@ export function ProcessVideoDialog({
                 } else { // Generic error
                     description = 'Não foi possível gerar a ata. Verifique o console para mais detalhes.';
                 }
-                localStorage.setItem('analysis_status', JSON.stringify({ meetingId, meetingTitle, status: 'error', message: description }));
+                storageService.save('analysis_status', { meetingId, meetingTitle, status: 'error', message: description });
                 window.dispatchEvent(new Event('storage'));
             }
         }, 500);

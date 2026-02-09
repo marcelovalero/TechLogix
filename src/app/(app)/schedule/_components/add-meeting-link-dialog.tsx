@@ -13,7 +13,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import type { ScheduleTask } from '@/lib/types';
+import type { ScheduleTask, EntityId } from '@/lib/types';
 import { Link } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
@@ -21,7 +21,7 @@ interface AddMeetingLinkDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   task: ScheduleTask | null;
-  onSave: (taskId: number, link: string) => void;
+  onSave: (taskId: EntityId, link: string) => void;
 }
 
 export function AddMeetingLinkDialog({ open, onOpenChange, task, onSave }: AddMeetingLinkDialogProps) {

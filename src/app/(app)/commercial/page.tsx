@@ -23,6 +23,7 @@ import {
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { PartnersTable } from './_components/partners-table';
 import { EditPartnerDialog } from './_components/edit-partner-dialog';
+import { storageService } from '@/services/storageService';
 
 export default function CommercialPage() {
   const [proposals, setProposals] = React.useState<CommercialProposal[]>([]);
@@ -39,35 +40,24 @@ export default function CommercialPage() {
   const { toast } = useToast();
   
   React.useEffect(() => {
-    try {
-      const storedProposals = localStorage.getItem('commercialProposals');
-      if (storedProposals) {
-        setProposals(JSON.parse(storedProposals));
-      } else {
-        setProposals(initialProposals);
-      }
-      
-      const storedPartners = localStorage.getItem('commercialPartners');
-       if (storedPartners) {
-        setPartners(JSON.parse(storedPartners));
-      } else {
-        setPartners(initialPartners);
-      }
-
-    } catch(e) {
-      console.error("Failed to load data from localStorage", e);
+    const storedProposals = storageService.get<CommercialProposal[]>('commercialProposals');
+    if (storedProposals) {
+      setProposals(storedProposals);
+    } else {
       setProposals(initialProposals);
+    }
+    
+    const storedPartners = storageService.get<Partner[]>('commercialPartners');
+      if (storedPartners) {
+      setPartners(storedPartners);
+    } else {
       setPartners(initialPartners);
     }
   }, []);
 
   React.useEffect(() => {
-    try {
-      localStorage.setItem('commercialProposals', JSON.stringify(proposals));
-      localStorage.setItem('commercialPartners', JSON.stringify(partners));
-    } catch (e) {
-      console.error("Failed to save data to localStorage", e);
-    }
+    storageService.save('commercialProposals', proposals);
+    storageService.save('commercialPartners', partners);
   }, [proposals, partners]);
 
   React.useEffect(() => {

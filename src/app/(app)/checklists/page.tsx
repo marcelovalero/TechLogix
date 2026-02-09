@@ -12,6 +12,7 @@ import { EditChecklistDialog } from './_components/edit-checklist-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { storageService } from '@/services/storageService';
 
 export default function ChecklistsPage() {
   const { toast } = useToast();
@@ -23,35 +24,23 @@ export default function ChecklistsPage() {
 
   // Load state from localStorage on initial render
   React.useEffect(() => {
-    try {
-      const storedChecklists = localStorage.getItem('checklistsData');
-      if (storedChecklists) {
-        setChecklists(JSON.parse(storedChecklists));
-      }
-      const storedDisciplines = localStorage.getItem('disciplinesData');
-      if (storedDisciplines) {
-        setDisciplines(JSON.parse(storedDisciplines));
-      }
-    } catch (e) {
-      console.error("Failed to load checklists data from localStorage", e);
+    const storedChecklists = storageService.get<Checklist[]>('checklistsData');
+    if (storedChecklists) {
+      setChecklists(storedChecklists);
+    }
+    const storedDisciplines = storageService.get<DisciplineInfo[]>('disciplinesData');
+    if (storedDisciplines) {
+      setDisciplines(storedDisciplines);
     }
   }, []);
 
   // Save state to localStorage whenever it changes
   React.useEffect(() => {
-    try {
-      localStorage.setItem('checklistsData', JSON.stringify(checklists));
-    } catch (e) {
-      console.error("Failed to save checklists to localStorage", e);
-    }
+    storageService.save('checklistsData', checklists);
   }, [checklists]);
 
   React.useEffect(() => {
-    try {
-      localStorage.setItem('disciplinesData', JSON.stringify(disciplines));
-    } catch (e) {
-      console.error("Failed to save disciplines to localStorage", e);
-    }
+    storageService.save('disciplinesData', disciplines);
   }, [disciplines]);
 
   const handleSaveDiscipline = (newDiscipline: DisciplineInfo) => {

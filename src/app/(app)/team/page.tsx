@@ -10,6 +10,7 @@ import { teamMembers as initialTeamMembers } from '@/lib/data';
 import type { TeamMember } from '@/lib/types';
 import { EditMemberDialog } from './_components/edit-member-dialog';
 import { useToast } from '@/hooks/use-toast';
+import { storageService } from '@/services/storageService';
 
 export default function TeamPage() {
   const [teamMembers, setTeamMembers] = React.useState<TeamMember[]>(initialTeamMembers);
@@ -20,23 +21,15 @@ export default function TeamPage() {
 
   // Load state from localStorage on initial render
   React.useEffect(() => {
-    try {
-      const storedMembers = localStorage.getItem('teamMembersData');
-      if (storedMembers) {
-        setTeamMembers(JSON.parse(storedMembers));
-      }
-    } catch (e) {
-      console.error("Failed to load team members from localStorage", e);
+    const storedMembers = storageService.get<TeamMember[]>('teamMembersData');
+    if (storedMembers) {
+      setTeamMembers(storedMembers);
     }
   }, []);
 
   // Save state to localStorage whenever it changes
   React.useEffect(() => {
-    try {
-      localStorage.setItem('teamMembersData', JSON.stringify(teamMembers));
-    } catch (e) {
-      console.error("Failed to save team members to localStorage", e);
-    }
+    storageService.save('teamMembersData', teamMembers);
   }, [teamMembers]);
 
 

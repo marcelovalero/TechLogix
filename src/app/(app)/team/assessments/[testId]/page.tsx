@@ -12,6 +12,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { ArrowLeft, Loader2, ArrowRight } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { storageService } from '@/services/storageService';
 
 // Mock current user
 const currentUser: TeamMember = teamMembers.find(m => m.id === 'TM02') ?? teamMembers[0];
@@ -100,13 +101,13 @@ export default function TestRunnerPage() {
       // --- FIM DA SIMULAÇÃO ---
 
       // A partir daqui, o código continua igual, salvando o resultado (agora simulado)
-      const allResults = JSON.parse(localStorage.getItem('assessmentResults') || '{}');
+      const allResults = storageService.get<Record<string, AssessmentResult[]>>('assessmentResults') || {};
       if (!allResults[currentUser.id]) {
           allResults[currentUser.id] = [];
       }
       const userResults = allResults[currentUser.id] || [];
       allResults[currentUser.id] = [...userResults, simulatedResult];
-      localStorage.setItem('assessmentResults', JSON.stringify(allResults));
+      storageService.save('assessmentResults', allResults);
       
       toast({
           title: 'Teste Concluído!',

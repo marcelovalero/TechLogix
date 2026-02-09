@@ -11,6 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { v4 as uuidv4 } from 'uuid';
 import { Star, Search } from 'lucide-react';
 import { teamMembers, assessmentResults as mockResults } from '@/lib/data';
+import { storageService } from '@/services/storageService';
 
 // Mock current user
 const currentUser: TeamMember = teamMembers.find(m => m.id === 'TM02') ?? teamMembers[0];
@@ -75,27 +76,19 @@ export default function UniversityPage() {
 
   // Load state from localStorage
   React.useEffect(() => {
-    try {
-      const storedProgress = localStorage.getItem(`userProgress_${currentUser.id}`);
-      if (storedProgress) setUserProgress(JSON.parse(storedProgress));
+    const storedProgress = storageService.get<Record<string, UserProgress>>(`userProgress_${currentUser.id}`);
+    if (storedProgress) setUserProgress(storedProgress);
 
-      const storedResultsData = JSON.parse(localStorage.getItem('assessmentResults') || '{}');
-      const userResults = storedResultsData[currentUser.id] || [];
-      const combinedResults = [...(mockResults.filter(r => r.userId === currentUser.id)), ...userResults];
-      setAssessmentResults(combinedResults);
+    const storedResultsData = storageService.get<Record<string, AssessmentResult[]>>('assessmentResults') || {};
+    const userResults = storedResultsData[currentUser.id] || [];
+    const combinedResults = [...(mockResults.filter(r => r.userId === currentUser.id)), ...userResults];
+    setAssessmentResults(combinedResults);
 
-    } catch (e) {
-      console.error("Failed to load data from localStorage", e);
-    }
   }, []);
 
   // Save progress to localStorage
   React.useEffect(() => {
-    try {
-      localStorage.setItem(`userProgress_${currentUser.id}`, JSON.stringify(userProgress));
-    } catch (e) {
-      console.error("Failed to save progress to localStorage", e);
-    }
+    storageService.save(`userProgress_${currentUser.id}`, userProgress);
   }, [userProgress]);
 
 

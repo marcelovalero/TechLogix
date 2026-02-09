@@ -35,6 +35,7 @@ import { navItems, permissions } from '@/config/nav';
 import { SvgLogo } from './logo';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { BotIcon } from '../icons/bot-icon';
+import { storageService } from '@/services/storageService';
 
 const currentUser: TeamMember = teamMembers.find(m => m.role === 'Admin') ?? teamMembers[0]; 
 
@@ -173,12 +174,12 @@ export function AppHeader() {
   React.useEffect(() => {
     setMounted(true);
     const checkNotification = () => {
-        setHasTaskNotification(localStorage.getItem('new-task-notification') === 'true');
+        setHasTaskNotification(storageService.get('new-task-notification') === 'true');
         
-        const analysisStatusRaw = localStorage.getItem('analysis_status');
+        const analysisStatusRaw = storageService.get<any>('analysis_status');
         if (analysisStatusRaw) {
             try {
-                const analysisData = JSON.parse(analysisStatusRaw);
+                const analysisData = analysisStatusRaw;
                 if (analysisData.status === 'completed') {
                     setAiAnalysisResult({ meetingId: analysisData.meetingId, meetingTitle: analysisData.meetingTitle });
                 } else {
@@ -203,7 +204,7 @@ export function AppHeader() {
 
   const handleReviewAiAnalysis = () => {
     if (aiAnalysisResult) {
-        localStorage.setItem('routeToCuration', aiAnalysisResult.meetingId);
+        storageService.save('routeToCuration', aiAnalysisResult.meetingId);
         router.push('/minutes');
     }
   }
