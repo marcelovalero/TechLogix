@@ -48,6 +48,7 @@ export default function LogbookPage() {
   
   // State for Tasks
   const [tasks, setTasks] = React.useState<Task[]>(initialTasks);
+  const [projectTasks, setProjectTasks] = React.useState<Task[]>([]);
   const [taskToView, setTaskToView] = React.useState<Task | null>(null);
   const [taskToEdit, setTaskToEdit] = React.useState<Task | null>(null);
   const [isEditTaskOpen, setIsEditTaskOpen] = React.useState(false);
@@ -87,7 +88,7 @@ export default function LogbookPage() {
 
   // Load state from localStorage on initial render
   React.useEffect(() => {
-    const storedTasks = storageService.get<Task[]>('tasksData');
+    const storedTasks = storageService.get<Task[]>('tasks');
     if (storedTasks) setTasks(storedTasks);
     
     const storedAtas = storageService.get<Ata[]>('atasData');
@@ -96,6 +97,20 @@ export default function LogbookPage() {
     const storedMembers = storageService.get<TeamMember[]>('teamMembersData');
     if (storedMembers) setAllTeamMembers(storedMembers);
   }, []);
+  
+    // Fetch project-specific tasks when a project is selected
+  React.useEffect(() => {
+    const loadProjectTasks = async () => {
+      if (selectedProject) {
+        const fetchedTasks = await taskService.getTasksByProject(selectedProject.id, currentUser.id, currentUser.role);
+        setProjectTasks(fetchedTasks);
+      } else {
+        setProjectTasks([]);
+      }
+    };
+    loadProjectTasks();
+  }, [selectedProject, tasks, currentUser.id, currentUser.role]);
+
 
   // Save non-task state to localStorage whenever it changes
   React.useEffect(() => {
@@ -147,7 +162,7 @@ export default function LogbookPage() {
 
   const handleDeleteTask = (taskId: string) => {
     const newTasks = tasks.filter(t => t.id !== taskId);
-    storageService.save('tasksData', newTasks); // Directly update storage on delete
+    storageService.save('tasks', newTasks); // Directly update storage on delete
     setTasks(newTasks);
     toast({
       title: 'Tarefa Excluída',
@@ -241,7 +256,7 @@ export default function LogbookPage() {
     setAtaToCure(null);
     setResultToCure(null);
 
-    const storedTasks = storageService.get<Task[]>('tasksData');
+    const storedTasks = storageService.get<Task[]>('tasks');
     if (storedTasks) setTasks(storedTasks);
   };
 
@@ -292,11 +307,6 @@ export default function LogbookPage() {
         return tasks.filter(t => t.status !== 'Concluído' && t.status !== 'Arquivado');
     }
   }, [tasks, logbookFilter]);
-
-  const projectTasks = React.useMemo(() => {
-    if (!selectedProject) return [];
-    return taskService.getTasksByProject(selectedProject.id, currentUser.id, currentUser.role);
-  }, [selectedProject, tasks, currentUser]);
 
   if (selectedProject) {
     return <>

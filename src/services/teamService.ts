@@ -3,7 +3,7 @@ import type { Task, TeamMember } from '@/lib/types';
 
 export const teamService = {
   getWorkloadReport: () => {
-    const tasks = storageService.get<Task[]>('tasksData') || [];
+    const tasks = storageService.get<Task[]>('tasks') || [];
     const members = storageService.get<TeamMember[]>('teamMembersData') || [];
 
     if (!tasks.length || !members.length) return [];

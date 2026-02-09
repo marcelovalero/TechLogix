@@ -6,6 +6,22 @@ import type { Task } from '@/lib/types';
 
 export const dataAdapter = {
   /**
+   * Busca tarefas filtrando por ID do projeto.
+   */
+  fetchTasks: async (projectId: string): Promise<Task[]> => {
+    const isFirebaseActive = false;
+
+    if (isFirebaseActive) {
+      // Futura implementação: query(collection(db, "tasks"), where("project", "==", projectId))
+      return []; 
+    } else {
+      // Busca atual com filtro de segurança
+      const allTasks = storageService.get<Task[]>('tasks') || [];
+      return allTasks.filter(t => String(t.project) === String(projectId));
+    }
+  },
+
+  /**
    * Salva uma única tarefa, criando se não existir ou atualizando se existir.
    */
   saveTask: async (task: Task) => {
@@ -18,7 +34,7 @@ export const dataAdapter = {
       console.log(`Firebase: Tarefa ${task.id} salva na nuvem.`);
     } else {
       // Mantém o funcionamento atual
-      const tasks = storageService.get<Task[]>('tasksData') || [];
+      const tasks = storageService.get<Task[]>('tasks') || [];
       const taskIndex = tasks.findIndex(t => t.id === task.id);
       
       if (taskIndex > -1) {
@@ -28,7 +44,7 @@ export const dataAdapter = {
         // Add new task to the beginning
         tasks.unshift(task);
       }
-      storageService.save('tasksData', tasks);
+      storageService.save('tasks', tasks);
       console.log(`LocalStorage: Tarefa ${task.id} salva localmente (Modo Offline).`);
     }
   },
@@ -50,8 +66,8 @@ export const dataAdapter = {
       console.log(`Firebase: ${newTasks.length} tarefas enviadas para a nuvem.`);
     } else {
       // Mantém o funcionamento atual
-      const tasks = storageService.get<Task[]>('tasksData') || [];
-      storageService.save('tasksData', [...newTasks, ...tasks]);
+      const tasks = storageService.get<Task[]>('tasks') || [];
+      storageService.save('tasks', [...newTasks, ...tasks]);
       console.log(`LocalStorage: ${newTasks.length} tarefas salvas localmente (Modo Offline).`);
     }
   }
