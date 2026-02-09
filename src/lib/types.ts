@@ -468,3 +468,24 @@ export type ScheduleAuditResult = {
     impactPrediction: string; // Summary text
     designerRanking: DesignerPerformance[];
 };
+
+// --- Governance ---
+export type GovernanceCriticalAction = {
+  taskId: string;
+  subject: string;
+  daysOverdue: number;
+  responsible: string;
+};
+
+export type GovernanceDeadlineRisk = {
+  taskId: string;
+  subject: string;
+  responsible: string;
+  dueDate: string;
+};
+
+export type GovernanceAnalysisResult = {
+  criticalActions: GovernanceCriticalAction[];
+  deadlineRisks: GovernanceDeadlineRisk[];
+  suggestedMessage: string;
+};
