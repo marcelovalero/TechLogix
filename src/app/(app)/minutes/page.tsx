@@ -54,6 +54,7 @@ export default function LogbookPage() {
   const [isWeeklyMeetingOpen, setIsWeeklyMeetingOpen] = React.useState(false);
   const [isProcessVideoOpen, setIsProcessVideoOpen] = React.useState(false);
   const [ataToCure, setAtaToCure] = React.useState<Ata | null>(null);
+  const [resultToCure, setResultToCure] = React.useState<MeetingProcessingResult | null>(null);
   const [liveMeetingId, setLiveMeetingId] = React.useState<string | null>(null);
 
 
@@ -68,6 +69,20 @@ export default function LogbookPage() {
     try {
       const routeToCurationId = localStorage.getItem('routeToCuration');
       if (routeToCurationId) {
+        localStorage.removeItem('routeToCuration'); // Consume it
+        
+        const draftKey = `draft-ata-${routeToCurationId}`;
+        const draftRaw = localStorage.getItem(draftKey);
+
+        if (draftRaw) { // This is a new analysis result from a notification
+          const result = JSON.parse(draftRaw) as MeetingProcessingResult;
+          setResultToCure(result);
+          setLiveMeetingId(routeToCurationId); // Pass ID for saving
+          localStorage.removeItem('analysis_status'); // The user has seen it, clear notification.
+          return;
+        }
+
+        // This is an existing Ata to edit from the table
         const storedAtasForCuration = localStorage.getItem('atasData');
         if (storedAtasForCuration) {
           const foundAta = JSON.parse(storedAtasForCuration).find((a: Ata) => a.id === routeToCurationId);
@@ -75,7 +90,6 @@ export default function LogbookPage() {
             setAtaToCure(foundAta);
           }
         }
-        localStorage.removeItem('routeToCuration');
       } else {
         const analysisStatusRaw = localStorage.getItem('analysis_status');
         if (analysisStatusRaw) {
@@ -205,6 +219,7 @@ export default function LogbookPage() {
 
   const handleStartLiveAnalysis = (meetingId: string) => {
     setAtaToCure(null);
+    setResultToCure(null);
     setLiveMeetingId(meetingId);
   };
 
@@ -214,6 +229,7 @@ export default function LogbookPage() {
     }
     setLiveMeetingId(null);
     setAtaToCure(null);
+    setResultToCure(null);
   };
 
   // --- Dialog Handlers ---
@@ -234,7 +250,7 @@ export default function LogbookPage() {
   return (
     <>
       <PageHeader title="Logbook" navId="planning">
-        {ataToCure === null && liveMeetingId === null && (
+        {ataToCure === null && liveMeetingId === null && resultToCure === null && (
           <div className="flex items-center gap-2">
               <Button variant="ghost" size="icon" className="relative rounded-full" onClick={() => setHasTaskNotification(false)}>
                 {hasTaskNotification && (
@@ -255,10 +271,11 @@ export default function LogbookPage() {
         )}
       </PageHeader>
       
-      {liveMeetingId || ataToCure ? (
+      {liveMeetingId || ataToCure || resultToCure ? (
         <CurationView 
           meetingId={liveMeetingId || undefined}
           ataToEdit={ataToCure || undefined}
+          result={resultToCure || undefined}
           onSaveAta={handleSaveAta}
           onSaveTask={handleSaveTask}
           onReset={handleCurationReset}
