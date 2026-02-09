@@ -112,11 +112,15 @@ export function TaskDialog({ open, onOpenChange, task, onEdit, onDelete, onUpdat
                     <p className="text-muted-foreground whitespace-pre-wrap">{task.summary || 'N/A'}</p>
                 </div>
 
-                {task.imageUrl && (
+                {task.attachments && task.attachments.length > 0 && (
                   <div>
-                    <h4 className="font-semibold mb-2 flex items-center gap-2"><Paperclip/> Evidência Anexada</h4>
-                    <div className="relative aspect-video w-full max-w-md border rounded-lg overflow-hidden">
-                      <Image src={task.imageUrl} alt={task.imageHint || 'Evidência da tarefa'} layout="fill" objectFit="contain" />
+                    <h4 className="font-semibold mb-2 flex items-center gap-2"><Paperclip/> Evidências Anexadas</h4>
+                     <div className="grid grid-cols-2 gap-2">
+                        {task.attachments.map((attachment, index) => (
+                            <div key={index} className="relative aspect-video w-full border rounded-lg overflow-hidden">
+                            <Image src={attachment} alt={`Anexo ${index + 1}`} layout="fill" objectFit="contain" />
+                            </div>
+                        ))}
                     </div>
                   </div>
                 )}

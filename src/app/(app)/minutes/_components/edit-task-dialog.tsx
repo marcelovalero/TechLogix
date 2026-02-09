@@ -27,8 +27,9 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Checkbox } from '@/components/ui/checkbox';
 import type { Task, TaskPriority, TeamMember, Assignee } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
-import { PlusCircle, ChevronDown, Upload, X, Tag, CalendarIcon, User2, AlertCircle } from 'lucide-react';
+import { PlusCircle, ChevronDown, Upload, X, Tag, CalendarIcon, User2, AlertCircle, Paperclip } from 'lucide-react';
 import { disciplines, teamMembers } from '@/lib/data';
+import { ImageUploader } from '@/components/ui/image-uploader';
 
 interface EditTaskDialogProps {
   open: boolean;
@@ -46,8 +47,7 @@ const defaultTask: Omit<Task, 'id' | 'status' | 'comments' | 'origin'> = {
   summary: '',
   priority: 'None',
   assignees: [],
-  imageUrl: '',
-  imageHint: '',
+  attachments: [],
 };
 
 const disciplineOptions = disciplines.map(d => d.name).sort((a,b) => a.localeCompare(b));
@@ -69,6 +69,10 @@ export function EditTaskDialog({ open, onOpenChange, task, onSave }: EditTaskDia
 
   const handleChange = (field: keyof typeof formData, value: any) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
+  };
+  
+  const handleImagesChange = (images: string[]) => {
+    setFormData(prev => ({...prev, attachments: images}));
   };
 
   const handleMultiSelectChange = (field: 'discipline' | 'responsibles', value: string) => {
@@ -242,6 +246,10 @@ export function EditTaskDialog({ open, onOpenChange, task, onSave }: EditTaskDia
                   </PopoverContent>
                 </Popover>
               </div>
+          </div>
+           <div className="space-y-2">
+            <Label className="text-xs uppercase font-bold text-muted-foreground tracking-widest flex items-center gap-2"><Paperclip size={14}/>Anexos</Label>
+            <ImageUploader onImagesChange={handleImagesChange} initialImages={formData.attachments || []} />
           </div>
         </div>
         <DialogFooter className="border-t pt-4">

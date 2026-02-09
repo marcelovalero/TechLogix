@@ -103,13 +103,12 @@ export type Task = {
   comments: Comment[];
   origin: 'manual' | 'ata' | 'check-list';
   isGenerated?: boolean;
-  imageUrl?: string;
-  imageHint?: string;
+  attachments?: string[]; // Array of base64 strings
   referenciaAta?: EntityId;
 };
 
 export type ScheduleTask = {
-  id: EntityId;
+  id: string;
   predecessors?: string;
   name: string;
   resource?: string;
@@ -409,7 +408,7 @@ export type CompatibilityAnalysisResult = {
 // --- SCHEDULE AUDITOR ---
 
 export type LogicError = {
-    taskId: EntityId;
+    taskId: string;
     taskName: string;
     errorType: 'Tarefa Solta' | 'Restrição Fixa';
     description: string;
