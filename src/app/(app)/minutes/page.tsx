@@ -40,7 +40,7 @@ import { projectService } from '@/services/projectService';
 export type LogbookFilter = 'pendentes' | 'atrasadas' | 'concluidas' | 'todas';
 
 // Mock current user
-const currentUser: TeamMember = teamMembers.find(m => m.id === 'TM02') ?? teamMembers[0];
+const currentUser: TeamMember = initialTeamMembers.find(m => m.id === 'TM02') ?? initialTeamMembers[0];
 
 export default function LogbookPage() {
   const { toast } = useToast();
