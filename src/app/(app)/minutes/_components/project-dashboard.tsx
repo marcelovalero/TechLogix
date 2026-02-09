@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { 
   ChevronLeft, FileText, ClipboardList, 
-  Users, BarChart3, PlusCircle, FileImage 
+  Users, BarChart3, PlusCircle, FileImage, FileClock
 } from "lucide-react";
 import { TasksTable } from "./tasks-table";
 import { TaskFilters } from "./task-filters";
@@ -16,6 +16,7 @@ import { TeamView, type TeamMetric } from './team-view';
 import { EmitirCertificado } from './emitir-certificado';
 import { ExecutiveReportDialog } from './executive-report-dialog';
 import { PhotoReportDialog } from './photo-report-dialog';
+import { LogbookTimeline } from './LogbookTimeline';
 
 type LogbookFilter = 'pendentes' | 'atrasadas' | 'concluidas' | 'todas';
 
@@ -54,7 +55,7 @@ export function ProjectDashboard({
     onAddTask,
     currentUser
 }: ProjectDashboardProps) {
-  const [activeTab, setActiveTab] = useState('logbook');
+  const [activeTab, setActiveTab] = useState<'logbook' | 'atas' | 'equipe' | 'timeline'>('logbook');
   const [filter, setFilter] = useState<LogbookFilter>('pendentes');
   const [isReportOpen, setIsReportOpen] = useState(false);
   const [isPhotoReportOpen, setIsPhotoReportOpen] = useState(false);
@@ -157,6 +158,12 @@ export function ProjectDashboard({
           <ClipboardList size={18} className="mr-2" /> Registro de Tarefas
         </Button>
         <Button 
+          variant={activeTab === 'timeline' ? 'default' : 'ghost'}
+          onClick={() => setActiveTab('timeline')}
+        >
+          <FileClock size={18} className="mr-2" /> Linha do Tempo
+        </Button>
+        <Button 
           variant={activeTab === 'atas' ? 'default' : 'ghost'}
           onClick={() => setActiveTab('atas')}
         >
@@ -200,6 +207,9 @@ export function ProjectDashboard({
           )}
            {activeTab === 'equipe' && (
              <TeamView teamData={teamMetrics} />
+          )}
+           {activeTab === 'timeline' && (
+             <LogbookTimeline tasks={projectTasks} />
           )}
         </div>
 
