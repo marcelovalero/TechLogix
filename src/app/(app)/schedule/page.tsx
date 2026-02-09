@@ -9,12 +9,14 @@ import type { ParsedSchedule } from '@/services/scheduleParser';
 import { AddMeetingLinkDialog } from './_components/add-meeting-link-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
-import { Bot, Loader2 } from 'lucide-react';
+import { Bot, Loader2, RotateCw } from 'lucide-react';
 import { auditSchedule } from '@/ai/flows/schedule-auditor-flow';
 import { ScheduleAuditDashboard } from './_components/schedule-audit-dashboard';
 import { StrategySimulator } from './_components/strategy-simulator';
 import { ProjectUploadZone } from './_components/project-upload-zone';
 import { differenceInDays, parse } from 'date-fns';
+import { scheduleAuditService, type AuditIssue } from '@/services/scheduleAuditService';
+import { AuditReport } from './_components/AuditReport';
 
 export default function SchedulePage() {
   const [parsedSchedule, setParsedSchedule] = React.useState<ParsedSchedule | null>(null);
@@ -22,6 +24,7 @@ export default function SchedulePage() {
   const [taskForLink, setTaskForLink] = React.useState<DisplayTask | null>(null);
   const [isLoading, setIsLoading] = React.useState(false);
   const [analysisResult, setAnalysisResult] = React.useState<ScheduleAuditResult | null>(null);
+  const [auditIssues, setAuditIssues] = React.useState<AuditIssue[] | null>(null);
   const { toast } = useToast();
 
   const adaptParsedDataToDisplay = (data: ParsedSchedule): DisplayTask[] => {
@@ -49,6 +52,17 @@ export default function SchedulePage() {
 
   const handleDataParsed = (data: ParsedSchedule) => {
     setParsedSchedule(data);
+    
+    const issues = scheduleAuditService.runFullDiagnostic(data.tasks);
+    if(issues.length > 0) {
+      setAuditIssues(issues);
+      toast({
+        variant: "destructive",
+        title: "Auditoria Encontrou Problemas!",
+        description: `Foram encontradas ${issues.length} inconsistências na lógica do cronograma. Revise-as antes de simular.`
+      });
+    }
+
     const adaptedTasks = adaptParsedDataToDisplay(data);
     setDisplayTasks(adaptedTasks);
     toast({
@@ -56,6 +70,15 @@ export default function SchedulePage() {
       description: `Projeto "${data.projectName}" foi extraído com sucesso.`,
     });
   };
+  
+  const handleReset = () => {
+    setParsedSchedule(null);
+    setDisplayTasks([]);
+    setAnalysisResult(null);
+    setAuditIssues(null);
+    setIsLoading(false);
+  }
+
 
   const updateTaskInTree = (
     nodes: DisplayTask[],
@@ -129,17 +152,25 @@ export default function SchedulePage() {
   return (
     <>
       <PageHeader title={`Cronograma: ${parsedSchedule.projectName}`} navId="planning">
-        <Button onClick={handleAnalyzeSchedule} disabled={isLoading}>
-          {isLoading ? (
-            <Loader2 className="mr-2 animate-spin" />
-          ) : (
-            <Bot className="mr-2" />
-          )}
-          {isLoading ? 'Analisando...' : 'Auditar Cronograma com IA'}
-        </Button>
+        <div className="flex gap-2">
+            <Button onClick={handleReset} variant="outline">
+                <RotateCw className="mr-2"/>
+                Novo Cronograma
+            </Button>
+            <Button onClick={handleAnalyzeSchedule} disabled={isLoading}>
+            {isLoading ? (
+                <Loader2 className="mr-2 animate-spin" />
+            ) : (
+                <Bot className="mr-2" />
+            )}
+            {isLoading ? 'Analisando...' : 'Auditar Cronograma com IA'}
+            </Button>
+        </div>
       </PageHeader>
       
       <div className="space-y-6">
+        {auditIssues && <AuditReport issues={auditIssues} />}
+
         {isLoading && (
           <Card>
             <CardContent className="p-6 flex items-center justify-center h-64">
