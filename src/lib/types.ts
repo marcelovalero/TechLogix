@@ -106,6 +106,12 @@ export type Task = {
   attachments?: string[]; // Array of base64 strings
   referenciaAta?: EntityId;
   note?: string;
+  technicalSpecs?: {
+    plannedQuantity: number;
+    measuredQuantity: number;
+    unit: 'm²' | 'm³' | 'kg' | 'un' | 'm';
+    isVerified: boolean;
+  };
 };
 
 export type ScheduleTask = {

@@ -27,9 +27,10 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Checkbox } from '@/components/ui/checkbox';
 import type { Task, TaskPriority, TeamMember, Assignee } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
-import { PlusCircle, ChevronDown, Upload, X, Tag, CalendarIcon, User2, AlertCircle, Paperclip } from 'lucide-react';
+import { PlusCircle, ChevronDown, Upload, X, Tag, CalendarIcon, User2, AlertCircle, Paperclip, Ruler, ChevronsUpDown } from 'lucide-react';
 import { disciplines, teamMembers } from '@/lib/data';
 import { ImageUploader } from '@/components/ui/image-uploader';
+import { Collapsible, CollapsibleTrigger, CollapsibleContent } from '@/components/ui/collapsible';
 
 interface EditTaskDialogProps {
   open: boolean;
@@ -93,6 +94,34 @@ export function EditTaskDialog({ open, onOpenChange, task, onSave }: EditTaskDia
             ? currentAssignees.filter(a => a.member.id !== member.id)
             : [...currentAssignees, { member, status: 'Pendente' }];
         return { ...prev, assignees: newAssignees };
+    });
+  };
+  
+  const handleTechSpecChange = (
+    field: keyof NonNullable<Task['technicalSpecs']>,
+    value: string | boolean | number
+  ) => {
+    setFormData(prev => {
+        const currentSpecs = prev.technicalSpecs || {
+            plannedQuantity: 0,
+            measuredQuantity: 0,
+            unit: 'un',
+            isVerified: false,
+        };
+        
+        let processedValue = value;
+        if(field === 'plannedQuantity' || field === 'measuredQuantity') {
+            processedValue = parseFloat(value as string) || 0;
+        }
+
+        const newSpecs = { ...currentSpecs, [field]: processedValue };
+        
+        const { technicalSpecs, ...rest } = prev;
+        if (newSpecs.plannedQuantity === 0 && newSpecs.measuredQuantity === 0 && newSpecs.unit === 'un') {
+             return rest;
+        }
+        
+        return { ...prev, technicalSpecs: newSpecs };
     });
   };
 
@@ -247,6 +276,46 @@ export function EditTaskDialog({ open, onOpenChange, task, onSave }: EditTaskDia
                 </Popover>
               </div>
           </div>
+          
+           <Collapsible>
+            <CollapsibleTrigger asChild>
+              <Button variant="ghost" className="w-full justify-start gap-2 p-2 text-muted-foreground hover:text-foreground">
+                <Ruler size={16}/>
+                Adicionar Medição Técnica (Opcional)
+                <ChevronsUpDown className="h-4 w-4 ml-auto" />
+              </Button>
+            </CollapsibleTrigger>
+            <CollapsibleContent className="p-4 border rounded-md mt-2 space-y-4 bg-secondary/30">
+                <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                        <Label>Quantidade Planejada</Label>
+                        <Input type="number" value={formData.technicalSpecs?.plannedQuantity || ''} onChange={e => handleTechSpecChange('plannedQuantity', e.target.value)} />
+                    </div>
+                    <div className="space-y-2">
+                        <Label>Unidade</Label>
+                        <Select value={formData.technicalSpecs?.unit || 'un'} onValueChange={(val: 'm²' | 'm³' | 'kg' | 'un' | 'm') => handleTechSpecChange('unit', val)}>
+                            <SelectTrigger><SelectValue/></SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="m²">m²</SelectItem>
+                                <SelectItem value="m³">m³</SelectItem>
+                                <SelectItem value="kg">kg</SelectItem>
+                                <SelectItem value="un">un</SelectItem>
+                                <SelectItem value="m">m</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+                </div>
+                <div className="space-y-2">
+                    <Label>Quantidade Medida</Label>
+                    <Input type="number" value={formData.technicalSpecs?.measuredQuantity || ''} onChange={e => handleTechSpecChange('measuredQuantity', e.target.value)} />
+                </div>
+                <div className="flex items-center space-x-2">
+                    <Checkbox id="isVerified" checked={formData.technicalSpecs?.isVerified || false} onCheckedChange={checked => handleTechSpecChange('isVerified', !!checked)} />
+                    <Label htmlFor="isVerified">Medição verificada por engenheiro</Label>
+                </div>
+            </CollapsibleContent>
+           </Collapsible>
+          
            <div className="space-y-2">
             <Label className="text-xs uppercase font-bold text-muted-foreground tracking-widest flex items-center gap-2"><Paperclip size={14}/>Anexos</Label>
             <ImageUploader onImagesChange={handleImagesChange} initialImages={formData.attachments || []} />

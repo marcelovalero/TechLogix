@@ -18,7 +18,7 @@ import { Textarea } from '@/components/ui/textarea';
 import type { Task, Comment, TaskPriority, AssigneeStatus, TeamMember } from '@/lib/types';
 import { teamMembers } from '@/lib/data';
 import { format } from 'date-fns';
-import { Flag, Calendar, Users, MessageSquare, Edit, Trash2, CheckCircle, Paperclip } from 'lucide-react';
+import { Flag, Calendar, Users, MessageSquare, Edit, Trash2, CheckCircle, Paperclip, Ruler, ShieldCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 
@@ -132,6 +132,28 @@ export function TaskDialog({ open, onOpenChange, task, onEdit, onDelete, onUpdat
                             {task.note}
                         </div>
                     </div>
+                )}
+
+                {task.technicalSpecs && (
+                  <div>
+                      <h4 className="font-semibold mb-2 flex items-center gap-2 text-muted-foreground"><Ruler className="w-4 h-4"/> Medição Técnica</h4>
+                      <div className="grid grid-cols-2 gap-4 text-sm p-3 bg-secondary/50 rounded-md border">
+                          <div>
+                              <p className="text-muted-foreground text-xs">Planejado</p>
+                              <p className="font-bold">{task.technicalSpecs.plannedQuantity} {task.technicalSpecs.unit}</p>
+                          </div>
+                          <div>
+                              <p className="text-muted-foreground text-xs">Medido</p>
+                              <p className="font-bold">{task.technicalSpecs.measuredQuantity} {task.technicalSpecs.unit}</p>
+                          </div>
+                          {task.technicalSpecs.isVerified && (
+                              <div className="col-span-2 flex items-center gap-2 text-green-400">
+                                  <ShieldCheck className="w-4 h-4"/>
+                                  <p className="text-xs font-semibold">Verificado pela Engenharia</p>
+                              </div>
+                          )}
+                      </div>
+                  </div>
                 )}
 
                 {/* Shared Task Progress */}
