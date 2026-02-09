@@ -7,7 +7,7 @@ export const complianceService = {
    * @returns { canIssue: boolean, pendingTasks: number, criticalIssues: string[] }
    */
   checkProjectReadiness: (projectId: EntityId) => {
-    const allTasks = storageService.get<Task[]>('tasksData') || [];
+    const allTasks = storageService.get<Task[]>('tasks') || [];
     
     // 1. Filtra tarefas desta obra que não estão concluídas
     const unfinishedTasks = allTasks.filter(t => 

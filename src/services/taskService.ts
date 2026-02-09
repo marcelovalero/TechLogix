@@ -5,7 +5,7 @@ import { teamMembers as initialTeamMembers } from '@/lib/data';
 export const taskService = {
   getTasksByProject: (projectId: EntityId, userId: EntityId, role: UserRole): Task[] => {
     // 1. Busca a fonte da verdade centralizada
-    const allTasks = storageService.get<Task[]>('tasksData') || [];
+    const allTasks = storageService.get<Task[]>('tasks') || [];
 
     // 2. Filtro de Contexto: Apenas tarefas desta obra
     const projectTasks = allTasks.filter(t => String(t.project) === String(projectId));
@@ -15,11 +15,8 @@ export const taskService = {
       return projectTasks;
     }
     
-    const allMembers = storageService.get<TeamMember[]>('teamMembersData') || initialTeamMembers;
-    const currentUser = allMembers.find(m => m.id === userId);
-
     return projectTasks.filter(t => 
-      (currentUser && t.responsibles.includes(currentUser.name)) || 
+      t.responsibles.includes(userId) || 
       t.assignees.some(a => a.member.id === userId)
     );
   }

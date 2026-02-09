@@ -101,7 +101,7 @@ export type Task = {
   priority: TaskPriority;
   assignees: Assignee[];
   comments: Comment[];
-  origin: 'manual' | 'ata';
+  origin: 'manual' | 'ata' | 'check-list';
   isGenerated?: boolean;
   imageUrl?: string;
   imageHint?: string;
