@@ -1,6 +1,5 @@
-import type { Task, TeamMember, Comment, RenovationStage, Budget, BudgetItem, Revision, AIIntegration, FinancialProject, CashFlowData, CostCategory, AccountEntry, Competency, Objective, DevelopmentPoint, DisciplineInfo, Checklist, Ata, CollaborationMetric, CulturalFit, Evaluation360, AssessmentResult, GoNoGoCategory, CommercialProposal, ProposalStatus, Partner } from './types';
+import type { Task, TeamMember, Comment, Budget, BudgetItem, Revision, AIIntegration, FinancialProject, CashFlowData, CostCategory, AccountEntry, Competency, Objective, DevelopmentPoint, DisciplineInfo, Checklist, Ata, CollaborationMetric, CulturalFit, AssessmentResult, GoNoGoCategory, CommercialProposal, Partner } from './types';
 import { PlaceHolderImages } from './placeholder-images';
-import { evaluationQuestions } from './prompts-data';
 import { standardScopes } from './scopes-data';
 
 
@@ -96,52 +95,6 @@ export const comments: Comment[] = [
     { id: 'CM02', author: teamMembers[0], date: '2024-07-28', text: 'Good point @Charlie. Yes, let\'s add that to the requirements.' },
     { id: 'CM03', author: teamMembers[0], date: '2024-07-29', text: 'I can pick that up. I will create a sub-task for it.' },
 ];
-
-export const evaluations360: Evaluation360[] = [
-  // Avaliação da Elke (Gestora) para o Marcelo (Coordenador/Admin)
-  {
-    id: 'EVAL01',
-    evaluationCycle: 'Q3 2024',
-    evaluated_id: 'TM02', // Marcelo
-    evaluator_id: 'TM11', // Elke
-    evaluator_role: 'Manager',
-    status: 'Concluído',
-    answers: [
-      { questionId: 'manager_1', rating: 5 },
-      { questionId: 'manager_2', text: 'Marcelo consistentemente entrega resultados que superam as expectativas. Sua liderança técnica foi crucial para o sucesso do Projeto Phoenix.' },
-      { questionId: 'manager_3', rating: 4 },
-      { questionId: 'manager_4', text: 'Sugiro que Marcelo se envolva mais nas discussões estratégicas de produto para alinhar ainda mais a tecnologia com os objetivos de negócio.' },
-    ],
-  },
-  // Autoavaliação do Marcelo
-  {
-    id: 'EVAL02',
-    evaluationCycle: 'Q3 2024',
-    evaluated_id: 'TM02', // Marcelo
-    evaluator_id: 'TM02', // Marcelo
-    evaluator_role: 'Self',
-    status: 'Concluído',
-    answers: [
-      { questionId: 'self_1', text: 'Entreguei a arquitetura do novo sistema de pagamentos e liderei a equipe na implementação, cumprindo o prazo.' },
-      { questionId: 'self_2', text: 'O maior desafio foi a integração com o sistema legado, que exigiu um esforço extra de depuração.' },
-    ],
-  },
-  // Avaliação da Ana (PO) para o Marcelo (Coordenador)
-  {
-    id: 'EVAL03',
-    evaluationCycle: 'Q3 2024',
-    evaluated_id: 'TM02', // Marcelo
-    evaluator_id: 'TM03', // Ana
-    evaluator_role: 'Peer',
-    status: 'Concluído',
-    answers: [
-      { questionId: 'peer_1', rating: 5 },
-      { questionId: 'peer_2', text: 'Marcelo é um parceiro incrível. Ele sempre traduz os requisitos de negócio em soluções técnicas viáveis e de alta qualidade. A comunicação é sempre clara e direta.' },
-      { questionId: 'peer_3', rating: 4 },
-    ],
-  },
-];
-
 
 export const tasks: Task[] = [
   {
@@ -346,66 +299,6 @@ export const atas: Ata[] = [
         summary: 'A reunião discutiu a necessidade do layout finalizado das estações de trabalho para que a Berton possa prosseguir com o projeto de instalações elétricas e de dados. Foi definido que a Cyrela enviará o layout até 25/07. Uma nova tarefa foi criada no Logbook para rastrear esta pendência.',
         isGenerated: true,
     }
-];
-
-export const renovationStages: RenovationStage[] = [
-  {
-    id: 'stage-1',
-    title: 'Fase 1: Demolição e Preparação',
-    description: 'Remoção de revestimentos, paredes e preparação do local para as novas instalações.',
-    materials: [
-      { id: 'm1-1', name: 'Sacos de entulho (50 un.)', done: true },
-      { id: 'm1-2', name: 'Equipamentos de Proteção Individual (EPIs)', done: true },
-      { id: 'm1-3', name: 'Lona plástica para proteção de piso/móveis', done: false },
-    ],
-    processes: [
-      { id: 'p1-1', name: 'Proteger áreas adjacentes', done: true },
-      { id: 'p1-2', name: 'Demolir parede entre cozinha e sala', done: true },
-      { id: 'p1-3', name: 'Remover revestimento cerâmico do piso e paredes', done: false },
-      { id: 'p1-4', name: 'Retirar entulho', done: false },
-    ],
-    clientUpdate: {
-      photoUrl: getAvatar('renovation-1').url,
-      photoHint: getAvatar('renovation-1').hint,
-      notes: 'Demolição concluída! O espaço já parece muito maior. Próximo passo é o início das instalações elétricas.',
-    },
-  },
-  {
-    id: 'stage-2',
-    title: 'Fase 2: Instalações Elétricas e Hidráulicas',
-    description: 'Passagem de nova fiação, instalação de pontos de água e esgoto conforme novo layout.',
-     materials: [
-      { id: 'm2-1', name: 'Conduítes e caixas de passagem', done: true },
-      { id: 'm2-2', name: 'Fiação elétrica (2.5mm e 4mm)', done: true },
-      { id: 'm2-3', name: 'Tubulação de PVC para esgoto', done: true },
-      { id: 'm2-4', name: 'Tubulação de PPR para água quente/fria', done: false },
-    ],
-    processes: [
-      { id: 'p2-1', name: 'Marcar novos pontos elétricos e hidráulicos', done: true },
-      { id: 'p2-2', name: 'Rasgar paredes para passagem de tubulação', done: true },
-      { id: 'p2-3', name: 'Instalar conduítes e caixas', done: true },
-      { id: 'p2-4', name: 'Passar fiação elétrica', done: false },
-      { id: 'p2-5', name: 'Montar tubulação de esgoto', done: false },
-    ],
-  },
-   {
-    id: 'stage-3',
-    title: 'Fase 3: Acabamentos',
-    description: 'Aplicação de revestimentos, pintura e instalação de louças e metais.',
-     materials: [
-      { id: 'm3-1', name: 'Porcelanato para piso (30m²)', done: true },
-      { id: 'm3-2', name: 'Revestimento para parede da cozinha (15m²)', done: true },
-      { id: 'm3-3', name: 'Argamassa e rejunte', done: false },
-      { id: 'm3-4', name: 'Tinta acrílica branca (18L)', done: false },
-      { id: 'm3-5', name: 'Torneira da cozinha', done: false },
-    ],
-    processes: [
-      { id: 'p3-1', name: 'Regularizar contrapiso e paredes', done: false },
-      { id: 'p3-2', name: 'Assentar porcelanato do piso', done: false },
-      { id: 'p3-3', name: 'Assentar revestimento da parede', done: false },
-      { id: 'p3-4', name: 'Lixar e pintar paredes e teto (1ª demão)', done: false },
-    ],
-  },
 ];
 
 const budgetItems: BudgetItem[] = [

@@ -1,4 +1,4 @@
-import type { Prompt, EvaluationQuestion } from './types';
+import type { Prompt } from './types';
 
 export const prompts: Prompt[] = [
   {
@@ -224,26 +224,3 @@ Hydration Check: Mantenha a correção de 'Hydration Mismatch' (useEffect/mounte
     fallbackAIId: '',
   }
 ];
-
-
-export const evaluationQuestions: { self: EvaluationQuestion[], peer: EvaluationQuestion[], manager: EvaluationQuestion[], direct_report: EvaluationQuestion[] } = {
-  self: [
-    { id: 'self_1', text: 'Quais foram suas maiores realizações ou entregas neste ciclo? Descreva o impacto delas.', type: 'text' },
-    { id: 'self_2', text: 'Quais foram os maiores desafios que você enfrentou e como os superou?', type: 'text' },
-  ],
-  peer: [
-    { id: 'peer_1', text: 'Em uma escala de 1 a 5, o quão eficaz é a colaboração com esta pessoa?', type: 'rating' },
-    { id: 'peer_2', text: 'Descreva uma situação em que esta pessoa demonstrou um forte espírito de equipe e colaboração.', type: 'text' },
-    { id: 'peer_3', text: 'Você confia nesta pessoa para cumprir os compromissos assumidos?', type: 'rating' },
-  ],
-  direct_report: [
-    { id: 'report_1', text: 'Seu gestor lhe fornece o suporte e os recursos necessários para você realizar seu trabalho com sucesso?', type: 'rating' },
-    { id: 'report_2', text: 'As direções e prioridades comunicadas pelo seu gestor são claras e consistentes?', type: 'text' },
-  ],
-  manager: [
-    { id: 'manager_1', text: 'O colaborador demonstra alinhamento com a visão estratégica da empresa em suas entregas?', type: 'rating' },
-    { id: 'manager_2', text: 'Descreva o principal impacto que este colaborador gerou para os resultados da equipe neste ciclo.', type: 'text' },
-    { id: 'manager_3', text: 'O colaborador comunica riscos ou impedimentos de forma proativa antes que se tornem problemas maiores?', type: 'rating' },
-    { id: 'manager_4', text: 'Qual é o principal ponto de desenvolvimento que você sugere para este colaborador no próximo ciclo?', type: 'text' },
-  ],
-};

@@ -3,35 +3,9 @@
 import * as React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AlertCircle, FileSearch, BarChart3, ArrowUpRight } from "lucide-react";
-import { Badge } from '@/components/ui/badge';
-import { tasks, atas, teamMembers } from '@/lib/data';
+import { tasks as initialTasks, atas as initialAtas, teamMembers as initialTeamMembers } from '@/lib/data';
+import type { Task, Ata, TeamMember } from '@/lib/types';
 
-// Helper to aggregate data
-const getGlobalMetrics = () => {
-    const hoje = new Date();
-    const atrasadas = tasks.filter(t => new Date(t.date) < hoje && t.status !== 'Concluído' && t.status !== 'Arquivado');
-    const atasPendentes = atas.filter(a => a.status === 'Pendente');
-
-    const atrasosPorObra = atrasadas.reduce((acc, task) => {
-        if (!acc[task.project]) {
-            acc[task.project] = {
-                id: task.project,
-                nome: task.project,
-                lider: teamMembers.find(m => m.role.includes('Gestor'))?.name || 'N/A', // Simplified leader logic
-                qtdAtrasos: 0,
-            };
-        }
-        acc[task.project].qtdAtrasos++;
-        return acc;
-    }, {} as Record<string, { id: string, nome: string, lider: string, qtdAtrasos: number }>);
-
-    return {
-        totalAtrasos: atrasadas.length,
-        totalAtasPendentes: atasPendentes.length,
-        atrasosPorObra: Object.values(atrasosPorObra).sort((a, b) => b.qtdAtrasos - a.qtdAtrasos).slice(0, 5),
-        lastUpdate: new Date().toISOString()
-    };
-};
 
 export default function GlobalDashboard() {
   const [metrics, setMetrics] = React.useState({
@@ -41,8 +15,42 @@ export default function GlobalDashboard() {
   });
 
   React.useEffect(() => {
-    // In a real app, this would be a fetch call.
-    setMetrics(getGlobalMetrics());
+    try {
+        const storedTasks = localStorage.getItem('tasksData');
+        const tasks: Task[] = storedTasks ? JSON.parse(storedTasks) : initialTasks;
+        
+        const storedAtas = localStorage.getItem('atasData');
+        const atas: Ata[] = storedAtas ? JSON.parse(storedAtas) : initialAtas;
+
+        const storedMembers = localStorage.getItem('teamMembersData');
+        const teamMembers: TeamMember[] = storedMembers ? JSON.parse(storedMembers) : initialTeamMembers;
+
+        const hoje = new Date();
+        const atrasadas = tasks.filter(t => new Date(t.date) < hoje && t.status !== 'Concluído' && t.status !== 'Arquivado');
+        const atasPendentes = atas.filter(a => a.status === 'Pendente');
+
+        const atrasosPorObra = atrasadas.reduce((acc, task) => {
+            if (!acc[task.project]) {
+                acc[task.project] = {
+                    id: task.project,
+                    nome: task.project,
+                    lider: teamMembers.find(m => m.role.includes('Gestor'))?.name || 'N/A',
+                    qtdAtrasos: 0,
+                };
+            }
+            acc[task.project].qtdAtrasos++;
+            return acc;
+        }, {} as Record<string, { id: string, nome: string, lider: string, qtdAtrasos: number }>);
+
+        setMetrics({
+            totalAtrasos: atrasadas.length,
+            totalAtasPendentes: atasPendentes.length,
+            atrasosPorObra: Object.values(atrasosPorObra).sort((a, b) => b.qtdAtrasos - a.qtdAtrasos).slice(0, 5),
+        });
+
+    } catch (e) {
+        console.error("Failed to load dashboard metrics from localStorage", e);
+    }
   }, []);
 
   return (
