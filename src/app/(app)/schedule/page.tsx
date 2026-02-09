@@ -13,6 +13,7 @@ import { Bot, Loader2 } from 'lucide-react';
 import { auditSchedule } from '@/ai/flows/schedule-auditor-flow';
 import { ScheduleAuditDashboard } from './_components/schedule-audit-dashboard';
 import { storageService } from '@/services/storageService';
+import { StrategySimulator } from './_components/strategy-simulator';
 
 export default function SchedulePage() {
   const [tasks, setTasks] = React.useState<ScheduleTask[]>(initialScheduleTasks);
@@ -121,6 +122,10 @@ export default function SchedulePage() {
         
         {analysisResult && (
           <ScheduleAuditDashboard result={analysisResult} />
+        )}
+
+        {analysisResult && (
+          <StrategySimulator scheduleTasks={tasks} />
         )}
 
         <Card>

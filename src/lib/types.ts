@@ -435,6 +435,14 @@ export type ScheduleAuditResult = {
     designerRanking: DesignerPerformance[];
 };
 
+export type OptimizationSuggestion = {
+    type: 'Fast Tracking' | 'Crashing';
+    suggestion: string;
+    gain: string;
+    costImpact?: string;
+};
+
+
 // --- Governance ---
 export type GovernanceCriticalAction = {
   taskId: EntityId;
