@@ -28,6 +28,10 @@ const GovernanceOutputSchema = z.object({
     responsible: z.string().describe("O principal responsável pela tarefa."),
     dueDate: z.string().describe("A data de vencimento da tarefa.")
   })).describe("Lista de riscos de prazo. Priorize tarefas com status 'Aberto' ou 'Em Andamento', prioridade 'High' e prazo vencendo nos próximos 7 dias."),
+  unassignedTasks: z.array(z.object({
+    taskId: z.string().describe("O ID da tarefa sem responsável."),
+    subject: z.string().describe("O título da tarefa sem responsável.")
+  })).describe("Lista de tarefas que não possuem um responsável atribuído (o array 'responsibles' está vazio)."),
   suggestedMessage: z.string().describe("Uma mensagem diplomática, curta e profissional para cobrar o responsável pela tarefa mais crítica (o primeiro item da lista de criticalActions ou deadlineRisks). A mensagem deve ser em português."),
 });
 
@@ -60,7 +64,8 @@ Tarefas:
 Sua tarefa é identificar:
 1. Ações críticas: Tarefas com status "Aberto" ou "Pendente" cujo prazo ('date') já passou há mais de 3 dias em relação à data atual.
 2. Riscos de prazo: Tarefas com status "Aberto" ou "Em Andamento" e prioridade "High", cujo prazo ('date') está para vencer nos próximos 7 dias.
-3. Mensagem Sugerida: Com base na tarefa mais crítica (o primeiro item da lista de ações críticas, se houver, ou o primeiro item da lista de riscos de prazo), sugira uma mensagem diplomática, curta e profissional em português para cobrar o responsável. Exemplo: "Olá [Responsável], tudo bem? Gostaria de verificar o andamento da tarefa '[Título da Tarefa]', pois ela é crítica para o cronograma. Há algo em que possamos ajudar?".
+3. Tarefas sem responsável: Tarefas que não possuem um responsável atribuído (o array 'responsibles' está vazio).
+4. Mensagem Sugerida: Com base na tarefa mais crítica (o primeiro item da lista de ações críticas, se houver, ou o primeiro item da lista de riscos de prazo), sugira uma mensagem diplomática, curta e profissional em português para cobrar o responsável. Exemplo: "Olá [Responsável], tudo bem? Gostaria de verificar o andamento da tarefa '[Título da Tarefa]', pois ela é crítica para o cronograma. Há algo em que possamos ajudar?".
 
 Responda estritamente no formato JSON solicitado.`
     });

@@ -4,7 +4,7 @@ import type { GovernanceAnalysisResult } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { AlertCircle, Bot, MailWarning, MessageSquareWarning } from 'lucide-react';
+import { AlertCircle, Bot, MailWarning, MessageSquareWarning, UserPlus } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
@@ -86,6 +86,21 @@ export function GovernanceInsightsCard({ result }: { result: GovernanceAnalysisR
               </Table>
             </div>
           </div>
+        )}
+
+        {result.unassignedTasks && result.unassignedTasks.length > 0 && (
+            <Alert className="border-health-warning/50 text-health-warning-foreground [&>svg]:text-health-warning">
+                <UserPlus className="h-4 w-4" />
+                <AlertTitle>Tarefas Sem Responsável</AlertTitle>
+                <AlertDescription>
+                    <p>Existem {result.unassignedTasks.length} tarefas sem um responsável claro. Para garantir a rastreabilidade, atribua um responsável a cada uma:</p>
+                    <ul className="list-disc pl-5 mt-2 text-xs">
+                        {result.unassignedTasks.map(task => (
+                            <li key={task.taskId}><strong>{task.subject}</strong> (ID: {task.taskId})</li>
+                        ))}
+                    </ul>
+                </AlertDescription>
+            </Alert>
         )}
         
         <Alert>

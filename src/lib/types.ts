@@ -484,8 +484,14 @@ export type GovernanceDeadlineRisk = {
   dueDate: string;
 };
 
+export type GovernanceUnassignedTask = {
+  taskId: string;
+  subject: string;
+};
+
 export type GovernanceAnalysisResult = {
   criticalActions: GovernanceCriticalAction[];
   deadlineRisks: GovernanceDeadlineRisk[];
   suggestedMessage: string;
+  unassignedTasks: GovernanceUnassignedTask[];
 };
