@@ -17,7 +17,7 @@ import { toast } from "sonner";
 import type { AIIntegration } from '@/lib/types';
 import { processMeetingVideo } from '@/ai/flows/meeting-processor-flow';
 import { BotIcon } from '@/components/icons/bot-icon';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown, ChevronUp, Upload as UploadIcon } from 'lucide-react';
 import { Loader2, Upload } from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
@@ -66,6 +66,25 @@ export function ProcessVideoDialog({
         return;
       }
       setMediaFile(file);
+    }
+  };
+
+  const handleTranscriptFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (file.type.startsWith('text/') || file.name.endsWith('.txt') || file.name.endsWith('.md')) {
+        try {
+            const text = await file.text();
+            setTranscript(text);
+            if(!isTranscriptOpen) setIsTranscriptOpen(true);
+            toast.success('Arquivo de transcrição carregado.');
+        } catch (error) {
+            console.error("Error reading text file:", error);
+            toast.error('Erro ao ler o arquivo', { description: 'Não foi possível ler o conteúdo do arquivo de texto.'});
+        }
+    } else {
+        toast.warning('Formato não suportado', { description: 'Não é possível ler o conteúdo de arquivos .doc ou .docx diretamente. Por favor, copie e cole o texto ou use um arquivo .txt.' });
     }
   };
 
@@ -246,19 +265,38 @@ export function ProcessVideoDialog({
                  <CollapsibleTrigger asChild>
                     <Button variant="link" className="p-0 text-sm text-muted-foreground">
                         {isTranscriptOpen ? <ChevronUp className="mr-2"/> : <ChevronDown className="mr-2"/>}
-                        Colar Transcrição de Apoio (Opcional)
+                        Colar ou carregar transcrição (Opcional)
                     </Button>
                 </CollapsibleTrigger>
                 <p className="text-xs text-muted-foreground">Forneça mídia ou transcrição</p>
             </div>
-            <CollapsibleContent>
+            <CollapsibleContent className="space-y-2 mt-2">
                  <Textarea
                     placeholder="Cole aqui a transcrição gerada pelo Microsoft Teams ou outra ferramenta para melhorar a precisão..."
                     value={transcript}
                     onChange={(e) => setTranscript(e.target.value)}
-                    className="mt-2 h-32"
+                    className="h-32"
                     disabled={loading}
                 />
+                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <div className="flex-grow border-t"></div>
+                    <span>OU</span>
+                    <div className="flex-grow border-t"></div>
+                </div>
+                <Input
+                    id="transcript-upload"
+                    type="file"
+                    accept=".txt,text/plain,.md,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                    onChange={handleTranscriptFileChange}
+                    className="hidden"
+                    disabled={loading}
+                />
+                <Button variant="outline" className="w-full" asChild>
+                    <Label htmlFor="transcript-upload" className="cursor-pointer">
+                        <UploadIcon className="mr-2" />
+                        Carregar arquivo de transcrição (.txt, .docx, etc.)
+                    </Label>
+                </Button>
             </CollapsibleContent>
           </Collapsible>
 
