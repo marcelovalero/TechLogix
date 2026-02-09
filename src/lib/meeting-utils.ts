@@ -38,8 +38,7 @@ export const createTaskFromSuggestion = (
     comments: [],
     origin: 'ata',
     isGenerated: true,
-    imageUrl: imageUrl,
-    imageHint: imageUrl ? 'task evidence' : undefined,
+    attachments: imageUrl ? [imageUrl] : [],
     referenciaAta: minuteId,
   };
 
