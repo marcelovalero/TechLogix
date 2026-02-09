@@ -36,6 +36,7 @@ import { TaskFilters } from './_components/task-filters';
 import { storageService } from '@/services/storageService';
 import { projectService } from '@/services/projectService';
 import { taskService } from '@/services/taskService';
+import { dataAdapter } from '@/services/dataAdapter';
 
 export type LogbookFilter = 'pendentes' | 'atrasadas' | 'concluidas' | 'todas';
 
@@ -96,11 +97,7 @@ export default function LogbookPage() {
     if (storedMembers) setAllTeamMembers(storedMembers);
   }, []);
 
-  // Save state to localStorage whenever it changes
-  React.useEffect(() => {
-    storageService.save('tasksData', tasks);
-  }, [tasks]);
-
+  // Save non-task state to localStorage whenever it changes
   React.useEffect(() => {
     storageService.save('atasData', atas);
   }, [atas]);
@@ -116,11 +113,13 @@ export default function LogbookPage() {
   };
 
   const handleUpdateTask = (updatedTask: Task) => {
+    dataAdapter.saveTask(updatedTask);
     setTasks(prev => prev.map(t => t.id === updatedTask.id ? updatedTask : t));
     triggerNotification();
   };
 
   const handleSaveTask = (task: Task) => {
+    dataAdapter.saveTask(task);
     setTasks(prev => {
       const exists = prev.some(t => t.id === task.id);
       if (exists) {
@@ -132,16 +131,24 @@ export default function LogbookPage() {
   };
   
   const handleSaveTasksFromAgenda = (newTasks: Task[]) => {
+    dataAdapter.saveTasks(newTasks);
     setTasks(prev => [...newTasks, ...prev]);
   };
   
   const handleUpdateTaskStatus = (taskId: string, status: TaskStatus) => {
-    setTasks(prev => prev.map(t => t.id === taskId ? { ...t, status } : t));
-    triggerNotification();
+    const task = tasks.find(t => t.id === taskId);
+    if (task) {
+      const updatedTask = { ...task, status };
+      dataAdapter.saveTask(updatedTask);
+      setTasks(prev => prev.map(t => t.id === taskId ? updatedTask : t));
+      triggerNotification();
+    }
   };
 
   const handleDeleteTask = (taskId: string) => {
-    setTasks(prev => prev.filter(t => t.id !== taskId));
+    const newTasks = tasks.filter(t => t.id !== taskId);
+    storageService.save('tasksData', newTasks); // Directly update storage on delete
+    setTasks(newTasks);
     toast({
       title: 'Tarefa Excluída',
       description: 'A tarefa foi removida com sucesso.',
@@ -149,15 +156,25 @@ export default function LogbookPage() {
   };
   
   const handleArchiveTask = (taskId: string) => {
-    setTasks(prev => prev.map(t => t.id === taskId ? { ...t, status: 'Arquivado' } : t));
-    toast({ title: 'Tarefa Arquivada' });
-    triggerNotification();
+    const task = tasks.find(t => t.id === taskId);
+    if (task) {
+      const updatedTask = { ...task, status: 'Arquivado' as TaskStatus };
+      dataAdapter.saveTask(updatedTask);
+      setTasks(prev => prev.map(t => (t.id === taskId ? updatedTask : t)));
+      toast({ title: 'Tarefa Arquivada' });
+      triggerNotification();
+    }
   };
   
   const handleUnarchiveTask = (taskId: string) => {
-    setTasks(prev => prev.map(t => t.id === taskId ? { ...t, status: 'Aberto' } : t));
-    toast({ title: 'Tarefa Restaurada' });
-    triggerNotification();
+     const task = tasks.find(t => t.id === taskId);
+    if (task) {
+      const updatedTask = { ...task, status: 'Aberto' as TaskStatus };
+      dataAdapter.saveTask(updatedTask);
+      setTasks(prev => prev.map(t => (t.id === taskId ? updatedTask : t)));
+      toast({ title: 'Tarefa Restaurada' });
+      triggerNotification();
+    }
   };
 
   // --- Ata Management ---

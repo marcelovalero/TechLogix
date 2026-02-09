@@ -1,13 +1,12 @@
 import { initializeApp, getApp, getApps, type FirebaseOptions } from 'firebase/app';
 
-// TODO: Replace with your actual Firebase configuration from the Firebase console.
 const firebaseConfig: FirebaseOptions = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.appspot.com",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "SUA_API_KEY", // Placeholder até o Plano Blaze
+  authDomain: "berton-os.firebaseapp.com",
+  projectId: "berton-os",
+  storageBucket: "berton-os.appspot.com",
+  messagingSenderId: "123456789",
+  appId: "1:12345:web:abcde"
 };
 
 function createFirebaseApp(config: FirebaseOptions) {
