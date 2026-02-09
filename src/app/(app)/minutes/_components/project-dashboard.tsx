@@ -14,6 +14,7 @@ import type { Task, Ata, TeamMember, EntityId } from '@/lib/types';
 import { MinutesTable } from './minutes-table';
 import { TeamView, type TeamMetric } from './team-view';
 import { EmitirCertificado } from './emitir-certificado';
+import { ExecutiveReportDialog } from './executive-report-dialog';
 
 type LogbookFilter = 'pendentes' | 'atrasadas' | 'concluidas' | 'todas';
 
@@ -54,6 +55,7 @@ export function ProjectDashboard({
 }: ProjectDashboardProps) {
   const [activeTab, setActiveTab] = useState('logbook');
   const [filter, setFilter] = useState<LogbookFilter>('pendentes');
+  const [isReportOpen, setIsReportOpen] = useState(false);
 
   const projectTasks = tasks;
   const projectAtas = useMemo(() => allAtas.filter(a => a.project === project.nome), [allAtas, project.nome]);
@@ -115,6 +117,7 @@ export function ProjectDashboard({
   const healthPercentage = projectTasks.length > 0 ? (tasksConcluidas / projectTasks.length) * 100 : 100;
 
   return (
+    <>
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
@@ -129,9 +132,15 @@ export function ProjectDashboard({
           <Badge variant="secondary">EM ANDAMENTO</Badge>
         </div>
         
-        <Button onClick={onAddTask}>
-          <PlusCircle size={18} className="mr-2" /> Nova Tarefa
-        </Button>
+        <div className="flex items-center gap-2">
+            <Button onClick={() => setIsReportOpen(true)}>
+                <FileText size={18} className="mr-2" />
+                Relatório Executivo
+            </Button>
+            <Button onClick={onAddTask}>
+            <PlusCircle size={18} className="mr-2" /> Nova Tarefa
+            </Button>
+        </div>
       </div>
 
       <div className="flex gap-2 border-b pb-1">
@@ -223,5 +232,11 @@ export function ProjectDashboard({
         </div>
       </div>
     </div>
+    <ExecutiveReportDialog 
+        open={isReportOpen}
+        onOpenChange={setIsReportOpen}
+        projectId={project.id}
+    />
+    </>
   );
 }
