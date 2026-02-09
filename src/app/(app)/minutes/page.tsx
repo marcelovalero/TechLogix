@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { tasks as initialTasks, atas as initialAtas, teamMembers as initialTeamMembers } from '@/lib/data';
+import { tasks as initialTasks, atas as initialAtas, teamMembers } from '@/lib/data';
 import { portfolioProjects as initialPortfolioProjects } from '@/lib/portfolio-data';
 import type { Task, TaskStatus, Ata, Assignee, MeetingProcessingResult, TeamMember, PortfolioProject } from '@/lib/types';
 import { Button } from '@/components/ui/button';
@@ -40,7 +40,7 @@ import { projectService } from '@/services/projectService';
 export type LogbookFilter = 'pendentes' | 'atrasadas' | 'concluidas' | 'todas';
 
 // Mock current user
-const currentUser: TeamMember = initialTeamMembers.find(m => m.id === 'TM02') ?? initialTeamMembers[0];
+const currentUser: TeamMember = teamMembers.find(m => m.id === 'TM02') ?? teamMembers[0];
 
 export default function LogbookPage() {
   const { toast } = useToast();
@@ -60,7 +60,7 @@ export default function LogbookPage() {
   const [isEditAtaOpen, setIsEditAtaOpen] = React.useState(false);
   
   // State for Team Members
-  const [allTeamMembers, setAllTeamMembers] = React.useState<TeamMember[]>(initialTeamMembers);
+  const [allTeamMembers, setAllTeamMembers] = React.useState<TeamMember[]>(teamMembers);
   const [memberToEdit, setMemberToEdit] = React.useState<TeamMember | null>(null);
   const [isEditMemberOpen, setIsEditMemberOpen] = React.useState(false);
 
