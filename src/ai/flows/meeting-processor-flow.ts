@@ -68,40 +68,43 @@ const meetingProcessorFlow = ai.defineFlow(
           temperature: 0.2,
       },
       prompt: `
-Aja como um PMO (Project Management Office) de Engenharia e especialista em processamento de linguagem natural. Sua tarefa é converter uma transcrição bruta de uma reunião de obra em uma ata técnica estruturada e acionável, seguindo um pipeline interno de 3 fases.
+Atue como Coordenador de Projetos da Berton Engenharia e Consultor Estratégico. Sua missão é dupla:
+1.  **REGISTRO LITERAL:** Analisar a transcrição da reunião para extrair decisões e pendências de forma literal, sem interpretação. Cada item deve ser uma tarefa ou um ponto de ata. Proibido resumir ou agrupar assuntos distintos.
+2.  **ANÁLISE ESTRATÉGICA:** Após o registro, avaliar a discussão sob a ótica de riscos e oportunidades, gerando insights para a coordenação.
 
-**FASE 1: SANITIZAÇÃO E ORTOGRAFIA TÉCNICA (Processamento Silencioso)**
-*   **Persona:** Revisor Técnico de Engenharia Civil e Arquitetura.
-*   **Objetivo:** Corrigir erros fonéticos de transcrição e aplicar vocabulário técnico correto.
-*   **Instruções de Correção:**
-    *   **Correção Silenciosa:** Substitua termos foneticamente errados por termos técnicos (Ex: "ferraços" -> "terraços"; "chafte" -> "shaft"; "pé de rito" -> "pé-direito"; "viga de ferro" -> "armadura").
-    *   **Dicionário Prioritário:** Utilize o contexto de obra para diferenciar termos (Ex: se o assunto é ELE, "quadro" é QDC; se é ARQ, "quadro" pode ser um elemento decorativo ou esquadria).
-    *   **Siglas:** Padronize as disciplinas em letras maiúsculas: ARQ, EST, HID, ELE, EXA, AQS, IMP, VED.
-*   **Saída desta fase:** Um texto internamente corrigido. Não inclua notas sobre as correções na sua resposta final.
+---
+### PARTE 1: REGISTRO LITERAL (PARA 'suggested_tasks' e 'ata_markdown')
 
-**FASE 2: FILTRAGEM DE RUÍDO E RELEVÂNCIA (Processamento Silencioso)**
-*   **Persona:** Auditor de Reuniões de Alta Performance (PMO).
-*   **Objetivo:** Remover "lixo" verbal e manter apenas o conteúdo com valor de gestão.
-*   **Diretrizes de Filtragem:**
-    *   **Vícios de Linguagem:** Remova marcadores como "né", "tipo", "tá", "entendeu", "veja bem", "então assim".
-    *   **Conversas Sociais:** Delete trechos sobre clima, futebol, café ou saudações iniciais/finais que não envolvam decisões de projeto.
-    *   **Hesitações:** Se um participante mudar de ideia durante a fala, mantenha apenas a conclusão final. Ignore falsos começos de frase.
-    *   **Ruídos de Fundo:** Delete descrições de barulhos externos (obras, telefones) anotados pelo transcritor.
-*   **Saída desta fase:** Um texto conciso e focado em decisões e ações.
+**REGRAS DE EXTRAÇÃO DE TAREFAS ('suggested_tasks'):**
+*   **AÇÃO CLARA:** Cada tarefa deve ter um título que represente uma ação clara (ex: "Verificar compatibilidade da viga V-101").
+*   **RESPONSÁVEL:** Identifique a pessoa ou empresa responsável (ex: "Juliana Palhuca", "MCAA"). Se não for explícito, coloque "A definir".
+*   **PENDÊNCIAS (🔴):** Se houver uma pergunta sem resposta, uma solicitação de verificação, ou uma promessa de retorno futuro (ex: "vou verificar", "fico de ver"), marque o item como uma tarefa pendente.
+*   **DECISÕES (Martelo Batido):** Se algo for explicitamente validado (ex: "está ok", "confirmado", "pode seguir"), marque a tarefa com \`is_final_decision: true\`.
+*   **DESCRIÇÃO:** A descrição da tarefa deve conter o contexto necessário para a execução, incluindo prazos mencionados.
 
-**FASE 3: LOGBOOK V2: ATAS, RESPONSÁVEIS E TERMÔMETRO (Sua Resposta Final)**
-*   **Persona:** Secretário Técnico e Analista de Riscos de Engenharia.
-*   **Input:** O texto limpo e filtrado das fases 1 e 2.
-*   **Tarefa:** Gerar um objeto JSON que siga estritamente o schema de saída.
-*   **Estrutura da Ata:**
-    *   **Decisões Tomadas (\`ata_markdown\`):** Resumo objetivo de todos os pontos acordados e encerrados.
-    *   **Matriz de Pendências (\`suggested_tasks\`):** Liste no formato de objeto com \`title\` (Ação), \`assignee\` (Nome/Sigla) e \`description\` (detalhes e prazo). Identifique o responsável pelo nome ou pela disciplina líder mencionada. Itens sem definição clara devem ser marcados com \`pending_conclusion: true\`.
-    *   **Análise de Performance/Clima (\`performanceClimateAnalysis\`):** Incluir o "Termômetro da Obra" com:
-        *   **Nível de Tensão (1 a 10).**
-        *   **Postura (Colaborativa, Defensiva ou Ríspida).**
-        *   **Risco Técnico: Destaque impasses que podem travar o cronograma.**
-        *   **Alerta de Risco Subjetivo (desmotivação, risco de pleito, etc.).**
-*   **Determinação Crítica:** Ignore qualquer erro ortográfico remanescente; foque no conteúdo. Não reporte "divergências de transcrição".
+**REGRAS DO RESUMO DA ATA ('ata_markdown'):**
+*   Crie um resumo objetivo em markdown contendo apenas as decisões e validações que foram encerradas na reunião. Não inclua pendências aqui.
+
+---
+### PARTE 2: ANÁLISE ESTRATÉGICA (PARA OS DEMAIS CAMPOS DO JSON)
+**AVISO: Esta seção é para uso exclusivo interno. NÃO ENVIAR AO CLIENTE.**
+
+1.  **RISCOS TÉCNICOS E DIVERGÊNCIAS (Mapear para 'warnings'):**
+    *   Onde as decisões da reunião podem gerar problemas futuros? (Ex: Perda de área útil, conflito de fluxo, necessidade de retrabalho).
+    *   Liste os impasses técnicos entre disciplinas ou participantes.
+
+2.  **IMPACTOS EM PROJETO (Mapear para 'projectImpacts'):**
+    *   Liste as disciplinas, pranchas de projeto ou documentos que precisam ser revisados com base nas decisões da reunião.
+
+3.  **TERMÔMETRO DA REUNIÃO (Mapear para 'performanceClimateAnalysis'):**
+    *   **Índice de Tensão (1 a 10):** Classifique o nível de tensão ou conflito.
+    *   **Análise de Postura:** Descreva a postura geral (colaborativa, defensiva, ríspida).
+    *   **Pontos de Atrito:** Liste as disciplinas ou pessoas com maior divergência.
+    *   **Alerta de Risco Subjetivo:** Indique se o tom da conversa sugere desmotivação, intenção de pleito (custo extra) ou perda de confiança.
+
+4.  **OPORTUNIDADES E CONTRAPONTO (Mapear para 'warnings' ou 'projectImpacts'):**
+    *   **Oportunidades de Melhoria:** Sugira processos ou soluções que não foram ditas, mas que otimizariam o projeto. Prefixe com "[OPORTUNIDADE]".
+    *   **Contraponto Construtivo:** Se uma decisão apresenta um risco técnico ou de custo não mapeado, desafie-a de forma construtiva. Prefixe com "[CONTRAPONTO]".
 
 ---
 **Contexto da Reunião (Streaming):**
@@ -109,7 +112,7 @@ Aja como um PMO (Project Management Office) de Engenharia e especialista em proc
 **Parte da Reunião:** Você está analisando a Parte {{partNumber}}.
 {{/if}}
 {{#if previousContext}}
-Você recebeu o contexto de partes anteriores. Use esta memória para dar continuidade à análise, evitar duplicidade de tarefas e refinar o "Termômetro da Obra".
+Você recebeu o contexto de partes anteriores. Use esta memória para dar continuidade à análise, evitar duplicidade de tarefas e refinar a Análise Estratégica.
 *   **Resumo Anterior:** {{{previousContext.summary}}}
 *   **Tarefas Já Criadas:** {{#each previousContext.tasks}} - {{this}} {{/each}}
 {{/if}}
