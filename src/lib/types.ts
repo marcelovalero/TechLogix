@@ -473,7 +473,7 @@ export type GovernanceAnalysisResult = {
   unassignedTasks: GovernanceUnassignedTask[];
 };
 
-// --- Daily Reports (RDO) ---
+// --- Daily Reports (RDO) & Mobile ---
 
 export type WeatherCondition = 'Sol' | 'Chuva' | 'Nublado';
 
@@ -511,7 +511,6 @@ export interface DailyReport {
   occurrences: string; // Fatos relevantes, atrasos ou acidentes
 }
 
-// --- Checklists ---
 export type ChecklistType = 'PROJETO' | 'OBRA_FVS';
 
 export interface WorkChecklist {
@@ -527,3 +526,28 @@ export interface WorkChecklist {
     completionRate: number;
   };
 }
+
+export interface MobileSubmission {
+  source: 'BERTON_MOBILE_APP';
+  type: 'FVS_OBRA'; // Identificador único para não confundir com Projeto
+  projectId: string;
+  taskId: string;
+  inspector: string;
+  timestamp: string;
+  location?: { lat: number; lng: number };
+  items: Array<{
+    id: string;
+    label: string;
+    result: 'CONFORME' | 'NAO_CONFORME' | 'NA';
+    photoUrl?: string;
+  }>;
+}
+
+export type SyncStatus = {
+  id: string;
+  taskName: string;
+  time: string;
+  user: string;
+  ic: number;
+  status: string;
+};

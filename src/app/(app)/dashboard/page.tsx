@@ -4,11 +4,12 @@ import * as React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { BarChart3, Radio, Bot } from "lucide-react";
 import { tasks as initialTasks } from '@/lib/data';
-import type { Task } from '@/lib/types';
+import type { Task, SyncStatus } from '@/lib/types';
 import { storageService } from '@/services/storageService';
 import { ScheduleEvolutionChart } from './_components/project-health-trend-chart';
 import { FlowlineChart } from './_components/flowline-chart';
 import { cn } from '@/lib/utils';
+import { SyncStatusMonitor } from './_components/sync-status-monitor';
 
 // Local component for metric display
 const MetricCard = ({ label, value, status }: { label: string; value: string; status: 'success' | 'warning' | 'danger' }) => {
@@ -46,6 +47,12 @@ const NotificationItem = ({ task, trigger, status, to }: { task: string; trigger
         </div>
     );
 };
+
+// Mock data for SyncStatusMonitor
+const lastSyncs: SyncStatus[] = [
+    { id: 'sync1', taskName: 'Verificação Alvenaria Pav. 3', time: 'Há 5 min', user: 'Eng. Thais', ic: 98.5, status: 'PENDENTE_CORRECAO' },
+    { id: 'sync2', taskName: 'FVS Concretagem Laje', time: 'Há 45 min', user: 'Eng. Marcos', ic: 100, status: 'APROVADO' },
+];
 
 
 export default function GlobalDashboard() {
@@ -92,6 +99,8 @@ export default function GlobalDashboard() {
         </div>
 
         <div className="space-y-6">
+          <SyncStatusMonitor lastSyncs={lastSyncs} />
+
           <Card>
             <CardHeader>
                 <CardTitle className="flex items-center gap-2">
