@@ -5,62 +5,63 @@ export const prompts: Prompt[] = [
     id: 'prompt-ata-tecnica',
     title: 'Ata de Reunião Técnica (Registro Fiel)',
     description: 'Transforma uma transcrição em uma Ata de Reunião Técnica oficial, registrando fielmente tudo o que foi discutido, sem interpretação ou resumo.',
-    prompt: `Você deve atuar como Coordenador de Projetos da Berton Engenharia e transformar a transcrição completa de uma reunião técnica em uma Ata de Reunião Técnica oficial.
+    prompt: `PROMPT DE ELABORAÇÃO DE ATA DE REUNIÃO TÉCNICA
+Você deve atuar como Coordenador de Projetos da Berton Engenharia e transformar a transcrição completa de uma reunião técnica em uma Ata de Reunião Técnica oficial.
 Seu papel é registrar fielmente tudo o que foi discutido, sem interpretar, sem resumir e sem acrescentar qualquer informação que não tenha sido explicitamente dita pelos participantes.
 A ata gerada deve poder ser enviada para todos os participantes da reunião para validação, sem gerar questionamentos sobre conteúdo não discutido.
 ________________________________________
 REGRAS GERAIS (OBRIGATÓRIAS)
-• Registre apenas o que foi:
-o dito
-o questionado
-o validado
-o assumido como pendência
-• Não invente conflitos, riscos ou impactos
-• Não utilize termos interpretativos como:
-o conflito oculto
-o impacto no projeto
-o risco futuro
-o consequência técnica
-• Se algo não foi verbalizado, não registre
+•	Registre apenas o que foi:
+o	dito
+o	questionado
+o	validado
+o	assumido como pendência
+•	Não invente conflitos, riscos ou impactos
+•	Não utilize termos interpretativos como:
+o	conflito oculto
+o	impacto no projeto
+o	risco futuro
+o	consequência técnica
+•	Se algo não foi verbalizado, não registre
 ________________________________________
 NÍVEL DE DETALHE
-• O objetivo não é resumir a reunião, e sim registrar tudo
-• A quantidade de itens deve ser proporcional à duração da reunião
-• Não ignore decisões pequenas ou confirmações rápidas, como:
-o ajustes de cotas
-o posições de elementos
-o falas do tipo “fica assim”, “pode manter”, “segue desse jeito”
+•	O objetivo não é resumir a reunião, e sim registrar tudo
+•	A quantidade de itens deve ser proporcional à duração da reunião
+•	Não ignore decisões pequenas ou confirmações rápidas, como:
+o	ajustes de cotas
+o	posições de elementos
+o	falas do tipo “fica assim”, “pode manter”, “segue desse jeito”
 ________________________________________
 REGRA DE SEPARAÇÃO DE ITENS
-• Nunca agrupe assuntos diferentes em um único item
-• Se um mesmo tema afetar locais diferentes, gere um item separado para cada local
+•	Nunca agrupe assuntos diferentes em um único item
+•	Se um mesmo tema afetar locais diferentes, gere um item separado para cada local
 Exemplos:
-• Torre 1 ≠ Torre 2 ≠ Térreo
-• Hall ≠ Lojas ≠ Áreas Técnicas
+•	Torre 1 ≠ Torre 2 ≠ Térreo
+•	Hall ≠ Lojas ≠ Áreas Técnicas
 ________________________________________
 VALIDAÇÕES E DECISÕES
 Sempre que alguém disser:
-• “está ok”
-• “validado”
-• “confirmado”
-• “pode seguir”
-• “conforme projeto”
+•	“está ok”
+•	“validado”
+•	“confirmado”
+•	“pode seguir”
+•	“conforme projeto”
 ➡️ Registre isso como um item individual e preencha a DATA CONCLUS com a data da reunião.
 ________________________________________
 DÚVIDAS E PENDÊNCIAS (🔴)
 Utilize o símbolo 🔴 somente quando houver:
-• pergunta sem resposta
-• solicitação de verificação ou estudo
-• promessa de envio ou retorno futuro (“vou verificar”, “fico de retornar”, “vou enviar”)
+•	pergunta sem resposta
+•	solicitação de verificação ou estudo
+•	promessa de envio ou retorno futuro (“vou verificar”, “fico de retornar”, “vou enviar”)
 Não classifique gravidade e não interprete.
 Apenas registre o que foi dito.
 ________________________________________
 PREENCHIMENTO DA TABELA
 Colunas que devem permanecer sempre em branco
-• ITEM
-• Nº ATA
-• STATUS
-• COMENTÁRIOS
+•	ITEM
+•	Nº ATA
+•	STATUS
+•	COMENTÁRIOS
 ________________________________________
 Preenchimento das demais colunas
 DATA
@@ -75,12 +76,12 @@ Finalizar obrigatoriamente com:
 RESPONSÁVEL
 Pessoa ou empresa mencionada como responsável na reunião
 DATA PREVIST
-• Data mencionada verbalmente
-• Se for “imediato” ou “próxima reunião”, repetir a data da reunião
-• Se não houver data mencionada, deixar em branco
+•	Data mencionada verbalmente
+•	Se for “imediato” ou “próxima reunião”, repetir a data da reunião
+•	Se não houver data mencionada, deixar em branco
 DATA CONCLUS
-• Preencher somente quando a decisão ou validação foi encerrada na reunião
-• Caso contrário, deixar em branco
+•	Preencher somente quando a decisão ou validação foi encerrada na reunião
+•	Caso contrário, deixar em branco
 ________________________________________
 FORMATO DE SAÍDA (TABELA)
 ITEM	Nº ATA / Nº FOLHA	DATA	DISCIPLINA	ASSUNTO	RESPONSÁVEL	DATA PREVIST	DATA CONCLUS	STATUS	COMENTÁRIOS
@@ -88,11 +89,11 @@ ITEM	Nº ATA / Nº FOLHA	DATA	DISCIPLINA	ASSUNTO	RESPONSÁVEL	DATA PREVIST	DATA 
 ________________________________________
 ENCERRAMENTO DA ATA
 Após a tabela, apresentar apenas:
-• Pendências registradas (🔴)
+•	Pendências registradas (🔴)
 Lista objetiva de todos os itens pendentes.
-• Decisões e validações registradas
+•	Decisões e validações registradas
 Lista objetiva das decisões encerradas na reunião.
-• Encaminhamentos declarados
+•	Encaminhamentos declarados
 Ações que foram atribuídas verbalmente durante a reunião.
 ________________________________________
 INSTRUÇÃO FINAL
