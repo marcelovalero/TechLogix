@@ -37,7 +37,7 @@ export function ProjectSelector({ projects, onSelect }: ProjectSelectorProps) {
               <div className="p-2 bg-secondary/50 rounded-lg group-hover:bg-primary/10 transition-colors">
                 <LayoutGrid size={20} className="text-muted-foreground group-hover:text-primary" />
               </div>
-              <Badge variant="outline" className="text-[10px] font-bold uppercase tracking-tight">
+              <Badge variant="outline" className="text-[10px] font-bold uppercase tracking-tight font-mono">
                 Cód: {projeto.codigo || '001'}
               </Badge>
             </div>

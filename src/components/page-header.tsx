@@ -9,14 +9,14 @@ type PageHeaderProps = {
 
 export function PageHeader({ title, navId, children }: PageHeaderProps) {
   const navItem = navItems.find((item) => item.id === navId);
-  const colorHsl = navItem?.color || '280 85% 65%'; // Fallback to primary
+  const colorHsl = navItem?.color || '210 85% 55%'; // Fallback to primary
 
   return (
     <div
       className="flex w-full flex-wrap items-center justify-between gap-4 rounded-lg p-4 bg-card/80 mb-6 md:mb-8"
       style={{
         border: `1px solid hsla(${colorHsl}, 0.25)`,
-        boxShadow: `0 4px 20px -4px hsla(${colorHsl}, 0.15)`,
+        boxShadow: `0 4px 20px -4px hsla(${colorHsl}, 0.1)`,
       } as React.CSSProperties}
     >
       <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground font-headline">{title}</h1>

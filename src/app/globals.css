@@ -16,7 +16,7 @@
     --popover: 224 71% 4%;
     --popover-foreground: 210 40% 98%;
     
-    --primary: 280 85% 65%;
+    --primary: 210 85% 55%;
     --primary-foreground: 210 40% 98%;
     
     --secondary: 215 28% 15%;
@@ -33,17 +33,17 @@
 
     --border: 215 28% 18%;
     --input: 215 28% 18%;
-    --ring: 280 85% 70%;
+    --ring: 210 85% 60%;
 
-    --radius: 0.5rem;
+    --radius: 0.375rem;
     
-    --chart-1: 280 85% 65%;
+    --chart-1: 210 85% 55%;
     --chart-2: 195 100% 45%;
-    --chart-3: 160 70% 45%;
+    --chart-3: 160 70% 38%;
     --chart-4: 45 100% 55%;
     --chart-5: 0 80% 60%;
 
-    --health-good: 160 70% 45%;
+    --health-good: 160 70% 38%;
     --health-good-foreground: 160 100% 95%;
     --health-warning: 45 100% 55%;
     --health-warning-foreground: 45 100% 95%;
@@ -64,7 +64,7 @@
     --popover: 224 71% 4%;
     --popover-foreground: 210 40% 98%;
     
-    --primary: 280 85% 65%;
+    --primary: 210 85% 55%;
     --primary-foreground: 210 40% 98%;
     
     --secondary: 215 28% 15%;
@@ -81,9 +81,9 @@
 
     --border: 215 28% 18%;
     --input: 215 28% 18%;
-    --ring: 280 85% 70%;
+    --ring: 210 85% 60%;
 
-    --health-good: 160 70% 45%;
+    --health-good: 160 70% 38%;
     --health-good-foreground: 160 100% 95%;
     --health-warning: 45 100% 55%;
     --health-warning-foreground: 45 100% 95%;

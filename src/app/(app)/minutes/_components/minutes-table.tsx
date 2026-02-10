@@ -124,7 +124,7 @@ export function MinutesTable({ data, onView, onEdit, onDelete }: MinutesTablePro
               return (
               <TableRow key={item.id} className="group hover:bg-muted/30 transition-colors border-b-border/20">
                 
-                <TableCell className="py-3">
+                <TableCell className="p-4">
                   <div className="flex items-center gap-3">
                     <div className={cn("p-2 rounded-md transition-colors", statusAutodoc === 'concluido' ? 'bg-green-500/10 text-green-500' : 'bg-secondary/80 text-secondary-foreground' )}>
                       <FileText size={18} />

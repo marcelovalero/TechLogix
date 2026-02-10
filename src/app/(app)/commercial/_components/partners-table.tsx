@@ -51,7 +51,7 @@ export function PartnersTable({ partners, onEdit }: PartnersTableProps) {
             <TableRow key={partner.id}>
               <TableCell className="font-medium">{partner.name}</TableCell>
               <TableCell className="text-muted-foreground">{partner.type}</TableCell>
-              <TableCell className="text-muted-foreground font-mono text-xs">{partner.cnpj}</TableCell>
+              <TableCell className="font-mono text-xs text-muted-foreground">{partner.cnpj}</TableCell>
               <TableCell>
                 <Badge className={cn(statusClasses[partner.homologationStatus])}>
                   {partner.homologationStatus}
