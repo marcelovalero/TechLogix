@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRef, useState, forwardRef } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { reportService } from '@/services/reportService';
 import type { EntityId } from '@/lib/types';
@@ -19,7 +19,7 @@ interface ExecutiveReportDialogProps {
   projectId: EntityId;
 }
 
-const ReportView = React.forwardRef<HTMLDivElement, { projectId: EntityId }>(({ projectId }, ref) => {
+const ReportView = forwardRef<HTMLDivElement, { projectId: EntityId }>(({ projectId }, ref) => {
     const data = reportService.getExecutiveSummary(projectId);
 
     if (!data) return <p>Carregando dados do relatório...</p>;
