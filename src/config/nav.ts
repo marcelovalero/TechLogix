@@ -121,8 +121,12 @@ export const navItems: NavItem[] = [
   },
 ];
 
+// Hierarquia de 4 níveis (simplificada para os 3 níveis de usuário do app)
+// Admin: Acesso total para gestão de sistema e licenças (simulado).
+// Gestor (Projetos/Obra): Acesso operacional e de gestão da maioria dos módulos.
+// Usuário (Projetos/Obra): Acesso focado em suas tarefas operacionais.
 export const permissions: Record<UserRole, string[]> = {
-    'Admin': [
+    'Admin': [ // Acesso Total
       'dashboard', 'planning', 'schedule', 'proposals', 'commercial', 'financial', 'logbook', 'governance',
       'internal-procedures', 'checklists', 'forms', 'rdo',
       'project-revision', 'new-revision', 'revision-history',
@@ -130,33 +134,38 @@ export const permissions: Record<UserRole, string[]> = {
       'ai-management', 'ai-connectors', 'ai-prompts',
       'institutional', 'institutional-culture', 'institutional-portfolio',
     ],
-    'Gestor de Obra': [
+    'Gestor de Projetos': [ // Acesso de Gestão Operacional, sem configuração de IA
       'dashboard', 'planning', 'schedule', 'proposals', 'commercial', 'financial', 'logbook', 'governance',
       'internal-procedures', 'checklists', 'forms', 'rdo',
       'project-revision', 'new-revision', 'revision-history',
       'team', 'team-members', 'team-assessments', 'team-university',
-      'ai-management', 'ai-connectors', 'ai-prompts',
       'institutional', 'institutional-culture', 'institutional-portfolio',
     ],
-    'Gestor de Projetos': [
+     'Gestor de Obra': [ // Similar ao Gestor de Projetos
       'dashboard', 'planning', 'schedule', 'proposals', 'commercial', 'financial', 'logbook', 'governance',
       'internal-procedures', 'checklists', 'forms', 'rdo',
       'project-revision', 'new-revision', 'revision-history',
       'team', 'team-members', 'team-assessments', 'team-university',
-      'ai-management', 'ai-connectors', 'ai-prompts',
       'institutional', 'institutional-culture', 'institutional-portfolio',
     ],
-    'Obra': [
-      'planning', 'schedule', 'proposals', 'commercial', 'logbook', 'governance',
-      'internal-procedures', 'checklists', 'forms', 'rdo',
-      'project-revision', 'new-revision', 'revision-history',
-      'team', 'team-members', 'team-assessments', 'team-university',
-      'institutional', 'institutional-culture', 'institutional-portfolio',
-    ],
-    'Projetos': [
-      'dashboard', 'governance',
-      'project-revision', 'new-revision', 'revision-history',
+    'Projetos': [ // Foco em design, revisão e logbook
+      'dashboard',
       'logbook',
+      'project-revision', 'new-revision', 'revision-history',
+      'team',
+      'team-members',
+      'team-assessments',
+      'team-university',
+      'institutional', 'institutional-culture', 'institutional-portfolio',
+    ],
+    'Obra': [ // Foco em execução, procedimentos de campo e logbook
+      'dashboard',
+      'logbook',
+      'internal-procedures', 'checklists', 'forms', 'rdo',
+      'team',
+      'team-members',
+      'team-assessments',
+      'team-university',
       'institutional', 'institutional-culture', 'institutional-portfolio',
     ],
 };
