@@ -5,7 +5,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Sparkles, Send, File, X, Bot, FileWarning } from 'lucide-react';
-import { refineIssue, RefineIssueOutput } from '@/ai/flows/issue-refiner-flow';
+import { refineIssue } from '@/ai/flows/issue-refiner-flow';
+import type { RefineIssueOutput } from '@/lib/zod-schemas';
 import Image from 'next/image';
 import { Label } from '@/components/ui/label';
 

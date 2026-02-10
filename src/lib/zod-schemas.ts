@@ -51,3 +51,22 @@ export const taskSchema = z.object({
 });
 
 export const tasksSchema = z.array(taskSchema);
+
+// Schemas for Issue Refiner Flow
+const IssuePrioritySchema = z.enum(['Baixa', 'Média', 'Alta', 'Crítica']);
+
+export const RefineIssueInputSchema = z.object({
+  rawInput: z.string().describe('A descrição informal do problema, como relatado por um engenheiro de campo ou projetista.'),
+  imageAttachment: z.string().optional().describe('Uma imagem (print do projeto) como um data URI, mostrando o conflito. Formato: data:image/png;base64,...'),
+});
+export type RefineIssueInput = z.infer<typeof RefineIssueInputSchema>;
+
+export const RefineIssueOutputSchema = z.object({
+  title: z.string().describe('Um título curto e direto para o apontamento, ideal para sistemas de issue tracking.'),
+  description: z.string().describe('A descrição técnica e formal do problema, explicando o contexto, as disciplinas envolvidas e o impacto.'),
+  suggestion: z.string().describe('Uma sugestão técnica clara para a resolução do conflito, indicando qual disciplina deve agir.'),
+  priority: IssuePrioritySchema.describe('A severidade do problema. Se envolver elementos estruturais como viga, pilar ou laje, deve ser "Crítica".'),
+  location: z.string().describe('A localização exata do problema no projeto (ex: "5º Pavimento, Eixo C/5, Viga V-102").'),
+  disciplines: z.array(z.string()).describe('Uma lista das siglas das disciplinas envolvidas no conflito (ex: ["EST", "HID"]).')
+});
+export type RefineIssueOutput = z.infer<typeof RefineIssueOutputSchema>;
