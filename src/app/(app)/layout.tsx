@@ -1,7 +1,14 @@
+'use client';
+
+import dynamic from 'next/dynamic';
 import { AppHeader } from '@/components/app/app-header';
-import { BertaAssistant } from '@/components/app/berta-assistant';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { AnalysisNotifier } from '@/components/app/analysis-notifier';
+
+const BertaAssistant = dynamic(
+  () => import('@/components/app/berta-assistant').then(mod => mod.BertaAssistant),
+  { ssr: false }
+);
 
 export default function AppLayout({
   children,
