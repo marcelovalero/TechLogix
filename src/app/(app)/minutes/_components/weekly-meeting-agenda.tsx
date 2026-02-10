@@ -1,19 +1,18 @@
 'use client';
 
 import * as React from 'react';
+import { v4 as uuidv4 } from 'uuid';
+import { format } from 'date-fns';
+import { toast } from 'sonner';
+import type { Task, Ata, SuggestedTask, TeamMember, Comment } from '@/lib/types';
+import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Card } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { format } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
-import { v4 as uuidv4 } from 'uuid';
-import type { Task, Ata } from '@/lib/types';
 import { Plus, NotebookPen, Import, X, MoreHorizontal, FilePlus2, Trash2 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -33,6 +32,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
+import { ptBR } from 'date-fns/locale';
+import { teamMembers } from '@/lib/data';
 
 type AgendaItem = {
   id: string;
@@ -55,7 +56,7 @@ interface WeeklyMeetingAgendaProps {
   onOpenChange: (open: boolean) => void;
   tasks: Task[];
   onSaveAta: (ata: Ata) => void;
-  onSaveTasks: (tasks: Task[]) => void;
+  onSaveTask: (task: Task) => void;
 }
 
 const createNewDraft = (): MeetingDraft => {
@@ -69,7 +70,9 @@ const createNewDraft = (): MeetingDraft => {
   };
 };
 
-export function WeeklyMeetingAgenda({ open, onOpenChange, tasks, onSaveAta, onSaveTasks }: WeeklyMeetingAgendaProps) {
+const currentUser: TeamMember = teamMembers.find(m => m.id === 'TM02') ?? teamMembers[0];
+
+export function WeeklyMeetingAgenda({ open, onOpenChange, tasks, onSaveAta, onSaveTask }: WeeklyMeetingAgendaProps) {
   const { toast } = useToast();
   const [drafts, setDrafts] = React.useState<MeetingDraft[]>([]);
   const [currentDraftId, setCurrentDraftId] = React.useState<string | null>(null);
@@ -213,25 +216,63 @@ export function WeeklyMeetingAgenda({ open, onOpenChange, tasks, onSaveAta, onSa
       }).join('\n\n');
 
       const newAta: Ata = {
-        id: `ATA-AI-${uuidv4().substring(0, 8)}`, date: format(today, 'yyyy-MM-dd'), project: currentDraft.project,
-        discipline: ['Coordenação'], subject: `Ata da Reunião Semanal - ${dateFormatted}`, summary: summary,
-        responsibles: ['Equipe'], status: 'Concluído', isGenerated: true,
+        id: `ATA-AI-${uuidv4().substring(0, 8)}`,
+        date: format(today, 'yyyy-MM-dd'),
+        project: currentDraft.project,
+        discipline: ['Coordenação'],
+        subject: `Ata da Reunião Semanal - ${dateFormatted}`,
+        summary: summary,
+        responsibles: ['Equipe'],
+        status: 'Concluído',
+        isGenerated: true,
       };
       onSaveAta(newAta);
 
-      const tasksToCreate: Task[] = agendaItems.filter(item => item.notes.trim() !== '').map(item => ({
-            id: `TSK-AGENDA-${Date.now().toString().slice(-6)}-${Math.random().toString(36).substring(2, 6)}`,
-            subject: `[Ata] ${item.title}`, summary: item.notes, status: 'Aberto',
-            date: new Date(new Date().setDate(today.getDate() + 7)).toISOString().split('T')[0],
-            project: item.originalTask?.project || currentDraft.project,
-            discipline: item.originalTask?.discipline || ['Coordenação'],
-            responsibles: item.originalTask?.responsibles || ['Equipe'],
-            assignees: item.originalTask?.assignees || [], priority: 'Medium', comments: [],
-        }));
+      let savedTasksCount = 0;
+      agendaItems.forEach(item => {
+        // Only process items that have notes, as this indicates a decision or action was taken.
+        if (item.notes.trim() === '') return;
 
-      if (tasksToCreate.length > 0) onSaveTasks(tasksToCreate);
+        if (item.originalTask) {
+          // UPDATE existing task
+          const newComment: Comment = {
+            id: `CM-ATA-${Date.now()}-${Math.random()}`,
+            author: currentUser,
+            date: today.toISOString(),
+            text: `Nota da ata "${newAta.subject}": ${item.notes}`
+          };
+          
+          const updatedTask: Task = {
+            ...item.originalTask,
+            comments: [...(item.originalTask.comments || []), newComment],
+            referenciaAta: newAta.id
+          };
+          onSaveTask(updatedTask);
+          savedTasksCount++;
+        } else {
+          // CREATE new task
+          const newTask: Task = {
+            id: `TSK-AGENDA-${Date.now().toString().slice(-6)}-${Math.random().toString(36).substring(2, 6)}`,
+            subject: `[Ata] ${item.title}`, 
+            summary: item.notes, 
+            status: 'Aberto',
+            date: new Date(new Date().setDate(today.getDate() + 7)).toISOString().split('T')[0],
+            project: currentDraft.project,
+            discipline: ['Coordenação'],
+            responsibles: ['Equipe'],
+            assignees: [], 
+            priority: 'Medium', 
+            comments: [],
+            origin: 'ata',
+            isGenerated: true,
+            referenciaAta: newAta.id,
+          };
+          onSaveTask(newTask);
+          savedTasksCount++;
+        }
+      });
     
-      toast({ title: 'Reunião Salva', description: `Ata da reunião e ${tasksToCreate.length} tarefa(s) foram criadas.` });
+      toast({ title: 'Reunião Salva', description: `Ata da reunião salva. ${savedTasksCount} tarefa(s) foram criadas/atualizadas.` });
       handleDeleteDraft(currentDraft.id);
       onOpenChange(false);
   };

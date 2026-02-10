@@ -145,11 +145,6 @@ export default function LogbookPage() {
     });
   };
   
-  const handleSaveTasksFromAgenda = (newTasks: Task[]) => {
-    dataAdapter.saveTasks(newTasks);
-    setTasks(prev => [...newTasks, ...prev]);
-  };
-  
   const handleUpdateTaskStatus = (taskId: string, status: TaskStatus) => {
     const task = tasks.find(t => t.id === taskId);
     if (task) {
@@ -450,7 +445,7 @@ export default function LogbookPage() {
         onOpenChange={setIsWeeklyMeetingOpen}
         tasks={tasks}
         onSaveAta={handleSaveAta}
-        onSaveTasks={handleSaveTasksFromAgenda}
+        onSaveTask={handleSaveTask}
       />
 
       <AlertDialog open={!!taskToDelete} onOpenChange={(open) => !open && setTaskToDelete(null)}>
