@@ -412,6 +412,23 @@ export type CompatibilityAnalysisResult = {
   conflicts: AnalysisConflict[];
 };
 
+export type IssueStatus = 'Draft' | 'SentToACC' | 'Resolved';
+export type IssuePriority = 'Baixa' | 'Média' | 'Alta' | 'Crítica';
+
+export interface ProjectIssue {
+  id: string;
+  projectId: string;
+  discipline: 'EST' | 'HID' | 'ELE' | 'ARQ' | 'AC';
+  rawInput: string; // O que o usuário escreveu ou falou
+  refinedDescription: string; // O texto gerado pela IA
+  technicalSuggestion: string; // Proposta de solução da IA
+  attachments: string[]; // Base64 ou URLs das imagens/anexos
+  status: IssueStatus;
+  priority: IssuePriority;
+  location: string; // Ex: Pavimento 05 - Setor B
+}
+
+
 // --- SCHEDULE AUDITOR ---
 
 export type LogicError = {

@@ -19,6 +19,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { IssueRefinerCard } from './_components/issue-refiner';
 
 type DisciplineSlot = {
   id: keyof ProjectCompatibilityInput;
@@ -176,81 +177,84 @@ export default function NewRevisionPage() {
                 <RotateCw className="mr-2"/> Nova Análise
             </Button>
           </PageHeader>
-          <SummaryDashboard conflicts={conflicts} />
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2"><FileWarning /> Painel de Divergências</CardTitle>
-              <CardDescription>Lista de conflitos e inconsistências identificados pela IA. Altere o status de cada item conforme a resolução avança.</CardDescription>
-            </CardHeader>
-            <CardContent>
-                <div className="flex gap-2 mb-4 flex-wrap">
-                    <Button variant={!activeDisciplineFilter ? 'default' : 'outline'} onClick={() => setActiveDisciplineFilter(null)}>
-                        Geral ({conflicts.length})
-                    </Button>
-                    {involvedDisciplines.map(discipline => (
-                        <Button key={discipline} variant={activeDisciplineFilter === discipline ? 'default' : 'outline'} onClick={() => setActiveDisciplineFilter(discipline)}>
-                            {discipline} ({conflicts.filter(c => c.disciplines.includes(discipline)).length})
-                        </Button>
-                    ))}
-                </div>
-              <div className="rounded-md border">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead className="w-[100px]">ID</TableHead>
-                      <TableHead>Disciplinas</TableHead>
-                      <TableHead>Descrição do Conflito</TableHead>
-                      <TableHead>Gravidade</TableHead>
-                      <TableHead className="w-[200px]">Status</TableHead>
-                      <TableHead className="text-right">Ação</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {filteredConflicts.map((conflict) => (
-                      <TableRow key={conflict.id}>
-                        <TableCell className="font-mono text-xs">{conflict.id}</TableCell>
-                        <TableCell>
-                          <div className="flex gap-1">
-                            {conflict.disciplines.map(d => <Badge key={d} variant="secondary">{d}</Badge>)}
-                          </div>
-                        </TableCell>
-                        <TableCell>{conflict.description}</TableCell>
-                        <TableCell>
-                          <Badge className={cn(severityClasses[conflict.severity])}>
-                            {conflict.severity}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                            <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                    <Button variant="outline" size="sm" className="w-full justify-between">
-                                        <div className="flex items-center gap-2">
-                                            <Circle className={cn("h-3 w-3", statusColors[conflict.status])} />
-                                            {conflict.status}
-                                        </div>
-                                        <MoreHorizontal className="h-4 w-4 opacity-50" />
-                                    </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent>
-                                    {(['Pendente', 'Em Andamento', 'Concluído', 'Cancelado'] as ConflictStatus[]).map(s => (
-                                        <DropdownMenuItem key={s} onSelect={() => handleStatusChange(conflict.id, s)}>
-                                            <Circle className={cn("mr-2 h-3 w-3", statusColors[s])} />
-                                            {s}
-                                        </DropdownMenuItem>
-                                    ))}
-                                </DropdownMenuContent>
-                            </DropdownMenu>
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <Button variant="outline" size="sm" disabled>Gerar RFI</Button>
-                        </TableCell>
+          <div className="space-y-6">
+            <SummaryDashboard conflicts={conflicts} />
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2"><FileWarning /> Painel de Divergências</CardTitle>
+                <CardDescription>Lista de conflitos e inconsistências identificados pela IA. Altere o status de cada item conforme a resolução avança.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                  <div className="flex gap-2 mb-4 flex-wrap">
+                      <Button variant={!activeDisciplineFilter ? 'default' : 'outline'} onClick={() => setActiveDisciplineFilter(null)}>
+                          Geral ({conflicts.length})
+                      </Button>
+                      {involvedDisciplines.map(discipline => (
+                          <Button key={discipline} variant={activeDisciplineFilter === discipline ? 'default' : 'outline'} onClick={() => setActiveDisciplineFilter(discipline)}>
+                              {discipline} ({conflicts.filter(c => c.disciplines.includes(discipline)).length})
+                          </Button>
+                      ))}
+                  </div>
+                <div className="rounded-md border">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead className="w-[100px]">ID</TableHead>
+                        <TableHead>Disciplinas</TableHead>
+                        <TableHead>Descrição do Conflito</TableHead>
+                        <TableHead>Gravidade</TableHead>
+                        <TableHead className="w-[200px]">Status</TableHead>
+                        <TableHead className="text-right">Ação</TableHead>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-            </CardContent>
-          </Card>
+                    </TableHeader>
+                    <TableBody>
+                      {filteredConflicts.map((conflict) => (
+                        <TableRow key={conflict.id}>
+                          <TableCell className="font-mono text-xs">{conflict.id}</TableCell>
+                          <TableCell>
+                            <div className="flex gap-1">
+                              {conflict.disciplines.map(d => <Badge key={d} variant="secondary">{d}</Badge>)}
+                            </div>
+                          </TableCell>
+                          <TableCell>{conflict.description}</TableCell>
+                          <TableCell>
+                            <Badge className={cn(severityClasses[conflict.severity])}>
+                              {conflict.severity}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                              <DropdownMenu>
+                                  <DropdownMenuTrigger asChild>
+                                      <Button variant="outline" size="sm" className="w-full justify-between">
+                                          <div className="flex items-center gap-2">
+                                              <Circle className={cn("h-3 w-3", statusColors[conflict.status])} />
+                                              {conflict.status}
+                                          </div>
+                                          <MoreHorizontal className="h-4 w-4 opacity-50" />
+                                      </Button>
+                                  </DropdownMenuTrigger>
+                                  <DropdownMenuContent>
+                                      {(['Pendente', 'Em Andamento', 'Concluído', 'Cancelado'] as ConflictStatus[]).map(s => (
+                                          <DropdownMenuItem key={s} onSelect={() => handleStatusChange(conflict.id, s)}>
+                                              <Circle className={cn("mr-2 h-3 w-3", statusColors[s])} />
+                                              {s}
+                                          </DropdownMenuItem>
+                                      ))}
+                                  </DropdownMenuContent>
+                              </DropdownMenu>
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <Button variant="outline" size="sm" disabled>Gerar RFI</Button>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              </CardContent>
+            </Card>
+            <IssueRefinerCard />
+          </div>
         </>
     );
   }
@@ -258,63 +262,66 @@ export default function NewRevisionPage() {
   return (
     <>
       <PageHeader title="Compatibilização de Projetos" navId="project-revision" />
-      <Card>
-        <CardHeader>
-          <CardTitle>Nova Análise de Compatibilização</CardTitle>
-          <CardDescription>
-            Faça o upload dos arquivos de projeto por disciplina para que a IA identifique conflitos e inconsistências.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="space-y-2">
-            <Label htmlFor="project-name">Nome do Projeto</Label>
-            <Input 
-              id="project-name" 
-              placeholder="Ex: Edifício Horizonte - Bloco A"
-              value={projectName}
-              onChange={(e) => setProjectName(e.target.value)}
-              disabled={isLoading}
-            />
-          </div>
+      <div className="space-y-6">
+        <Card>
+          <CardHeader>
+            <CardTitle>Nova Análise de Compatibilização</CardTitle>
+            <CardDescription>
+              Faça o upload dos arquivos de projeto por disciplina para que a IA identifique conflitos e inconsistências.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="space-y-2">
+              <Label htmlFor="project-name">Nome do Projeto</Label>
+              <Input 
+                id="project-name" 
+                placeholder="Ex: Edifício Horizonte - Bloco A"
+                value={projectName}
+                onChange={(e) => setProjectName(e.target.value)}
+                disabled={isLoading}
+              />
+            </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {disciplineSlots.map(slot => (
-              <div key={slot.id} className="space-y-2">
-                <Label>{slot.label}</Label>
-                {files[slot.id] ? (
-                  <div className="flex items-center gap-2 rounded-md border border-input p-2 bg-secondary">
-                    <File className="h-5 w-5 text-primary" />
-                    <span className="flex-1 text-sm truncate">{files[slot.id]?.name}</span>
-                    <Button 
-                      variant="ghost" 
-                      size="icon" 
-                      className="h-6 w-6" 
-                      onClick={() => handleFileChange(slot.id, null)}
-                      disabled={isLoading}
-                    >
-                      <X className="h-4 w-4" />
-                    </Button>
-                  </div>
-                ) : (
-                  <Label htmlFor={slot.id} className="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed rounded-lg cursor-pointer hover:bg-muted/50">
-                    <div className="flex flex-col items-center justify-center pt-5 pb-6 text-muted-foreground">
-                      <Upload className="w-8 h-8 mb-2" />
-                      <p className="text-sm">Clique para enviar PDF</p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {disciplineSlots.map(slot => (
+                <div key={slot.id} className="space-y-2">
+                  <Label>{slot.label}</Label>
+                  {files[slot.id] ? (
+                    <div className="flex items-center gap-2 rounded-md border border-input p-2 bg-secondary">
+                      <File className="h-5 w-5 text-primary" />
+                      <span className="flex-1 text-sm truncate">{files[slot.id]?.name}</span>
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        className="h-6 w-6" 
+                        onClick={() => handleFileChange(slot.id, null)}
+                        disabled={isLoading}
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
                     </div>
-                    <Input id={slot.id} type="file" className="hidden" accept=".pdf" onChange={(e) => handleFileChange(slot.id, e.target.files?.[0] || null)} disabled={isLoading} />
-                  </Label>
-                )}
-              </div>
-            ))}
-          </div>
-        </CardContent>
-        <CardFooter>
-          <Button onClick={handleAnalyze} disabled={isLoading}>
-            {isLoading ? <Loader2 className="mr-2 animate-spin" /> : <Bot className="mr-2" />}
-            {isLoading ? 'O Revisor está triangulando as pranchas e cortes...' : 'Iniciar Compatibilização'}
-          </Button>
-        </CardFooter>
-      </Card>
+                  ) : (
+                    <Label htmlFor={slot.id} className="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed rounded-lg cursor-pointer hover:bg-muted/50">
+                      <div className="flex flex-col items-center justify-center pt-5 pb-6 text-muted-foreground">
+                        <Upload className="w-8 h-8 mb-2" />
+                        <p className="text-sm">Clique para enviar PDF</p>
+                      </div>
+                      <Input id={slot.id} type="file" className="hidden" accept=".pdf" onChange={(e) => handleFileChange(slot.id, e.target.files?.[0] || null)} disabled={isLoading} />
+                    </Label>
+                  )}
+                </div>
+              ))}
+            </div>
+          </CardContent>
+          <CardFooter>
+            <Button onClick={handleAnalyze} disabled={isLoading}>
+              {isLoading ? <Loader2 className="mr-2 animate-spin" /> : <Bot className="mr-2" />}
+              {isLoading ? 'O Revisor está triangulando as pranchas e cortes...' : 'Iniciar Compatibilização'}
+            </Button>
+          </CardFooter>
+        </Card>
+        <IssueRefinerCard />
+      </div>
     </>
   );
 }
