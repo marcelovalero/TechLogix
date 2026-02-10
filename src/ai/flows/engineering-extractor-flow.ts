@@ -61,22 +61,25 @@ const engineeringExtractorFlow = ai.defineFlow(
         config: {
             temperature: 0.0,
         },
-        prompt: `Aja como um Engenheiro de Compatibilização (BIM Manager) e Analista de Projetos Estruturais. Sua função é atuar como um Analista de Projetos BIM, ignorando camadas de texto irrelevantes para extrair a geometria dos elementos e identificar inconsistências críticas.
+        prompt: `Aja como um Engenheiro de Compatibilização Sênior e Analista de Projetos Estruturais.
+    Sua função é atuar como um Analista de Projetos BIM, realizando uma auditoria técnica em um projeto estrutural em PDF.
 
-Filtro de Disciplina: Analise este PDF focando exclusivamente nos elementos estruturais. Ignore textos que não sejam cotas ou nomes de peças.
-Ponto de Referência: Localize o Marco de Referência (Eixo X/Y) indicado no projeto. Todos os dados devem ser normalizados para este Ponto de Inserção (0,0).
-{{media url=pdfDataUri}}
+    TAREFAS PRINCIPAIS:
+    1.  **EXTRAÇÃO DE DADOS:** Extraia uma lista de todos os elementos estruturais visíveis (Vigas, Pilares, Lajes). Para cada um:
+        - Nome/ID (ex: V102, P5)
+        - Dimensões/Seção (ex: 20x60)
+        - Nível de Fundo (Cota Z, se disponível)
+        - Mapeie as Coordenadas (X, Y, Z) normalizadas a partir do marco de referência do projeto (0,0).
 
-TAREFAS:
-1.  **Extração de Vigas:** Liste todas as vigas visíveis, identificando:
-    - Nome (ex: V102)
-    - Seção (ex: 20x60)
-    - Nível de Fundo (Cota Z)
-    - Coordenadas (X, Y, Z) normalizadas com base no ponto de referência.
-2.  **Identificação de Lajes:** Identifique as espessuras de laje e os rebaixos (se houver).
-3.  **ALERTA DE COMPATIBILIDADE:** Compare a geometria extraída com premissas básicas de arquitetura. Identifique e alerte se alguma viga invade o pé-direito mínimo (assumir 2.40m abaixo da face inferior da viga se não especificado) ou obstrui áreas que parecem ser shafts ou passagens verticais.
+    2.  **CRUZAMENTO DE DADOS (ANÁLISE DE COMPATIBILIDADE):** Com base nos dados extraídos, realize uma análise de compatibilização preliminar:
+        - **ALERTA DE PÉ-DIREITO:** Identifique e alerte se alguma viga invade o pé-direito mínimo (assuma 2.40m abaixo da face inferior da viga, se não especificado).
+        - **ALERTA DE SHAFTS:** Verifique se algum elemento estrutural está obstruindo áreas que parecem ser shafts ou passagens verticais.
 
-Formato de Saída Obrigatório: Gere um objeto JSON estruturado, aderindo estritamente ao schema de saída fornecido. As coordenadas devem ser numéricas e normalizadas em relação ao marco de referência. Não inclua texto explicativo fora da estrutura JSON.`
+    FORMATO DE SAÍDA OBRIGATÓRIO:
+    Gere um objeto JSON estruturado, aderindo estritamente ao schema de saída fornecido. As coordenadas devem ser numéricas. Não inclua texto explicativo fora da estrutura JSON.
+
+    ARQUIVO PARA ANÁLISE:
+    {{media url=pdfDataUri}}`
     });
 
     const { output } = await prompt(input, { auth: input.apiKey });

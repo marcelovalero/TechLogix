@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Bot, Loader2, RotateCw, Layers } from 'lucide-react';
+import { BrainCircuit, Bot, Loader2, RotateCw } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { extractStructuralElements, EngineeringExtractorOutput } from '@/ai/flows/engineering-extractor-flow';
 import type { AIIntegration } from '@/lib/types';
@@ -118,15 +118,16 @@ export default function NewRevisionPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Layers className="text-primary"/> Analista de Projetos Estruturais (Via PDF)
+              <BrainCircuit className="text-primary"/>
+              Extração Inteligente de Elementos
             </CardTitle>
             <CardDescription>
-              Faça o upload de um projeto estrutural em PDF para que a IA extraia vigas, lajes, suas coordenadas e identifique possíveis inconsistências.
+              Esta ferramenta extrai vigas, lajes e coordenadas para o módulo de compatibilização.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-                <Label htmlFor="pdf-upload">Arquivo do Projeto Estrutural (.pdf)</Label>
+                <Label htmlFor="pdf-upload">Subir Projeto Estrutural para Análise (.pdf)</Label>
                 <Input
                   id="pdf-upload"
                   type="file"
