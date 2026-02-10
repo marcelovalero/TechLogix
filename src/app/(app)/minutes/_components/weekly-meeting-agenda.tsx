@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import { format } from 'date-fns';
-import { toast } from 'sonner';
+import { toast as sonnerToast } from 'sonner';
 import type { Task, Ata, SuggestedTask, TeamMember, Comment } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
