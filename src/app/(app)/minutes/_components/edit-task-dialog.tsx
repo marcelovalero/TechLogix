@@ -55,6 +55,7 @@ const defaultTask: Omit<Task, 'id' | 'status' | 'comments' | 'origin'> = {
 
 const disciplineOptions = disciplines.map(d => d.name).sort((a,b) => a.localeCompare(b));
 const teamMemberOptions = teamMembers;
+const currentUser: TeamMember = teamMembers.find(m => m.id === 'TM02') ?? teamMembers[0];
 
 export function EditTaskDialog({ open, onOpenChange, task, onSave, allTasks }: EditTaskDialogProps) {
   const { toast } = useToast();
@@ -176,15 +177,15 @@ export function EditTaskDialog({ open, onOpenChange, task, onSave, allTasks }: E
     if (decision === 'CANCEL') return;
     
     if (decision === 'CREATE_NEW') {
-        saveTask({ subject: data.refinedText, priority: data.detectedSeverity });
+        saveTask({ subject: data.refinedText || rawDataForRefinement?.text, priority: data.detectedSeverity, summary: data.refinedText });
     } else if (decision === 'UPDATE_SIMILAR' && data.taskIdToUpdate) {
         const taskToUpdate = allTasks.find(t => t.id === data.taskIdToUpdate);
         if (taskToUpdate) {
             const newComment: Comment = {
                 id: `CM-ATA-${Date.now()}`,
-                author: teamMembers[0], // Mock current user
+                author: currentUser, // Mock current user
                 date: new Date().toISOString(),
-                text: `[ADENDO ASSISTIDO PELA IA]\nTexto Original: "${rawDataForRefinement?.text}"\n\nTexto Adicionado: ${data.refinedText}`
+                text: `[ADENDO ASSISTIDO PELA IA]\n---\n**Texto Original do Apontamento Mesclado:**\n"${rawDataForRefinement?.text}"\n\n**Texto Refinado pela IA:**\n${data.refinedText}`
             };
             const updatedTask = {
                 ...taskToUpdate,
@@ -192,7 +193,7 @@ export function EditTaskDialog({ open, onOpenChange, task, onSave, allTasks }: E
             };
             onSave(updatedTask);
             toast({
-                title: 'Tarefa Mesclada',
+                title: 'Tarefa Mesclada com Sucesso!',
                 description: `As novas informações foram adicionadas como um comentário na tarefa #${data.taskIdToUpdate.substring(0,6)}...`,
             });
             onOpenChange(false);

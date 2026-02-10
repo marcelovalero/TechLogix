@@ -63,19 +63,12 @@ export function RefinementModal({ rawText, projectId, existingTasks, onFinalize,
     return 'None';
   }
 
-  const handleFinalize = () => {
-    onFinalize('CREATE_NEW', {
-        refinedText: editedText,
-        detectedSeverity: mapSeverity(aiSuggestion?.detectedSeverity)
-    })
-  }
-  
   const handleUpdate = (taskId: string) => {
     onFinalize('UPDATE_SIMILAR', {
-        taskIdToUpdate: taskId,
-        refinedText: editedText,
-    })
-  }
+      taskIdToUpdate: taskId,
+      refinedText: editedText,
+    });
+  };
 
   return (
     <div className="fixed inset-0 bg-black/90 flex items-center justify-center p-6 z-50">
@@ -88,7 +81,7 @@ export function RefinementModal({ rawText, projectId, existingTasks, onFinalize,
         
         {duplicates.length > 0 && (
           <div className="p-4 bg-health-warning/10 border-b border-health-warning/20 text-health-warning-foreground font-bold text-sm">
-            ⚠️ Atenção: {duplicates.length} iten(s) similar(es) encontrado(s) nesta obra.
+            ⚠️ Atenção: {duplicates.length} item(s) similar(es) encontrado(s) nesta obra.
             <div className="mt-2 grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
               {duplicates.map(d => (
                 <div key={d.id} className="p-2 border border-health-warning/30 rounded-md bg-health-warning/5 flex items-center justify-between">
@@ -133,7 +126,7 @@ export function RefinementModal({ rawText, projectId, existingTasks, onFinalize,
              <Button variant="outline" onClick={() => onFinalize('CREATE_NEW', { refinedText: rawText })}>
               Ignorar Sugestão e Criar
             </Button>
-            <Button onClick={handleFinalize}>
+            <Button onClick={() => onFinalize('CREATE_NEW', { refinedText: editedText, detectedSeverity: mapSeverity(aiSuggestion?.detectedSeverity) })}>
               Aceitar e Criar Tarefa
             </Button>
           </div>

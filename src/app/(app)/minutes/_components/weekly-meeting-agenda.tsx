@@ -230,11 +230,9 @@ export function WeeklyMeetingAgenda({ open, onOpenChange, tasks, onSaveAta, onSa
 
       let savedTasksCount = 0;
       agendaItems.forEach(item => {
-        // Only process items that have notes, as this indicates a decision or action was taken.
         if (item.notes.trim() === '') return;
 
         if (item.originalTask) {
-          // UPDATE existing task
           const newComment: Comment = {
             id: `CM-ATA-${Date.now()}-${Math.random()}`,
             author: currentUser,
@@ -250,7 +248,6 @@ export function WeeklyMeetingAgenda({ open, onOpenChange, tasks, onSaveAta, onSa
           onSaveTask(updatedTask);
           savedTasksCount++;
         } else {
-          // CREATE new task
           const newTask: Task = {
             id: `TSK-AGENDA-${Date.now().toString().slice(-6)}-${Math.random().toString(36).substring(2, 6)}`,
             subject: `[Ata] ${item.title}`, 
