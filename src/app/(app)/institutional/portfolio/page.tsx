@@ -75,7 +75,7 @@ export default function PortfolioPage() {
       <PageHeader title="Portfólio de Projetos" navId="institutional">
         {canManage && (
             <Button onClick={() => handleOpenEditDialog()}>
-                <PlusCircle className="mr-2" />
+                <PlusCircle size={18} className="mr-2" />
                 Adicionar Projeto
             </Button>
         )}

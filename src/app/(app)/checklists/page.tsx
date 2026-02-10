@@ -106,11 +106,11 @@ export default function ChecklistsPage() {
         <TabsContent value="projects" className="mt-6 space-y-4">
           <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setIsDisciplineDialogOpen(true)}>
-                  <ListChecks className="mr-2 h-4 w-4" />
+                  <ListChecks size={18} className="mr-2" />
                   Adicionar Disciplina
               </Button>
               <Button onClick={() => setIsChecklistDialogOpen(true)}>
-                  <PlusCircle className="mr-2 h-4 w-4" />
+                  <PlusCircle size={18} className="mr-2" />
                   Adicionar Item de Projeto
               </Button>
           </div>

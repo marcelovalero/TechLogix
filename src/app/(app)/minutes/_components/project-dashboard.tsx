@@ -161,7 +161,7 @@ export function ProjectDashboard({
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <Button variant="outline" onClick={onBack}>
-            <ChevronLeft className="mr-2" />
+            <ChevronLeft size={18} className="mr-2" />
             Voltar para Obras
           </Button>
           <div>
@@ -172,7 +172,7 @@ export function ProjectDashboard({
         </div>
         
         <div className="flex items-center gap-2">
-            <Button onClick={() => setIsReportOpen(true)}>
+            <Button variant="outline" onClick={() => setIsReportOpen(true)}>
                 <FileText size={18} className="mr-2" />
                 Relatório Executivo
             </Button>

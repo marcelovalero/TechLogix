@@ -342,15 +342,15 @@ export default function LogbookPage() {
                 {hasTaskNotification && (
                   <span className="absolute top-1 right-1 h-3 w-3 rounded-full bg-destructive border-2 border-background" />
                 )}
-                <Bell className="h-5 w-5" />
+                <Bell size={18} />
                 <span className="sr-only">Ver notificações de tarefas</span>
               </Button>
-              <Button variant="outline" onClick={() => setIsProcessVideoOpen(true)}>
-                <Video className="mr-2" />
+              <Button onClick={() => setIsProcessVideoOpen(true)}>
+                <Video size={18} className="mr-2" />
                 Analisar Reunião (IA)
               </Button>
               <Button variant="outline" onClick={() => setIsWeeklyMeetingOpen(true)}>
-                <NotebookPen className="mr-2" />
+                <NotebookPen size={18} className="mr-2" />
                 Pauta Reunião Semanal
               </Button>
           </div>

@@ -69,7 +69,7 @@ export default function TeamPage() {
                 onClick={() => setFilter('all')}
                 size="sm"
             >
-                <Users className="mr-2"/>
+                <Users size={18} className="mr-2"/>
                 Todos os Membros
             </Button>
             <Button 
@@ -77,11 +77,11 @@ export default function TeamPage() {
                 onClick={() => setFilter('internal')}
                 size="sm"
             >
-                <Building className="mr-2"/>
+                <Building size={18} className="mr-2"/>
                 Equipe Interna
             </Button>
             <Button size="sm" onClick={() => handleOpenDialog()}>
-                <PlusCircle className="mr-2" />
+                <PlusCircle size={18} className="mr-2" />
                 Adicionar Membro
             </Button>
         </div>
