@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState } from 'react';
 import {
   Table,
   TableBody,
@@ -42,8 +42,8 @@ interface AIIntegrationsTableProps {
 
 export function AIIntegrationsTable({ integrations, onEdit, onStatusChange, onDelete }: AIIntegrationsTableProps) {
   const { toast } = useToast();
-  const [isAlertOpen, setIsAlertOpen] = React.useState(false);
-  const [integrationToDelete, setIntegrationToDelete] = React.useState<AIIntegration | null>(null);
+  const [isAlertOpen, setIsAlertOpen] = useState(false);
+  const [integrationToDelete, setIntegrationToDelete] = useState<AIIntegration | null>(null);
 
   const handleStatusToggle = (id: string, currentStatus: AIIntegrationStatus) => {
     let newStatus: AIIntegrationStatus = 'Inativa';

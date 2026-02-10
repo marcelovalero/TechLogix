@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -13,9 +13,9 @@ import { storageService } from '@/services/storageService';
 
 export function AICuratorCard() {
   const { toast } = useToast();
-  const [query, setQuery] = React.useState('');
-  const [response, setResponse] = React.useState('');
-  const [isLoading, setIsLoading] = React.useState(false);
+  const [query, setQuery] = useState('');
+  const [response, setResponse] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleSuggest = async () => {
     if (!query.trim()) {
