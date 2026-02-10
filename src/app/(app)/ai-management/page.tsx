@@ -12,7 +12,6 @@ import { EditAIIntegrationDialog } from './_components/edit-ai-integration-dialo
 import { AIOrchestratorCard } from './_components/ai-orchestrator-card';
 import { useToast } from '@/hooks/use-toast';
 import { AICuratorCard } from './_components/ai-curator-card';
-import { EngineeringExtractorCard } from './_components/engineering-extractor-card';
 import { storageService } from '@/services/storageService';
 
 export default function AImanagementPage() {
@@ -74,7 +73,6 @@ export default function AImanagementPage() {
       </PageHeader>
       
       <div className="space-y-8">
-        <EngineeringExtractorCard />
         <AICuratorCard />
         <AIOrchestratorCard />
         

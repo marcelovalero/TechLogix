@@ -61,21 +61,22 @@ const engineeringExtractorFlow = ai.defineFlow(
         config: {
             temperature: 0.0,
         },
-        prompt: `Aja como um Engenheiro de Compatibilização (BIM Manager). Sua função é atuar como um Analista de Projetos BIM, ignorando camadas de texto irrelevantes para extrair a geometria dos elementos.
+        prompt: `Aja como um Engenheiro de Compatibilização (BIM Manager) e Analista de Projetos Estruturais. Sua função é atuar como um Analista de Projetos BIM, ignorando camadas de texto irrelevantes para extrair a geometria dos elementos e identificar inconsistências críticas.
 
 Filtro de Disciplina: Analise este PDF focando exclusivamente nos elementos estruturais. Ignore textos que não sejam cotas ou nomes de peças.
 Ponto de Referência: Localize o Marco de Referência (Eixo X/Y) indicado no projeto. Todos os dados devem ser normalizados para este Ponto de Inserção (0,0).
 {{media url=pdfDataUri}}
 
-Extração de Vigas: Liste todas as vigas visíveis, identificando:
-- Nome (ex: V102)
-- Seção (ex: 20x60)
-- Nível de Fundo (Cota Z)
-- Coordenadas (X, Y, Z) normalizadas com base no ponto de referência.
+TAREFAS:
+1.  **Extração de Vigas:** Liste todas as vigas visíveis, identificando:
+    - Nome (ex: V102)
+    - Seção (ex: 20x60)
+    - Nível de Fundo (Cota Z)
+    - Coordenadas (X, Y, Z) normalizadas com base no ponto de referência.
+2.  **Identificação de Lajes:** Identifique as espessuras de laje e os rebaixos (se houver).
+3.  **ALERTA DE COMPATIBILIDADE:** Compare a geometria extraída com premissas básicas de arquitetura. Identifique e alerte se alguma viga invade o pé-direito mínimo (assumir 2.40m abaixo da face inferior da viga se não especificado) ou obstrui áreas que parecem ser shafts ou passagens verticais.
 
-Identificação de Lajes: Identifique as espessuras de laje e os rebaixos (se houver).
-
-Formato de Saída Obrigatório: Gere uma tabela JSON estruturada, aderindo estritamente ao schema de saída fornecido. As coordenadas devem ser numéricas e normalizadas em relação ao marco de referência. Não inclua texto explicativo fora da estrutura JSON.`
+Formato de Saída Obrigatório: Gere um objeto JSON estruturado, aderindo estritamente ao schema de saída fornecido. As coordenadas devem ser numéricas e normalizadas em relação ao marco de referência. Não inclua texto explicativo fora da estrutura JSON.`
     });
 
     const { output } = await prompt(input, { auth: input.apiKey });
