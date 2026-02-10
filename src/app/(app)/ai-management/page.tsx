@@ -12,6 +12,7 @@ import { EditAIIntegrationDialog } from './_components/edit-ai-integration-dialo
 import { useToast } from '@/hooks/use-toast';
 import { storageService } from '@/services/storageService';
 import { cn } from '@/lib/utils';
+import { AICostsDashboard } from './_components/ai-costs-dashboard';
 
 export default function AImanagementPage() {
   const [integrations, setIntegrations] = useState<AIIntegration[]>(initialIntegrations);
@@ -76,7 +77,7 @@ export default function AImanagementPage() {
 
   return (
     <>
-      <PageHeader title="Inteligência Artificial" navId="" />
+      <PageHeader title="Inteligência Artificial" navId="ai-management" />
       <p className="text-muted-foreground -mt-8 mb-6 max-w-2xl">
         Gerencie provedores de IA, roteamento de funcionalidades e monitore custos.
       </p>
@@ -85,8 +86,8 @@ export default function AImanagementPage() {
         <aside>
             <div className="flex flex-col gap-1">
                 <NavButton id="providers" label="Provedores" icon={Plug} />
+                <NavButton id="costs" label="Controle de Custos" icon={DollarSign} />
                 <NavButton id="routing" label="Roteamento" icon={Waypoints} disabled />
-                <NavButton id="costs" label="Controle de Custos" icon={DollarSign} disabled />
             </div>
         </aside>
 
@@ -112,10 +113,13 @@ export default function AImanagementPage() {
                 </CardContent>
             </Card>
            )}
-           {activeTab !== 'providers' && (
+           {activeTab === 'costs' && (
+              <AICostsDashboard />
+           )}
+           {activeTab === 'routing' && (
                <Card>
                 <CardHeader>
-                    <CardTitle>{activeTab === 'routing' ? 'Roteamento' : 'Controle de Custos'}</CardTitle>
+                    <CardTitle>Roteamento</CardTitle>
                     <CardDescription>Esta funcionalidade está em desenvolvimento.</CardDescription>
                 </CardHeader>
                 <CardContent className="h-48 flex items-center justify-center text-muted-foreground border-2 border-dashed rounded-lg">

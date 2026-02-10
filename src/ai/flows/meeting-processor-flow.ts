@@ -3,6 +3,7 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 import type { MeetingProcessingResult, PerformanceClimateAnalysis } from '@/lib/types';
+import { aiUsageService } from '@/services/aiUsageService';
 
 const PreviousContextSchema = z.object({
     summary: z.string().describe("Resumo das decisões e discussões dos blocos anteriores."),
@@ -58,6 +59,12 @@ const meetingProcessorFlow = ai.defineFlow(
     outputSchema: MeetingProcessorOutputSchema,
   },
   async (input) => {
+    
+    // Kill Switch Check
+    await aiUsageService.checkLimit();
+    const startTime = Date.now();
+    const model = 'googleai/gemini-1.5-pro';
+
     const prompt = ai.definePrompt({
       name: 'meetingProcessorPrompt',
       input: { schema: MeetingProcessorInputSchema },
@@ -82,7 +89,8 @@ Sua missão é dupla:
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | (vazio) | (vazio) | DD/MM/AA | SIGLA | [🔴 se pendente] [LOCAL] + Descrição técnica + Conforme dito por: [Nome] | [Resp] | [Data] | [Data/Branco] | (vazio) | (vazio) |
 
----
+--- [INTERNAL_STRATEGIC_ANALYSIS_BLOCK] ---
+
 ### 🛡️ SEÇÃO ESTRATÉGICA (USO EXCLUSIVO INTERNO - NÃO ENVIAR AO CLIENTE)
 Após a tabela e o encerramento padrão, gere esta análise crítica para a Coordenação:
 
@@ -117,6 +125,9 @@ Transcrição de apoio:
     });
 
     const { output } = await prompt(input, { auth: input.apiKey });
+
+    const latency = Date.now() - startTime;
+    await aiUsageService.logUsage({ model, latency, userId: 'TM02' }); // Mocking user id
 
     if (!output) {
       throw new Error('AI failed to process meeting video.');

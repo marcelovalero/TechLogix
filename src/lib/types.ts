@@ -216,6 +216,20 @@ export type AIIntegration = {
   notes?: string;
 };
 
+export type AIConfig = {
+    dailySpendLimitUSD: number;
+};
+
+export type AIUsageLog = {
+    id: string;
+    timestamp: string;
+    userId: string;
+    modelId: string;
+    costUSD: number;
+    latencyMs: number;
+};
+
+
 export type AIOrchestratorConfig = Record<string, string>;
 
 export type ProjectHealthStatus = 'good' | 'warning' | 'danger' | 'neutral';

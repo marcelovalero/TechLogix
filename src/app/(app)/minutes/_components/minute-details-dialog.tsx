@@ -19,6 +19,10 @@ import { Button } from '@/components/ui/button';
 import { Download, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { HelperTooltip } from '@/components/ui/helper-tooltip';
+import { StrategicAdvisorCard } from '../../ai-management/_components/strategic-advisor-card';
+
+// Em um app real, isso viria do contexto de autenticação
+const currentUserRole = 'Admin'; 
 
 interface MinuteDetailsDialogProps {
   open: boolean;
@@ -29,6 +33,7 @@ interface MinuteDetailsDialogProps {
 export function MinuteDetailsDialog({ open, onOpenChange, minute }: MinuteDetailsDialogProps) {
   const { toast } = useToast();
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
+  const isAdmin = currentUserRole === 'Admin' || currentUserRole.includes('Gestor');
 
   const handleDownloadPdf = async () => {
     if (!minute) return;
@@ -127,7 +132,7 @@ export function MinuteDetailsDialog({ open, onOpenChange, minute }: MinuteDetail
             </DialogDescription>
           </DialogHeader>
 
-          <div className="grid grid-cols-3 gap-6 mt-4 text-sm max-h-[60vh] overflow-y-auto pr-4">
+          <div className="grid grid-cols-3 gap-8 mt-4 text-sm max-h-[60vh] overflow-y-auto pr-4">
               <div className="col-span-3 space-y-6">
                   {minute.contentOfficial && (
                       <div>
@@ -135,11 +140,8 @@ export function MinuteDetailsDialog({ open, onOpenChange, minute }: MinuteDetail
                           <div className="prose prose-sm prose-invert max-w-none text-muted-foreground whitespace-pre-wrap">{minute.contentOfficial}</div>
                       </div>
                   )}
-                   {minute.hasStrategicAnalysis && minute.contentStrategic && (
-                      <div className="mt-4">
-                          <h4 className="font-semibold mb-2 text-primary">Análise Estratégica (Uso Interno)</h4>
-                          <div className="prose prose-sm prose-invert max-w-none whitespace-pre-wrap bg-secondary/30 p-3 rounded-md border border-border/50 text-muted-foreground">{minute.contentStrategic}</div>
-                      </div>
+                  {isAdmin && minute.hasStrategicAnalysis && minute.contentStrategic && (
+                    <StrategicAdvisorCard content={minute.contentStrategic} />
                   )}
               </div>
               <div className="col-span-1 space-y-6">
