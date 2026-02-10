@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState, useEffect, useRef, FormEvent } from 'react';
 import Image from 'next/image';
 import { Loader2, Send, Camera, MessageSquare } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -35,17 +35,21 @@ type Message = {
 };
 
 export function BertaAssistant() {
-  const [isChatOpen, setIsChatOpen] = React.useState(false);
-  const [isSelecting, setIsSelecting] = React.useState(false);
-  const [messages, setMessages] = React.useState<Message[]>([]);
-  const [input, setInput] = React.useState('');
-  const [screenshot, setScreenshot] = React.useState<string | null>(null);
-  const [loading, setLoading] = React.useState(false);
+  const [isChatOpen, setIsChatOpen] = useState(false);
+  const [isSelecting, setIsSelecting] = useState(false);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [input, setInput] = useState('');
+  const [screenshot, setScreenshot] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
   const { toast } = useToast();
   const currentUser = teamMembers[0]; // Mock current user
-  const scrollAreaRef = React.useRef<HTMLDivElement>(null);
-  const [popoverOpen, setPopoverOpen] = React.useState(false);
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const [popoverOpen, setPopoverOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const openChat = (withScreenshot?: string) => {
     if (withScreenshot) {
@@ -63,7 +67,7 @@ export function BertaAssistant() {
     }
   }
 
-  const handleSendMessage = async (e: React.FormEvent) => {
+  const handleSendMessage = async (e: FormEvent) => {
     e.preventDefault();
     if (!input.trim() && !screenshot) return;
     
@@ -130,7 +134,7 @@ export function BertaAssistant() {
     }
   };
   
-  React.useEffect(() => {
+  useEffect(() => {
     if (isChatOpen && scrollAreaRef.current) {
         scrollAreaRef.current.scrollTo({
             top: scrollAreaRef.current.scrollHeight,
@@ -149,6 +153,10 @@ export function BertaAssistant() {
         setScreenshot(null);
     }
     setIsChatOpen(open);
+  }
+
+  if (!mounted) {
+    return null;
   }
 
   return (
