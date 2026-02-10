@@ -13,12 +13,8 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
 
-interface ChecklistViewProps {
-  checklists: Checklist[];
-  disciplines: DisciplineInfo[];
-  onStatusChange: (checklistId: string, newStatus: ChecklistItemStatus) => void;
-}
 
 const ChecklistItem = ({ item, onStatusChange }: { item: Checklist, onStatusChange: (checklistId: string, newStatus: ChecklistItemStatus) => void }) => {
   const getStatusClass = (status: ChecklistItemStatus) => {
@@ -112,18 +108,48 @@ export function ChecklistView({ checklists, disciplines, onStatusChange }: Check
       <Accordion type="single" collapsible className="w-full space-y-4">
         {sortedDisciplines.map((discipline) => {
           const items = groupedChecklists[discipline.id];
+          const totalItems = items.filter(i => i.status !== 'not_applicable').length;
+          const completedItems = items.filter(i => i.status === 'checked').length;
+          const progress = totalItems > 0 ? Math.round((completedItems / totalItems) * 100) : 0;
+          const isCompleted = progress === 100;
           
           return (
-            <AccordionItem value={discipline.id} key={discipline.id} className="border-border/30 rounded-lg border bg-card overflow-hidden">
-                <AccordionTrigger className="p-3 hover:no-underline hover:bg-muted/50">
-                    <div className="flex items-center gap-3">
-                        {discipline && (
-                            <span className="w-4 h-4 rounded-full" style={{ backgroundColor: discipline.color }} />
-                        )}
-                        <h3 className="font-bold text-lg text-foreground/90">{discipline.name.toUpperCase()}</h3>
-                        <span className="text-sm font-normal text-muted-foreground bg-background/50 h-6 w-6 flex items-center justify-center rounded-full">
-                            {items.length}
-                        </span>
+            <AccordionItem 
+              value={discipline.id} 
+              key={discipline.id} 
+              className={cn(
+                "border-border/30 rounded-lg border bg-card overflow-hidden transition-colors",
+                isCompleted && "border-green-500/30 bg-green-500/5"
+              )}
+            >
+                <AccordionTrigger className="p-4 hover:no-underline hover:bg-muted/50 text-left">
+                    <div className="flex items-center justify-between w-full">
+                        <div className="flex items-center gap-3">
+                            <div className={cn(
+                                "relative flex h-10 w-10 items-center justify-center rounded-lg",
+                                isCompleted ? "bg-green-500/10 text-green-500" : "bg-primary/10"
+                            )}>
+                                <span className="w-4 h-4 rounded-full" style={{ backgroundColor: discipline.color }} />
+                                {isCompleted && (
+                                    <div className="absolute -top-1 -right-1 bg-background rounded-full p-0.5 border-2 border-card">
+                                        <Check size={10} className="text-green-500" strokeWidth={3} />
+                                    </div>
+                                )}
+                            </div>
+                            <div>
+                                <h3 className={cn("font-bold text-lg", isCompleted ? "text-green-400" : "text-foreground/90")}>{discipline.name.toUpperCase()}</h3>
+                                <p className="text-[10px] text-muted-foreground uppercase tracking-wider">{completedItems} de {totalItems} verificados</p>
+                            </div>
+                        </div>
+
+                        <div className="flex items-center gap-4">
+                            <div className="text-right">
+                                <span className={cn("text-sm font-black", isCompleted ? "text-green-500" : "text-foreground")}>
+                                {progress}%
+                                </span>
+                                <Progress value={progress} className="w-20 h-1.5 mt-1" indicatorClassName={isCompleted ? "bg-green-500" : "bg-primary"} />
+                            </div>
+                        </div>
                     </div>
                 </AccordionTrigger>
                 <AccordionContent>
