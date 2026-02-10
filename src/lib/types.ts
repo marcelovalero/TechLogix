@@ -472,3 +472,41 @@ export type GovernanceAnalysisResult = {
   suggestedMessage: string;
   unassignedTasks: GovernanceUnassignedTask[];
 };
+
+// --- Daily Reports (RDO) ---
+
+export type WeatherCondition = 'Sol' | 'Chuva' | 'Nublado';
+
+export type ManpowerEntry = { 
+  trade: string; 
+  qty: number; 
+  company: string; 
+};
+
+export type ActivityEntry = { 
+  taskId: EntityId; 
+  description: string; 
+  progress: number; // % de avanço do dia
+  status: 'Iniciado' | 'Em Andamento' | 'Concluído';
+};
+
+export type ChecklistFVSItem = { 
+  description: string; 
+  status: 'Conforme' | 'Não Conforme' | 'N/A'; 
+  observation?: string 
+};
+
+export interface DailyReport {
+  id: EntityId;
+  projectId: EntityId;
+  date: string; // YYYY-MM-DD
+  weather: { morning: WeatherCondition; afternoon: WeatherCondition; };
+  manpower: ManpowerEntry[];
+  activities: ActivityEntry[];
+  checklist: {
+    items: ChecklistFVSItem[];
+    completedBy: EntityId; // TeamMember ID
+    signatureUrl?: string; // base64
+  };
+  occurrences: string; // Fatos relevantes, atrasos ou acidentes
+}

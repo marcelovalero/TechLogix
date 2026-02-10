@@ -65,6 +65,7 @@ export const navItems: NavItem[] = [
     subItems: [
         { id: 'checklists', href: '/checklists', icon: ListChecks, label: 'Checklists' },
         { id: 'forms', href: '/internal-procedures/forms', icon: ClipboardList, label: 'Formulários' },
+        { id: 'rdo', href: '/rdo', icon: ClipboardCheck, label: 'Diário de Obra (RDO)' },
     ]
   },
   {
@@ -123,7 +124,7 @@ export const navItems: NavItem[] = [
 export const permissions: Record<UserRole, string[]> = {
     'Admin': [
       'dashboard', 'planning', 'schedule', 'proposals', 'commercial', 'financial', 'logbook', 'governance',
-      'internal-procedures', 'checklists', 'forms',
+      'internal-procedures', 'checklists', 'forms', 'rdo',
       'project-revision', 'new-revision', 'revision-history',
       'team', 'team-members', 'team-assessments', 'team-university',
       'ai-management', 'ai-connectors', 'ai-prompts',
@@ -131,7 +132,7 @@ export const permissions: Record<UserRole, string[]> = {
     ],
     'Gestor de Obra': [
       'dashboard', 'planning', 'schedule', 'proposals', 'commercial', 'financial', 'logbook', 'governance',
-      'internal-procedures', 'checklists', 'forms',
+      'internal-procedures', 'checklists', 'forms', 'rdo',
       'project-revision', 'new-revision', 'revision-history',
       'team', 'team-members', 'team-assessments', 'team-university',
       'ai-management', 'ai-connectors', 'ai-prompts',
@@ -139,7 +140,7 @@ export const permissions: Record<UserRole, string[]> = {
     ],
     'Gestor de Projetos': [
       'dashboard', 'planning', 'schedule', 'proposals', 'commercial', 'financial', 'logbook', 'governance',
-      'internal-procedures', 'checklists', 'forms',
+      'internal-procedures', 'checklists', 'forms', 'rdo',
       'project-revision', 'new-revision', 'revision-history',
       'team', 'team-members', 'team-assessments', 'team-university',
       'ai-management', 'ai-connectors', 'ai-prompts',
@@ -147,7 +148,7 @@ export const permissions: Record<UserRole, string[]> = {
     ],
     'Obra': [
       'planning', 'schedule', 'proposals', 'commercial', 'logbook', 'governance',
-      'internal-procedures', 'checklists', 'forms',
+      'internal-procedures', 'checklists', 'forms', 'rdo',
       'project-revision', 'new-revision', 'revision-history',
       'team', 'team-members', 'team-assessments', 'team-university',
       'institutional', 'institutional-culture', 'institutional-portfolio',
