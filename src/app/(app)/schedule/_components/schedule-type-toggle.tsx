@@ -11,29 +11,29 @@ interface ScheduleTypeToggleProps {
 
 export function ScheduleTypeToggle({ current, onToggle }: ScheduleTypeToggleProps) {
   return (
-    <div className="flex bg-muted p-1 rounded-lg border w-fit mb-6">
-      <Button
+    <div className="flex bg-card p-1 rounded-xl border border-border w-fit mb-6">
+      <button 
+        type="button"
         onClick={() => onToggle('EXECUTION')}
-        variant={current === 'EXECUTION' ? 'default' : 'ghost'}
         className={cn(
-          "flex items-center gap-2",
-          current === 'EXECUTION' && 'bg-orange-600 hover:bg-orange-600/90'
+            'px-6 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2', 
+            current === 'EXECUTION' ? 'bg-orange-600 text-white shadow-lg' : 'text-muted-foreground hover:text-foreground'
         )}
       >
         <HardHat size={16} />
         Execução (Obra)
-      </Button>
-      <Button
+      </button>
+      <button 
+        type="button"
         onClick={() => onToggle('DESIGN')}
-        variant={current === 'DESIGN' ? 'default' : 'ghost'}
         className={cn(
-            "flex items-center gap-2",
-            current === 'DESIGN' && 'bg-blue-600 hover:bg-blue-600/90'
+            'px-6 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2',
+            current === 'DESIGN' ? 'bg-blue-600 text-white shadow-lg' : 'text-muted-foreground hover:text-foreground'
         )}
       >
         <Ruler size={16} />
         Projetos (Design)
-      </Button>
+      </button>
     </div>
   );
 }
