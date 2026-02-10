@@ -29,10 +29,18 @@ export function IssueRefinerCard() {
   };
 
   const handleAIRefine = async () => {
+    if (isLoading) return; // Impede cliques duplos
+
     if (!input.trim()) {
       toast({ variant: 'destructive', title: 'Entrada necessária', description: 'Por favor, descreva o problema a ser refinado.' });
       return;
     }
+
+    if (input.trim().length < 20) {
+      toast({ variant: 'destructive', title: 'Texto muito curto', description: 'Por favor, forneça mais detalhes para uma análise técnica precisa.' });
+      return;
+    }
+
     setIsLoading(true);
     setRefined(null);
     try {
