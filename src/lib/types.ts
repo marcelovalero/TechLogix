@@ -68,17 +68,24 @@ export type Comment = {
 export type AtaStatus = 'Informativo' | 'Concluído' | 'Pendente' | 'Em Andamento' | 'Cancelado' | 'Aberto';
 export type Ata = {
   id: EntityId;
+  tenantId?: string;
   date: string;
   project: EntityId;
   discipline: string[];
   subject: string;
   responsibles: EntityId[];
   status: AtaStatus;
-  contentOfficial?: string;
+  contentOfficial: string;
   contentStrategic?: string;
   hasStrategicAnalysis: boolean;
   isGenerated?: boolean;
   suggestedTasks?: SuggestedTask[];
+  createdAt?: string;
+  createdBy?: EntityId;
+  auditLog?: {
+    lastEditedBy: EntityId;
+    lastEditedAt: string;
+  };
 };
 
 export type TaskStatus = 'Aberto' | 'Em Andamento' | 'Concluído' | 'Cancelado' | 'Pendente' | 'Arquivado';
