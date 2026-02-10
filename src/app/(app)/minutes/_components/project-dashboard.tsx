@@ -60,7 +60,7 @@ export function ProjectDashboard({
   const [filter, setFilter] = useState<LogbookFilter>('pendentes');
   const [isReportOpen, setIsReportOpen] = useState(false);
   const [isPhotoReportOpen, setIsPhotoReportOpen] = useState(false);
-  const [timelineFilters, setTimelineFilters] = React.useState<string[]>(['all']);
+  const [timelineFilters, setTimelineFilters] = useState<string[]>(['all']);
 
   const projectTasks = tasks;
   const projectAtas = useMemo(() => allAtas.filter(a => a.project === project.nome), [allAtas, project.nome]);
@@ -301,5 +301,3 @@ export function ProjectDashboard({
     </>
   );
 }
-
-    
