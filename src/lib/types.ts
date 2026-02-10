@@ -510,3 +510,20 @@ export interface DailyReport {
   };
   occurrences: string; // Fatos relevantes, atrasos ou acidentes
 }
+
+// --- Checklists ---
+export type ChecklistType = 'PROJETO' | 'OBRA_FVS';
+
+export interface WorkChecklist {
+  id: string;
+  projectId: string;
+  type: 'OBRA_FVS';
+  serviceCategory: string; // Ex: Concretagem, Alvenaria, Impermeabilização
+  inspectorName: string;
+  status: 'APROVADO' | 'REPROVADO' | 'COM_RESSALVAS';
+  pdfUrl: string;
+  extractedData?: {
+    nonConformities: number;
+    completionRate: number;
+  };
+}

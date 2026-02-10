@@ -13,6 +13,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { storageService } from '@/services/storageService';
+import { WorkChecklistManager } from './_components/work-checklist-manager';
 
 export default function ChecklistsPage() {
   const { toast } = useToast();
@@ -108,10 +109,10 @@ export default function ChecklistsPage() {
                 onStatusChange={handleStatusChange}
             />
         </div>
-        <div className="lg:col-span-1">
+        <div className="lg:col-span-1 space-y-6">
             <Card>
                 <CardHeader>
-                    <CardTitle>Importar Checklists</CardTitle>
+                    <CardTitle>Importar Checklists de Projeto</CardTitle>
                     <CardDescription>
                         Importe uma lista de checklists a partir de um arquivo Excel (.xls, .xlsx).
                     </CardDescription>
@@ -133,6 +134,7 @@ export default function ChecklistsPage() {
                     </div>
                 </CardContent>
             </Card>
+            <WorkChecklistManager projectId="dummy-project-id" />
         </div>
       </div>
 
