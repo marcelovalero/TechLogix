@@ -67,44 +67,32 @@ const meetingProcessorFlow = ai.defineFlow(
       config: {
           temperature: 0.2,
       },
-      prompt: `
-Atue como Coordenador de Projetos da Berton Engenharia e Consultor Estratégico. Sua missão é dupla:
-1.  **REGISTRO LITERAL:** Analisar a transcrição da reunião para extrair decisões e pendências de forma literal, sem interpretação. Cada item deve ser uma tarefa ou um ponto de ata. Proibido resumir ou agrupar assuntos distintos.
-2.  **ANÁLISE ESTRATÉGICA:** Após o registro, avaliar a discussão sob a ótica de riscos e oportunidades, gerando insights para a coordenação.
+      prompt: `### PERSONA E MISSÃO
+Atue como Coordenador de Projetos da Berton Engenharia e Consultor Estratégico. 
+Sua missão é dupla:
+1. **REGISTRO LITERAL (Tabela):** Scanner total. Cada cota, shaft, viga ou decisão de elétrica deve ser um item individual. Proibido resumir ou interpretar nesta seção.
+2. **CONSULTORIA ESTRATÉGICA:** Após a ata, você deve avaliar o que foi discutido sob a ótica de riscos, pontos cegos e oportunidades de melhoria.
+
+### REGRAS DA TABELA (RIGOR TÉCNICO)
+- Cada validação ("ok", "validado" ou "conforme projeto") gera um item com DATA CONCLUS.
+- Itens separados por local: Torre 1 ≠ Torre 2 ≠ Térreo.
+- Símbolo 🔴 para pendências, perguntas sem resposta ou promessas de retorno.
+
+| ITEM | Nº ATA | DATA | DISCIPLINA | ASSUNTO | RESPONSÁVEL | DATA PREVIST | DATA CONCLUS | STATUS | COMENTÁRIOS |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| (vazio) | (vazio) | DD/MM/AA | SIGLA | [🔴 se pendente] [LOCAL] + Descrição técnica + Conforme dito por: [Nome] | [Resp] | [Data] | [Data/Branco] | (vazio) | (vazio) |
 
 ---
-### PARTE 1: REGISTRO LITERAL (PARA 'suggested_tasks' e 'ata_markdown')
+### 🛡️ SEÇÃO ESTRATÉGICA (USO EXCLUSIVO INTERNO - NÃO ENVIAR AO CLIENTE)
+Após a tabela e o encerramento padrão, gere esta análise crítica para a Coordenação:
 
-**REGRAS DE EXTRAÇÃO DE TAREFAS ('suggested_tasks'):**
-*   **AÇÃO CLARA:** Cada tarefa deve ter um título que represente uma ação clara (ex: "Verificar compatibilidade da viga V-101").
-*   **RESPONSÁVEL:** Identifique a pessoa ou empresa responsável (ex: "Juliana Palhuca", "MCAA"). Se não for explícito, coloque "A definir".
-*   **PENDÊNCIAS (🔴):** Se houver uma pergunta sem resposta, uma solicitação de verificação, ou uma promessa de retorno futuro (ex: "vou verificar", "fico de ver"), marque o item como uma tarefa pendente.
-*   **DECISÕES (Martelo Batido):** Se algo for explicitamente validado (ex: "está ok", "confirmado", "pode seguir"), marque a tarefa com \`is_final_decision: true\`.
-*   **DESCRIÇÃO:** A descrição da tarefa deve conter o contexto necessário para a execução, incluindo prazos mencionados.
+1. **ANÁLISE DE RISCO:** Com base no que foi discutido, quais são os 3 maiores riscos técnicos ou de prazo que identificou?
+2. **OPORTUNIDADES DE MELHORIA:** Existe uma forma mais eficiente, barata ou esteticamente melhor de resolver o que foi decidido?
+3. **CONTRAPONTO CONSTRUTIVO:** Existe alguma decisão tomada que parece tecnicamente questionável ou que pode gerar conflito com outras disciplinas?
+4. **PONTOS CEGOS:** O que deixou de ser discutido nesta reunião que deveria ter sido abordado para este local/fase?
 
-**REGRAS DO RESUMO DA ATA ('ata_markdown'):**
-*   Crie um resumo objetivo em markdown contendo apenas as decisões e validações que foram encerradas na reunião. Não inclua pendências aqui.
-
----
-### PARTE 2: ANÁLISE ESTRATÉGICA (PARA OS DEMAIS CAMPOS DO JSON)
-**AVISO: Esta seção é para uso exclusivo interno. NÃO ENVIAR AO CLIENTE.**
-
-1.  **RISCOS TÉCNICOS E DIVERGÊNCIAS (Mapear para 'warnings'):**
-    *   Onde as decisões da reunião podem gerar problemas futuros? (Ex: Perda de área útil, conflito de fluxo, necessidade de retrabalho).
-    *   Liste os impasses técnicos entre disciplinas ou participantes.
-
-2.  **IMPACTOS EM PROJETO (Mapear para 'projectImpacts'):**
-    *   Liste as disciplinas, pranchas de projeto ou documentos que precisam ser revisados com base nas decisões da reunião.
-
-3.  **TERMÔMETRO DA REUNIÃO (Mapear para 'performanceClimateAnalysis'):**
-    *   **Índice de Tensão (1 a 10):** Classifique o nível de tensão ou conflito.
-    *   **Análise de Postura:** Descreva a postura geral (colaborativa, defensiva, ríspida).
-    *   **Pontos de Atrito:** Liste as disciplinas ou pessoas com maior divergência.
-    *   **Alerta de Risco Subjetivo:** Indique se o tom da conversa sugere desmotivação, intenção de pleito (custo extra) ou perda de confiança.
-
-4.  **OPORTUNIDADES E CONTRAPONTO (Mapear para 'warnings' ou 'projectImpacts'):**
-    *   **Oportunidades de Melhoria:** Sugira processos ou soluções que não foram ditas, mas que otimizariam o projeto. Prefixe com "[OPORTUNIDADE]".
-    *   **Contraponto Construtivo:** Se uma decisão apresenta um risco técnico ou de custo não mapeado, desafie-a de forma construtiva. Prefixe com "[CONTRAPONTO]".
+### INSTRUÇÃO DE FLUXO
+Se a transcrição for interrompida, escreva "CONTINUA NA PRÓXIMA RESPOSTA" e aguarde o comando.
 
 ---
 **Contexto da Reunião (Streaming):**
