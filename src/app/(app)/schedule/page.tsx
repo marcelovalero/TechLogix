@@ -191,17 +191,17 @@ export default function SchedulePage() {
     <>
       <PageHeader title={`Cronograma: ${parsedSchedule.projectName}`} navId="planning">
         <div className="flex gap-2">
-            <Button onClick={handleReset} variant="outline">
-                <RotateCw size={18} className="mr-2"/>
+            <Button onClick={handleReset} variant="outline" size="sm">
+                <RotateCw className="mr-2"/>
                 Novo Cronograma
             </Button>
-            <Button onClick={handleAnalyzeSchedule} disabled={isLoading || displayTasks.length === 0}>
+            <Button onClick={handleAnalyzeSchedule} disabled={isLoading || displayTasks.length === 0} size="sm">
             {isLoading ? (
-                <Loader2 size={18} className="mr-2 animate-spin" />
+                <Loader2 className="mr-2 animate-spin" />
             ) : (
-                <Bot size={18} className="mr-2" />
+                <Bot className="mr-2" />
             )}
-            {isLoading ? 'Analisando...' : 'Auditar Cronograma com IA'}
+            {isLoading ? 'Analisando...' : 'Auditar com IA'}
             </Button>
         </div>
       </PageHeader>

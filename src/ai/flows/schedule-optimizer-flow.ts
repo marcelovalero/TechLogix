@@ -1,7 +1,7 @@
 'use server';
 
 import { ai } from '@/ai/genkit';
-import { z } from 'zod';
+import { z } from 'genkit';
 import { scheduleTasksSchema } from '@/lib/zod-schemas';
 
 const ScheduleOptimizerInputSchema = z.object({

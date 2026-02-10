@@ -141,14 +141,14 @@ export default function CommercialPage() {
     <>
       <PageHeader title="Gestão Comercial" navId="planning">
         <div className="flex gap-2">
-            <Button variant="outline" onClick={() => setIsGoNoGoOpen(true)}>
-                <Rocket size={18} className="mr-2" /> Análise Go/No-Go
+            <Button variant="outline" onClick={() => setIsGoNoGoOpen(true)} size="sm">
+                <Rocket className="mr-2" /> Análise Go/No-Go
             </Button>
-             <Button variant="outline" onClick={() => handleOpenEditPartnerDialog(null)}>
-                <Building size={18} className="mr-2" /> Novo Parceiro
+             <Button variant="outline" onClick={() => handleOpenEditPartnerDialog(null)} size="sm">
+                <Building className="mr-2" /> Novo Parceiro
             </Button>
-            <Button onClick={() => handleOpenEditProposalDialog(null)}>
-                <FilePlus size={18} className="mr-2" /> Nova Proposta
+            <Button onClick={() => handleOpenEditProposalDialog(null)} size="sm">
+                <FilePlus className="mr-2" /> Nova Proposta
             </Button>
         </div>
       </PageHeader>

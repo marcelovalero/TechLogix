@@ -40,8 +40,8 @@ export default function ProposalsPage() {
   return (
     <>
       <PageHeader title="Orçamentos" navId="planning">
-        <Button>
-          <FilePlus size={18} className="mr-2" />
+        <Button size="sm">
+          <FilePlus className="mr-2" />
           Novo Orçamento
         </Button>
       </PageHeader>
@@ -60,8 +60,8 @@ export default function ProposalsPage() {
                   <Card>
                     <div className="flex items-center justify-between p-4 border-b">
                         <h2 className="text-xl font-bold">{selectedBudget.projectName}</h2>
-                        <Button onClick={() => setIsEmailDialogOpen(true)}>
-                            <Mail size={18} className="mr-2"/>
+                        <Button onClick={() => setIsEmailDialogOpen(true)} size="sm">
+                            <Mail className="mr-2"/>
                             Enviar Proposta
                         </Button>
                     </div>

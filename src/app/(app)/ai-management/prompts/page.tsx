@@ -76,7 +76,7 @@ export default function PromptsPage() {
     <>
       <PageHeader title="Instruções de Trabalho" navId="ai-management">
         {canManage && (
-            <Button onClick={() => handleOpenEditDialog()}>
+            <Button onClick={() => handleOpenEditDialog()} size="sm">
                 <PlusCircle className="mr-2" />
                 Adicionar Instrução
             </Button>

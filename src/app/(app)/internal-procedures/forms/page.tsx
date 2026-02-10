@@ -20,8 +20,8 @@ export default function FormsPage() {
   return (
     <>
       <PageHeader title="Formulários" navId="internal-procedures">
-        <Button disabled>
-            <FilePlus size={18} className="mr-2" />
+        <Button disabled size="sm">
+            <FilePlus className="mr-2" />
             Novo Formulário
         </Button>
       </PageHeader>

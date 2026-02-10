@@ -50,7 +50,7 @@ const generateAtaPDF = (ata: Ata) => {
     
     doc.setFont("helvetica", "normal");
     doc.setFontSize(11);
-    const splitText = doc.splitTextToSize(ata.summary || 'N/A', pageWidth - 28);
+    const splitText = doc.splitTextToSize(ata.contentOfficial || 'N/A', pageWidth - 28);
     doc.text(splitText, 14, 60);
 
     // 3. Tabela de Pendências e Tarefas (Crítico para Autodoc)

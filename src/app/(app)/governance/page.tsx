@@ -55,7 +55,7 @@ export default function GovernancePage() {
   return (
     <>
       <PageHeader title="Governança de Projetos" navId="planning">
-        <Button onClick={handleAnalyze} disabled={isLoading}>
+        <Button onClick={handleAnalyze} disabled={isLoading} size="sm">
           {isLoading ? <Loader2 className="mr-2 animate-spin" /> : <Bot className="mr-2" />}
           Analisar Governança com IA
         </Button>

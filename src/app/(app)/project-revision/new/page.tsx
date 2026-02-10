@@ -148,7 +148,7 @@ export default function NewRevisionPage() {
             )}
           </CardContent>
           <CardFooter className="gap-2">
-             <Button onClick={handleAnalyze} disabled={isLoading || !file}>
+             <Button onClick={handleAnalyze} disabled={isLoading || !file} size="sm">
               {isLoading ? (
                 <Loader2 className="mr-2 animate-spin" />
               ) : (
@@ -156,7 +156,7 @@ export default function NewRevisionPage() {
               )}
               {isLoading ? 'Analisando PDF...' : 'Analisar Projeto'}
             </Button>
-            <Button variant="outline" onClick={handleReset} disabled={isLoading}>
+            <Button variant="outline" onClick={handleReset} disabled={isLoading} size="sm">
                 <RotateCw className="mr-2" />
                 Nova Análise
             </Button>

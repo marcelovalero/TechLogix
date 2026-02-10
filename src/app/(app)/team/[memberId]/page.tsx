@@ -50,7 +50,7 @@ export default function MemberProfilePage() {
   return (
     <>
       <PageHeader title="Perfil do Colaborador" navId="team">
-        <Button variant="outline" onClick={() => router.back()}>
+        <Button variant="outline" onClick={() => router.back()} size="sm">
           <ChevronLeft className="mr-2" />
           Voltar para Equipe
         </Button>
