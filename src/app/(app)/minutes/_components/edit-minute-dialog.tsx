@@ -36,13 +36,13 @@ interface EditMinuteDialogProps {
   onSave: (minute: Ata) => void;
 }
 
-const defaultMinute: Omit<Ata, 'id' | 'subject'> = {
+const defaultMinute: Omit<Ata, 'id' | 'subject' | 'hasStrategicAnalysis' | 'contentStrategic'> = {
   date: new Date().toISOString().split('T')[0],
   project: '',
   discipline: [],
   responsibles: [],
   status: 'Informativo',
-  summary: '',
+  contentOfficial: '',
 };
 
 const disciplineOptions = disciplines.map(d => d.name).sort((a,b) => a.localeCompare(b));
@@ -64,7 +64,7 @@ export function EditMinuteDialog({ open, onOpenChange, minute, onSave }: EditMin
     }
   }, [minute, open]);
 
-  const handleChange = (field: keyof Omit<Ata, 'id' | 'subject'>, value: any) => {
+  const handleChange = (field: keyof Omit<Ata, 'id' | 'subject' | 'hasStrategicAnalysis' | 'contentStrategic'>, value: any) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
   
@@ -122,6 +122,7 @@ export function EditMinuteDialog({ open, onOpenChange, minute, onSave }: EditMin
             ...formData,
             id: minute.id!,
             subject: validSubjects[0], // Only one subject when editing
+            hasStrategicAnalysis: minute.hasStrategicAnalysis || false,
         } as Ata;
         onSave(updatedMinute);
         toast({
@@ -135,6 +136,7 @@ export function EditMinuteDialog({ open, onOpenChange, minute, onSave }: EditMin
                 ...formData,
                 id: `ATA-MANUAL-${Date.now().toString().slice(-6)}-${index}`,
                 subject: subject,
+                hasStrategicAnalysis: false,
             } as Ata;
             onSave(newMinute);
         });
@@ -237,7 +239,7 @@ export function EditMinuteDialog({ open, onOpenChange, minute, onSave }: EditMin
           {/* Summary / Description */}
           <div className="space-y-2">
             <Label htmlFor="summary">Resumo (Conteúdo da Ata)</Label>
-            <Textarea id="summary" value={formData.summary || ''} onChange={(e) => handleChange('summary', e.target.value)} placeholder="Descreva o conteúdo da ata..."/>
+            <Textarea id="summary" value={formData.contentOfficial || ''} onChange={(e) => handleChange('contentOfficial', e.target.value)} placeholder="Descreva o conteúdo da ata..."/>
           </div>
         </div>
         <DialogFooter>

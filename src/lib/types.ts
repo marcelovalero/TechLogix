@@ -74,7 +74,9 @@ export type Ata = {
   subject: string;
   responsibles: EntityId[];
   status: AtaStatus;
-  summary?: string;
+  contentOfficial?: string;
+  contentStrategic?: string;
+  hasStrategicAnalysis: boolean;
   isGenerated?: boolean;
   suggestedTasks?: SuggestedTask[];
 };

@@ -67,7 +67,7 @@ export function CurationView({ result, ataToEdit, meetingId, onSaveAta, onSaveTa
   // Effect for non-live initial state
   useEffect(() => {
     if (!meetingId) {
-      const markdown = ataToEdit?.summary || result?.ata_markdown || '';
+      const markdown = ataToEdit?.contentOfficial || result?.ata_markdown || '';
       const tasks = ataToEdit?.suggestedTasks || result?.suggested_tasks || [];
       const warningsList = result?.warnings || null;
       const impactsList = result?.projectImpacts || null;
@@ -166,14 +166,28 @@ export function CurationView({ result, ataToEdit, meetingId, onSaveAta, onSaveTa
     
     const initialTasks = result?.suggested_tasks || ataToEdit?.suggestedTasks || [];
     
+    const strategicParts = [];
+    if (performanceClimate) {
+        strategicParts.push(`### Termômetro da Reunião\n- **Índice de Tensão:** ${performanceClimate.tensionIndex}/10\n- **Postura Geral:** ${performanceClimate.stanceAnalysis}\n- **Pontos de Atrito:** ${performanceClimate.frictionPoints.join(', ')}\n- **Risco Subjetivo:** ${performanceClimate.subjectiveRiskAlert || 'Nenhum'}`);
+    }
+    if (warnings && warnings.length > 0) {
+        strategicParts.push(`### Alertas e Divergências\n${warnings.map(w => `- ${w}`).join('\n')}`);
+    }
+    if (projectImpacts && projectImpacts.length > 0) {
+        strategicParts.push(`### Impactos em Projeto\n${projectImpacts.map(i => `- ${i}`).join('\n')}`);
+    }
+    const contentStrategic = strategicParts.join('\n\n');
+    
     const newAta: Ata = {
         id: ataToEdit?.id || meetingId || `ATA-AI-${uuidv4().substring(0, 8)}`,
         date: ataToEdit?.date || format(new Date(), 'yyyy-MM-dd'),
         project: ataToEdit?.project || "Reunião Processada por IA",
         discipline: ataToEdit?.discipline || ['IA Gerado'],
         subject: ataToEdit?.subject || `Ata da Reunião - Processada em ${format(new Date(), 'dd/MM/yyyy')}`,
-        summary: editedMarkdown,
-        responsibles: [...new Set(tasksToCreate.map(t => t.assignee))],
+        contentOfficial: editedMarkdown,
+        contentStrategic: contentStrategic,
+        hasStrategicAnalysis: contentStrategic.length > 0,
+        responsibles: [...new Set(tasksToCure.map(t => t.assignee))],
         status: 'Concluído',
         isGenerated: true,
         suggestedTasks: initialTasks,

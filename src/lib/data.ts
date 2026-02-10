@@ -276,7 +276,9 @@ export const atas: Ata[] = [
         subject: 'Alinhamento de cronograma do Projeto Legal (PL)',
         responsibles: ['CYRELA PRODUTO', 'Berton Engenharia'],
         status: 'Concluído',
-        summary: 'A emissão da revisão ARQ EP R00 deve ser mantida em 08/08 para não atrasar o PL. O desejo de adiantar a entrega do PL em 1 semana foi discutido, mas a data de 20/10 está mantida.',
+        contentOfficial: 'A emissão da revisão ARQ EP R00 deve ser mantida em 08/08 para não atrasar o PL. O desejo de adiantar a entrega do PL em 1 semana foi discutido, mas a data de 20/10 está mantida.',
+        contentStrategic: undefined,
+        hasStrategicAnalysis: false,
     },
     {
         id: 'ATA-MANUAL-002',
@@ -286,7 +288,9 @@ export const atas: Ata[] = [
         subject: 'Definição de acabamentos da sala',
         responsibles: ['Juliana Palhuca', 'Ana Carolina Passos'],
         status: 'Concluído',
-        summary: 'Cliente aprovou a cor "Céu de Inverno" para as paredes. O detalhe do cortineiro iluminado no forro de gesso foi confirmado e o projeto de arquitetura será ajustado.',
+        contentOfficial: 'Cliente aprovou a cor "Céu de Inverno" para as paredes. O detalhe do cortineiro iluminado no forro de gesso foi confirmado e o projeto de arquitetura será ajustado.',
+        contentStrategic: undefined,
+        hasStrategicAnalysis: false,
     },
     {
         id: 'ATA-IA-001',
@@ -296,7 +300,9 @@ export const atas: Ata[] = [
         subject: 'Ata da Reunião: Layout das Estações de Trabalho',
         responsibles: ['Berton Engenharia', 'Cyrela'],
         status: 'Pendente',
-        summary: 'A reunião discutiu a necessidade do layout finalizado das estações de trabalho para que a Berton possa prosseguir com o projeto de instalações elétricas e de dados. Foi definido que a Cyrela enviará o layout até 25/07. Uma nova tarefa foi criada no Logbook para rastrear esta pendência.',
+        contentOfficial: 'A reunião discutiu a necessidade do layout finalizado das estações de trabalho para que a Berton possa prosseguir com o projeto de instalações elétricas e de dados. Foi definido que a Cyrela enviará o layout até 25/07. Uma nova tarefa foi criada no Logbook para rastrear esta pendência.',
+        contentStrategic: 'Risco identificado: O prazo de 25/07 é apertado e pode impactar o início das instalações. Sugestão: Iniciar o projeto elétrico com um layout preliminar para adiantar o trabalho.',
+        hasStrategicAnalysis: true,
         isGenerated: true,
     }
 ];

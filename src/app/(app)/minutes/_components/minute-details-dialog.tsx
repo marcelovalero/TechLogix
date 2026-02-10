@@ -59,7 +59,7 @@ export function MinuteDetailsDialog({ open, onOpenChange, minute }: MinuteDetail
       
       doc.setFont("helvetica", "normal");
       doc.setFontSize(11);
-      const splitText = doc.splitTextToSize(minute.summary || 'Nenhum resumo fornecido.', pageWidth - 28);
+      const splitText = doc.splitTextToSize(minute.contentOfficial || 'Nenhum resumo fornecido.', pageWidth - 28);
       doc.text(splitText, 14, 60);
       let finalY = doc.getTextDimensions(splitText).h + 60;
 
@@ -84,7 +84,7 @@ export function MinuteDetailsDialog({ open, onOpenChange, minute }: MinuteDetail
             t.assignee,
             t.priority,
           ]),
-          headStyles: { fillColor: [41, 59, 95] }, // #293B5F
+          headStyles: { fillColor: [41, 128, 185] }, // #293B5F
           theme: 'striped',
         });
       }
@@ -129,10 +129,16 @@ export function MinuteDetailsDialog({ open, onOpenChange, minute }: MinuteDetail
 
           <div className="grid grid-cols-3 gap-6 mt-4 text-sm max-h-[60vh] overflow-y-auto pr-4">
               <div className="col-span-3 space-y-6">
-                  {minute.summary && (
+                  {minute.contentOfficial && (
                       <div>
                           <h4 className="font-semibold mb-2">Resumo</h4>
-                          <div className="prose prose-sm prose-invert max-w-none text-muted-foreground whitespace-pre-wrap">{minute.summary}</div>
+                          <div className="prose prose-sm prose-invert max-w-none text-muted-foreground whitespace-pre-wrap">{minute.contentOfficial}</div>
+                      </div>
+                  )}
+                   {minute.hasStrategicAnalysis && minute.contentStrategic && (
+                      <div className="mt-4">
+                          <h4 className="font-semibold mb-2 text-primary">Análise Estratégica (Uso Interno)</h4>
+                          <div className="prose prose-sm prose-invert max-w-none whitespace-pre-wrap bg-secondary/30 p-3 rounded-md border border-border/50 text-muted-foreground">{minute.contentStrategic}</div>
                       </div>
                   )}
               </div>
