@@ -70,3 +70,17 @@ export const RefineIssueOutputSchema = z.object({
   disciplines: z.array(z.string()).describe('Uma lista das siglas das disciplinas envolvidas no conflito (ex: ["EST", "HID"]).')
 });
 export type RefineIssueOutput = z.infer<typeof RefineIssueOutputSchema>;
+
+
+// Schemas for Text Refiner Flow
+export const TextRefinerInputSchema = z.object({
+  userInput: z.string().describe("O texto bruto a ser refinado."),
+});
+export type TextRefinerInput = z.infer<typeof TextRefinerInputSchema>;
+
+export const TextRefinerOutputSchema = z.object({
+  refinedText: z.string().describe("texto corrigido"),
+  technicalSuggestion: z.string().describe("sugestão de solução"),
+  detectedSeverity: z.enum(["BAIXA", "MEDIA", "ALTA"]).describe("severidade detectada"),
+});
+export type TextRefinerOutput = z.infer<typeof TextRefinerOutputSchema>;

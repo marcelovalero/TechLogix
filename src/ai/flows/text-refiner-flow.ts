@@ -2,18 +2,12 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
-
-export const TextRefinerInputSchema = z.object({
-  userInput: z.string().describe("O texto bruto a ser refinado."),
-});
-
-export const TextRefinerOutputSchema = z.object({
-  refinedText: z.string().describe("texto corrigido"),
-  technicalSuggestion: z.string().describe("sugestão de solução"),
-  detectedSeverity: z.enum(["BAIXA", "MEDIA", "ALTA"]).describe("severidade detectada"),
-});
-
-export type TextRefinerOutput = z.infer<typeof TextRefinerOutputSchema>;
+import {
+  TextRefinerInputSchema,
+  type TextRefinerInput,
+  TextRefinerOutputSchema,
+  type TextRefinerOutput,
+} from '@/lib/zod-schemas';
 
 
 const textRefinerFlow = ai.defineFlow(
@@ -50,6 +44,6 @@ const textRefinerFlow = ai.defineFlow(
   }
 );
 
-export async function refineText(input: z.infer<typeof TextRefinerInputSchema>): Promise<TextRefinerOutput> {
+export async function refineText(input: TextRefinerInput): Promise<TextRefinerOutput> {
   return textRefinerFlow(input);
 }
