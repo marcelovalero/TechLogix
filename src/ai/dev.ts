@@ -11,3 +11,4 @@ import '@/ai/flows/schedule-auditor-flow.ts';
 import '@/ai/flows/governance-analyst-flow.ts';
 import '@/ai/flows/schedule-optimizer-flow.ts';
 import '@/ai/flows/issue-refiner-flow.ts';
+import '@/ai/flows/text-refiner-flow.ts';

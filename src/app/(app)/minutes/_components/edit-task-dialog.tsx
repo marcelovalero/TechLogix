@@ -25,18 +25,20 @@ import { Textarea } from '@/components/ui/textarea';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Checkbox } from '@/components/ui/checkbox';
-import type { Task, TaskPriority, TeamMember, Assignee } from '@/lib/types';
+import type { Task, TaskPriority, TeamMember, Assignee, Comment } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { PlusCircle, ChevronDown, Upload, X, Tag, CalendarIcon, User2, AlertCircle, Paperclip, Ruler, ChevronsUpDown } from 'lucide-react';
 import { disciplines, teamMembers } from '@/lib/data';
 import { ImageUploader } from '@/components/ui/image-uploader';
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from '@/components/ui/collapsible';
+import { RefinementModal } from './refinement-modal';
 
 interface EditTaskDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   task?: Task | null;
   onSave: (task: Task) => void;
+  allTasks: Task[];
 }
 
 const defaultTask: Omit<Task, 'id' | 'status' | 'comments' | 'origin'> = {
@@ -54,9 +56,11 @@ const defaultTask: Omit<Task, 'id' | 'status' | 'comments' | 'origin'> = {
 const disciplineOptions = disciplines.map(d => d.name).sort((a,b) => a.localeCompare(b));
 const teamMemberOptions = teamMembers;
 
-export function EditTaskDialog({ open, onOpenChange, task, onSave }: EditTaskDialogProps) {
+export function EditTaskDialog({ open, onOpenChange, task, onSave, allTasks }: EditTaskDialogProps) {
   const { toast } = useToast();
   const [formData, setFormData] = React.useState<Partial<Omit<Task, 'id' | 'status' | 'comments'>>>(defaultTask);
+  const [isRefinementModalOpen, setIsRefinementModalOpen] = React.useState(false);
+  const [rawDataForRefinement, setRawDataForRefinement] = React.useState<{ text: string; project: string } | null>(null);
   
   React.useEffect(() => {
     if (open) {
@@ -125,6 +129,28 @@ export function EditTaskDialog({ open, onOpenChange, task, onSave }: EditTaskDia
     });
   };
 
+  const isEditing = !!task;
+
+  const saveTask = (refinedData?: { subject?: string; priority?: TaskPriority; summary?: string }) => {
+    const finalFormData = { ...formData, ...refinedData };
+    
+    const newTask: Task = {
+      id: task?.id || `TSK-${Date.now()}`,
+      status: task?.status || 'Aberto',
+      comments: task?.comments || [],
+      ...defaultTask,
+      ...finalFormData,
+      origin: task?.origin || 'manual',
+    } as Task;
+
+    onSave(newTask);
+    toast({
+        title: task ? 'Tarefa Atualizada' : 'Tarefa Adicionada',
+        description: `A tarefa foi salva com sucesso.`,
+    });
+    onOpenChange(false);
+  }
+
   const handleSave = () => {
     if (!formData.subject || !formData.project || !formData.date) {
       toast({
@@ -135,26 +161,48 @@ export function EditTaskDialog({ open, onOpenChange, task, onSave }: EditTaskDia
       return;
     }
 
-    const newTask: Task = {
-      id: task?.id || `TSK-${Date.now()}`,
-      status: task?.status || 'Aberto',
-      comments: task?.comments || [],
-      ...defaultTask,
-      ...formData,
-      origin: task?.origin || 'manual',
-    } as Task;
-
-    onSave(newTask);
-    toast({
-        title: task ? 'Tarefa Atualizada' : 'Tarefa Adicionada',
-        description: `A tarefa foi salva com sucesso.`,
-    });
-    onOpenChange(false);
+    if (!isEditing && formData.subject && formData.subject.length > 20) {
+      setRawDataForRefinement({ text: formData.subject, project: formData.project });
+      setIsRefinementModalOpen(true);
+    } else {
+      saveTask();
+    }
   };
 
-  const isEditing = !!task;
+  const handleRefinementFinalize = (decision: 'CREATE_NEW' | 'UPDATE_SIMILAR' | 'CANCEL', data: { refinedText?: string; detectedSeverity?: TaskPriority; taskIdToUpdate?: string; }) => {
+    setIsRefinementModalOpen(false);
+    setRawDataForRefinement(null);
+
+    if (decision === 'CANCEL') return;
+    
+    if (decision === 'CREATE_NEW') {
+        saveTask({ subject: data.refinedText, priority: data.detectedSeverity });
+    } else if (decision === 'UPDATE_SIMILAR' && data.taskIdToUpdate) {
+        const taskToUpdate = allTasks.find(t => t.id === data.taskIdToUpdate);
+        if (taskToUpdate) {
+            const newComment: Comment = {
+                id: `CM-ATA-${Date.now()}`,
+                author: teamMembers[0], // Mock current user
+                date: new Date().toISOString(),
+                text: `[ADENDO ASSISTIDO PELA IA]\nTexto Original: "${rawDataForRefinement?.text}"\n\nTexto Adicionado: ${data.refinedText}`
+            };
+            const updatedTask = {
+                ...taskToUpdate,
+                comments: [...(taskToUpdate.comments || []), newComment],
+            };
+            onSave(updatedTask);
+            toast({
+                title: 'Tarefa Mesclada',
+                description: `As novas informações foram adicionadas como um comentário na tarefa #${data.taskIdToUpdate.substring(0,6)}...`,
+            });
+            onOpenChange(false);
+        }
+    }
+  };
+
 
   return (
+    <>
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl">
         <DialogHeader>
@@ -331,5 +379,17 @@ export function EditTaskDialog({ open, onOpenChange, task, onSave }: EditTaskDia
         </DialogFooter>
       </DialogContent>
     </Dialog>
+    {isRefinementModalOpen && rawDataForRefinement && (
+        <RefinementModal
+          rawText={rawDataForRefinement.text}
+          projectId={rawDataForRefinement.project}
+          existingTasks={allTasks}
+          onFinalize={handleRefinementFinalize}
+          onMerge={(originalTask, newData) => {
+             handleRefinementFinalize('UPDATE_SIMILAR', { taskIdToUpdate: originalTask.id, refinedText: newData.refinedText });
+          }}
+        />
+      )}
+    </>
   );
 }

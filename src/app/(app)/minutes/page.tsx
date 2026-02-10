@@ -4,7 +4,7 @@ import * as React from 'react';
 import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { tasks as initialTasks, atas as initialAtas, teamMembers as initialTeamMembers } from '@/lib/data';
-import type { Task, TaskStatus, Ata, Assignee, MeetingProcessingResult, TeamMember, PortfolioProject } from '@/lib/types';
+import type { Task, TaskStatus, Ata, Assignee, MeetingProcessingResult, TeamMember, PortfolioProject, Comment, TaskPriority } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { PlusCircle, NotebookPen, Bell, Video } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
@@ -328,7 +328,7 @@ export default function LogbookPage() {
         <TaskDialog open={!!taskToView} onOpenChange={(open) => !open && setTaskToView(null)} task={taskToView} onEdit={handleEditTaskFromDialog} onDelete={handleDeleteTaskFromDialog} onUpdateTask={handleUpdateTask} onArchiveTask={handleArchiveTask} />
         <MinuteDetailsDialog open={!!ataToView} onOpenChange={(open) => !open && setAtaToView(null)} minute={ataToView} />
         <EditMinuteDialog open={isEditAtaOpen} onOpenChange={(open) => { if(!open) setAtaToEdit(null); setIsEditAtaOpen(open); }} minute={ataToEdit} onSave={handleSaveAta} />
-        <EditTaskDialog open={isEditTaskOpen} onOpenChange={(open) => {if(!open) setTaskToEdit(null); setIsEditTaskOpen(open);}} task={taskToEdit} onSave={handleSaveTask} />
+        <EditTaskDialog open={isEditTaskOpen} onOpenChange={(open) => {if(!open) setTaskToEdit(null); setIsEditTaskOpen(open);}} task={taskToEdit} onSave={handleSaveTask} allTasks={tasks} />
         <EditMemberDialog open={isEditMemberOpen} onOpenChange={setIsEditMemberOpen} member={memberToEdit} onSave={handleSaveMember} />
     </>;
   }
@@ -422,6 +422,7 @@ export default function LogbookPage() {
         }}
         task={taskToEdit}
         onSave={handleSaveTask}
+        allTasks={tasks}
       />
 
        <EditMinuteDialog
