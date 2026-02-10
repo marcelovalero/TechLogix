@@ -7,14 +7,14 @@ import { cn } from '@/lib/utils';
 import { Check, X, Minus } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Label } from '@/components/ui/label';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 
-interface ChecklistViewProps {
-  checklists: Checklist[];
-  disciplines: DisciplineInfo[];
-  onStatusChange: (checklistId: string, newStatus: ChecklistItemStatus) => void;
-}
-
-const ChecklistItem = ({ item, onStatusChange }: { item: Checklist, onStatusChange: ChecklistViewProps['onStatusChange'] }) => {
+const ChecklistItem = ({ item, onStatusChange }: { item: Checklist, onStatusChange: (checklistId: string, newStatus: ChecklistItemStatus) => void }) => {
   const getStatusClass = (status: ChecklistItemStatus) => {
     switch (status) {
       case 'checked': return 'text-muted-foreground line-through';
@@ -103,39 +103,34 @@ export function ChecklistView({ checklists, disciplines, onStatusChange }: Check
 
   return (
     <TooltipProvider>
-      <Card>
-        <CardHeader>
-          <CardTitle>Checklists de Disciplinas</CardTitle>
-          <CardDescription>
-            Acompanhe a verificação dos itens essenciais de cada disciplina.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          {sortedDisciplines.map((discipline) => {
-            const items = groupedChecklists[discipline.id];
-            const bgColor = discipline.color ? discipline.color.replace('hsl(', 'hsla(').replace(')', ', 0.15)') : undefined;
-
-            return (
-              <div key={discipline.id}>
-                <div className="flex items-center gap-3 p-3 rounded-t-lg" style={{ backgroundColor: bgColor }}>
-                  {discipline && (
-                    <span className="w-4 h-4 rounded-full" style={{ backgroundColor: discipline.color }} />
-                  )}
-                  <h3 className="font-bold text-lg text-foreground/90">{(discipline.name).toUpperCase()}</h3>
-                  <span className="text-sm font-normal text-muted-foreground bg-background/50 h-6 w-6 flex items-center justify-center rounded-full">
-                    {items.length}
-                  </span>
-                </div>
-                <div className="divide-y divide-border/30 border border-t-0 rounded-b-lg">
-                  {items.map(item => (
-                    <ChecklistItem key={item.id} item={item} onStatusChange={onStatusChange} />
-                  ))}
-                </div>
-              </div>
-            );
-          })}
-        </CardContent>
-      </Card>
+      <Accordion type="single" collapsible className="w-full space-y-4">
+        {sortedDisciplines.map((discipline) => {
+          const items = groupedChecklists[discipline.id];
+          
+          return (
+            <AccordionItem value={discipline.id} key={discipline.id} className="border-border/30 rounded-lg border bg-card overflow-hidden">
+                <AccordionTrigger className="p-3 hover:no-underline hover:bg-muted/50">
+                    <div className="flex items-center gap-3">
+                        {discipline && (
+                            <span className="w-4 h-4 rounded-full" style={{ backgroundColor: discipline.color }} />
+                        )}
+                        <h3 className="font-bold text-lg text-foreground/90">{discipline.name.toUpperCase()}</h3>
+                        <span className="text-sm font-normal text-muted-foreground bg-background/50 h-6 w-6 flex items-center justify-center rounded-full">
+                            {items.length}
+                        </span>
+                    </div>
+                </AccordionTrigger>
+                <AccordionContent>
+                    <div className="divide-y divide-border/30 border-t border-border/30">
+                        {items.map(item => (
+                            <ChecklistItem key={item.id} item={item} onStatusChange={onStatusChange} />
+                        ))}
+                    </div>
+                </AccordionContent>
+            </AccordionItem>
+          );
+        })}
+      </Accordion>
     </TooltipProvider>
   );
 }

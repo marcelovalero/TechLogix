@@ -5,7 +5,7 @@ import { PageHeader } from '@/components/page-header';
 import { ChecklistView } from './_components/checklist-view';
 import { checklists as initialChecklists, disciplines as initialDisciplines } from '@/lib/data';
 import { Button } from '@/components/ui/button';
-import { ListChecks, PlusCircle, Upload } from 'lucide-react';
+import { ListChecks, PlusCircle, Upload, HardHat, Layers } from 'lucide-react';
 import type { Checklist, DisciplineInfo, ChecklistItemStatus } from '@/lib/types';
 import { EditDisciplineDialog } from './_components/edit-discipline-dialog';
 import { EditChecklistDialog } from './_components/edit-checklist-dialog';
@@ -14,6 +14,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { storageService } from '@/services/storageService';
 import { WorkChecklistManager } from './_components/work-checklist-manager';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
 
 export default function ChecklistsPage() {
   const { toast } = useToast();
@@ -96,47 +98,63 @@ export default function ChecklistsPage() {
             </Button>
             <Button onClick={() => setIsChecklistDialogOpen(true)}>
                 <PlusCircle className="mr-2 h-4 w-4" />
-                Adicionar Item
+                Adicionar Item de Projeto
             </Button>
         </div>
       </PageHeader>
       
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2">
-            <ChecklistView 
-                checklists={checklists} 
-                disciplines={disciplines}
-                onStatusChange={handleStatusChange}
-            />
-        </div>
-        <div className="lg:col-span-1 space-y-6">
-            <Card>
-                <CardHeader>
-                    <CardTitle>Importar Checklists de Projeto</CardTitle>
-                    <CardDescription>
-                        Importe uma lista de checklists a partir de um arquivo Excel (.xls, .xlsx).
-                    </CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <div className="flex flex-col items-center justify-center space-y-4 rounded-lg border-2 border-dashed border-border p-8 text-center">
-                        <Upload className="h-12 w-12 text-muted-foreground" />
-                        <p className="text-sm text-muted-foreground">Arraste e solte seu arquivo aqui ou clique para selecionar.</p>
-                        <Input 
-                            id="file-upload" 
-                            type="file" 
-                            className="sr-only" 
-                            accept=".xls,.xlsx"
-                            onChange={handleFileUpload}
-                        />
-                        <Button asChild variant="outline">
-                            <label htmlFor="file-upload">Selecionar Arquivo</label>
-                        </Button>
-                    </div>
-                </CardContent>
-            </Card>
-            <WorkChecklistManager projectId="dummy-project-id" />
-        </div>
-      </div>
+      <Tabs defaultValue="projects" className="w-full">
+        <TabsList className="grid w-full grid-cols-2">
+          <TabsTrigger value="projects">
+            <Layers className="mr-2"/>
+            Checklists de Projetos (Escritório)
+          </TabsTrigger>
+          <TabsTrigger value="fvs">
+            <HardHat className="mr-2"/>
+            Checklists de Obra (FVS)
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent value="projects" className="mt-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="lg:col-span-2">
+                <ChecklistView 
+                    checklists={checklists} 
+                    disciplines={disciplines}
+                    onStatusChange={handleStatusChange}
+                />
+            </div>
+            <div className="lg:col-span-1">
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Importar Checklists de Projeto</CardTitle>
+                        <CardDescription>
+                            Importe uma lista de checklists a partir de um arquivo Excel (.xls, .xlsx).
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="flex flex-col items-center justify-center space-y-4 rounded-lg border-2 border-dashed border-border p-8 text-center">
+                            <Upload className="h-12 w-12 text-muted-foreground" />
+                            <p className="text-sm text-muted-foreground">Arraste e solte seu arquivo aqui ou clique para selecionar.</p>
+                            <Input 
+                                id="file-upload" 
+                                type="file" 
+                                className="sr-only" 
+                                accept=".xls,.xlsx"
+                                onChange={handleFileUpload}
+                            />
+                            <Button asChild variant="outline">
+                                <label htmlFor="file-upload">Selecionar Arquivo</label>
+                            </Button>
+                        </div>
+                    </CardContent>
+                </Card>
+            </div>
+          </div>
+        </TabsContent>
+        <TabsContent value="fvs" className="mt-6">
+          <WorkChecklistManager projectId="dummy-project-id" />
+        </TabsContent>
+      </Tabs>
 
 
       <EditDisciplineDialog

@@ -26,43 +26,39 @@ export function WorkChecklistManager({ projectId }: { projectId: string }) {
   ];
 
   return (
-    <Card className="mt-6">
-      <CardHeader>
-        <CardTitle className="text-amber-500 flex items-center gap-2">
-            <span>🏗️</span>
-            Módulo de Checklists de Obra (FVS)
-        </CardTitle>
-        <CardDescription>
-            Upload de fichas de verificação física e conformidade de execução.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-6">
-        <div className="border-2 border-dashed border-border rounded-lg p-8 bg-card/50 text-center hover:border-primary/50 transition-all cursor-pointer">
-          <input type="file" className="hidden" id="fvs-upload" accept="application/pdf" />
-          <label htmlFor="fvs-upload" className="cursor-pointer flex flex-col items-center">
-            <div className="text-4xl mb-2">📄</div>
-            <span className="text-sm font-semibold text-foreground">Subir PDF de Checklist de Campo (FVS)</span>
-            <p className="text-xs text-muted-foreground mt-1">A IA processará automaticamente os itens de conformidade.</p>
-          </label>
+    <div className="space-y-6">
+        <div className="bg-health-warning/5 border border-health-warning/20 p-4 rounded-xl">
+            <h3 className="text-xs font-bold text-health-warning uppercase flex items-center gap-2">
+                <span>🏗️</span> Módulo de Checklists de Obra (FVS)
+            </h3>
+            <p className="text-[10px] text-muted-foreground">Upload de fichas de verificação física e conformidade de execução.</p>
         </div>
 
-        <div className="space-y-2">
-           <h4 className="text-sm font-semibold text-muted-foreground">Checklists Recentes</h4>
+        <div className="border-2 border-dashed border-border rounded-2xl p-8 bg-card text-center hover:border-primary/50 transition-all cursor-pointer">
+            <input type="file" className="hidden" id="fvs-upload" accept="application/pdf" />
+            <label htmlFor="fvs-upload" className="cursor-pointer">
+            <div className="text-2xl mb-2">📄</div>
+            <span className="text-xs font-bold text-foreground">Subir PDF de Checklist de Campo (FVS)</span>
+            <p className="text-[9px] text-muted-foreground mt-1">A IA processará automaticamente os itens de conformidade.</p>
+            </label>
+        </div>
+
+        <div className="space-y-3">
+            <h4 className="text-sm font-semibold text-muted-foreground">Checklists Recentes</h4>
             {checklists.map(checklist => (
-                <div key={checklist.id} className="bg-secondary p-3 rounded-lg flex justify-between items-center">
+                <div key={checklist.id} className="bg-card border border-border/50 p-3 rounded-lg flex justify-between items-center">
                     <div>
-                        <p className="text-sm font-medium text-foreground">{checklist.name}</p>
-                        <p className="text-[10px] text-muted-foreground uppercase">Inspeção: {checklist.date} | Resp: {checklist.inspector}</p>
+                        <p className="text-xs font-bold text-foreground">{checklist.name}</p>
+                        <p className="text-[9px] text-muted-foreground uppercase">Inspeção: {checklist.date} | Resp: {checklist.inspector}</p>
                     </div>
                     <span className={`px-2 py-1 text-[9px] font-black rounded ${
                         checklist.status === 'APROVADO' ? 'bg-green-500/10 text-green-500' : 'bg-yellow-500/10 text-yellow-500'
                     }`}>
-                        {checklist.status}
+                        {checklist.status.replace('_', ' ')}
                     </span>
                 </div>
             ))}
         </div>
-      </CardContent>
-    </Card>
+    </div>
   );
 }
