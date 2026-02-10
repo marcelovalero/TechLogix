@@ -1,23 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal } from 'lucide-react';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+import { Input } from '@/components/ui/input';
+import { Save, Trash2, Zap } from 'lucide-react';
+import type { AIIntegration } from '@/lib/types';
+import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
+import { Badge } from '@/components/ui/badge';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -27,113 +17,94 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
+} from "@/components/ui/alert-dialog";
 
-import type { AIIntegration, AIIntegrationStatus } from '@/lib/types';
-import { useToast } from '@/hooks/use-toast';
-import { cn } from '@/lib/utils';
-
-interface AIIntegrationsTableProps {
+interface AIIntegrationsProps {
   integrations: AIIntegration[];
-  onEdit: (integration: AIIntegration) => void;
-  onStatusChange: (id: string, status: AIIntegrationStatus) => void;
+  onUpdateConfig: (id: string, config: Partial<AIIntegration['config']>) => void;
   onDelete: (id: string) => void;
 }
 
-export function AIIntegrationsTable({ integrations, onEdit, onStatusChange, onDelete }: AIIntegrationsTableProps) {
+export function AIIntegrationsTable({ integrations, onUpdateConfig, onDelete }: AIIntegrationsProps) {
   const { toast } = useToast();
-  const [isAlertOpen, setIsAlertOpen] = useState(false);
+  const [apiKeys, setApiKeys] = useState<Record<string, string>>({});
   const [integrationToDelete, setIntegrationToDelete] = useState<AIIntegration | null>(null);
 
-  const handleStatusToggle = (id: string, currentStatus: AIIntegrationStatus) => {
-    let newStatus: AIIntegrationStatus = 'Inativa';
-    if (currentStatus === 'Inativa') newStatus = 'Configurada';
-    if (currentStatus === 'Configurada') newStatus = 'Ativa';
-    if (currentStatus === 'Ativa') newStatus = 'Inativa';
-    
-    onStatusChange(id, newStatus);
-    toast({
-      title: 'Status Atualizado',
-      description: `Status da integração alterado para ${newStatus}.`,
-    });
+  const handleKeyChange = (id: string, value: string) => {
+    setApiKeys(prev => ({ ...prev, [id]: value }));
   };
+
+  const handleSave = (id: string) => {
+    if (apiKeys[id] && apiKeys[id].trim()) {
+        onUpdateConfig(id, { apiKey: apiKeys[id] });
+        setApiKeys(prev => ({...prev, [id]: ''})); // Clear input after save
+    } else {
+        toast({ variant: 'destructive', title: 'Nenhuma chave inserida', description: 'Digite uma nova chave de API para salvar.' });
+    }
+  };
+
+  const handleTest = (id: string) => {
+    toast({
+      title: 'Teste de Conexão',
+      description: 'Esta funcionalidade será implementada em uma próxima etapa.',
+    });
+  }
 
   const confirmDelete = (integration: AIIntegration) => {
     setIntegrationToDelete(integration);
-    setIsAlertOpen(true);
   };
 
   const handleDelete = () => {
     if (integrationToDelete) {
       onDelete(integrationToDelete.id);
-      setIsAlertOpen(false);
       setIntegrationToDelete(null);
     }
   }
-  
-  const statusClasses: Record<AIIntegrationStatus, string> = {
-    'Ativa': 'bg-health-good/20 text-health-good-foreground border-health-good/30',
-    'Configurada': 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30',
-    'Inativa': 'bg-muted/50 text-muted-foreground border-border',
-  };
 
   return (
     <>
-      <div className="rounded-md border border-border/50">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Nome</TableHead>
-              <TableHead>Tipo</TableHead>
-              <TableHead>Categoria</TableHead>
-              <TableHead>Método</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead className="text-right">Ações</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
+    <div className="space-y-3">
+        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,0.5fr)] items-center px-4 py-2 text-xs font-semibold text-muted-foreground">
+            <span>Provedor</span>
+            <span>API Key</span>
+            <span className="text-right">Ações</span>
+        </div>
+        <div className="border rounded-lg divide-y">
             {integrations.map((integration) => (
-              <TableRow key={integration.id}>
-                <TableCell className="font-medium">{integration.name}</TableCell>
-                <TableCell className="text-muted-foreground">{integration.type}</TableCell>
-                <TableCell className="text-muted-foreground">{integration.category}</TableCell>
-                <TableCell className="text-muted-foreground">
-                  <Badge variant="outline">{integration.accessMethod.toUpperCase()}</Badge>
-                </TableCell>
-                <TableCell>
-                  <div 
-                      onClick={() => handleStatusToggle(integration.id, integration.status)} 
-                      className="cursor-pointer"
-                    >
-                    <Badge className={cn('capitalize', statusClasses[integration.status])}>
-                      {integration.status}
-                    </Badge>
-                  </div>
-                </TableCell>
-                <TableCell className="text-right">
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" className="h-8 w-8 p-0">
-                        <MoreHorizontal className="h-4 w-4" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem onClick={() => onEdit(integration)}>
-                        Editar Configuração
-                      </DropdownMenuItem>
-                      <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => confirmDelete(integration)}>
-                        Remover Integração
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </TableCell>
-              </TableRow>
+                <div key={integration.id} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,0.5fr)] items-center p-4 gap-4">
+                    <div className="flex items-center gap-2 truncate">
+                        <span className={cn(
+                            'h-2.5 w-2.5 rounded-full flex-shrink-0',
+                            integration.status === 'Ativa' ? 'bg-green-500' : 'bg-yellow-500'
+                        )} />
+                        <span className="font-medium truncate">{integration.name}</span>
+                        {integration.notes?.includes('Padrão') && <Badge variant="outline">Padrão</Badge>}
+                    </div>
+                    <div>
+                        <Input 
+                            type="password"
+                            placeholder={integration.config?.apiKey ? 'Chave configurada ✓ (digite nova para substituir)' : 'Nenhuma chave configurada'}
+                            value={apiKeys[integration.id] || ''}
+                            onChange={(e) => handleKeyChange(integration.id, e.target.value)}
+                        />
+                    </div>
+                    <div className="flex justify-end items-center">
+                         <Button variant="ghost" size="icon" onClick={() => handleTest(integration.id)} title="Testar Conexão">
+                            <Zap className="h-4 w-4 text-yellow-400" />
+                        </Button>
+                        <Button variant="ghost" size="icon" onClick={() => handleSave(integration.id)} title="Salvar Chave">
+                            <Save className="h-4 w-4" />
+                        </Button>
+                        <Button variant="ghost" size="icon" onClick={() => confirmDelete(integration)} title="Excluir" className="text-destructive hover:text-destructive">
+                            <Trash2 className="h-4 w-4" />
+                        </Button>
+                    </div>
+                </div>
             ))}
-          </TableBody>
-        </Table>
-      </div>
-
-       <AlertDialog open={isAlertOpen} onOpenChange={setIsAlertOpen}>
+        </div>
+    </div>
+    
+     <AlertDialog open={!!integrationToDelete} onOpenChange={() => setIntegrationToDelete(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Você tem certeza?</AlertDialogTitle>

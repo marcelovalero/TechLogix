@@ -4,23 +4,21 @@ import { useState, useEffect } from 'react';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { PlusCircle } from 'lucide-react';
+import { PlusCircle, Plug, Waypoints, DollarSign } from 'lucide-react';
 import { aiIntegrations as initialIntegrations } from '@/lib/data';
-import type { AIIntegration, AIIntegrationStatus } from '@/lib/types';
+import type { AIIntegration } from '@/lib/types';
 import { AIIntegrationsTable } from './_components/ai-integrations-table';
 import { EditAIIntegrationDialog } from './_components/edit-ai-integration-dialog';
-import { AIOrchestratorCard } from './_components/ai-orchestrator-card';
 import { useToast } from '@/hooks/use-toast';
-import { AICuratorCard } from './_components/ai-curator-card';
 import { storageService } from '@/services/storageService';
+import { cn } from '@/lib/utils';
 
 export default function AImanagementPage() {
   const [integrations, setIntegrations] = useState<AIIntegration[]>(initialIntegrations);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [selectedIntegration, setSelectedIntegration] = useState<AIIntegration | null>(null);
+  const [activeTab, setActiveTab] = useState('providers');
   const { toast } = useToast();
 
-  // Load state from localStorage on initial render
   useEffect(() => {
     const storedIntegrations = storageService.get<AIIntegration[]>('aiIntegrationsData');
     if (storedIntegrations) {
@@ -28,14 +26,11 @@ export default function AImanagementPage() {
     }
   }, []);
 
-  // Save state to localStorage whenever it changes
   useEffect(() => {
     storageService.save('aiIntegrationsData', integrations);
   }, [integrations]);
 
-
-  const handleOpenDialog = (integration: AIIntegration | null = null) => {
-    setSelectedIntegration(integration);
+  const handleOpenDialog = () => {
     setIsDialogOpen(true);
   };
 
@@ -48,13 +43,17 @@ export default function AImanagementPage() {
       return [...prev, integration];
     });
   };
-  
-  const handleStatusChange = (id: string, status: AIIntegrationStatus) => {
-    setIntegrations(prev =>
-      prev.map(i => (i.id === id ? { ...i, status } : i))
-    );
-  };
 
+  const handleUpdateConfig = (id: string, newConfig: Partial<AIIntegration['config']>) => {
+    setIntegrations(prev =>
+      prev.map(i => (i.id === id ? { ...i, config: { ...i.config, ...newConfig }, status: newConfig.apiKey ? 'Ativa' : 'Configurada' } : i))
+    );
+    toast({
+        title: 'Chave Salva',
+        description: 'A chave de API foi salva. Teste a conexão para garantir que está funcionando.',
+    });
+  };
+  
   const handleDeleteIntegration = (id: string) => {
     setIntegrations(prev => prev.filter(i => i.id !== id));
     toast({
@@ -63,41 +62,74 @@ export default function AImanagementPage() {
     });
   };
 
+  const NavButton = ({ id, label, icon: Icon, disabled }: { id: string; label: string; icon: React.ElementType, disabled?: boolean }) => (
+    <Button
+        variant={activeTab === id ? 'secondary' : 'ghost'}
+        className="w-full justify-start"
+        onClick={() => setActiveTab(id)}
+        disabled={disabled}
+    >
+        <Icon className="mr-3 h-5 w-5" />
+        {label}
+    </Button>
+  );
+
   return (
     <>
-      <PageHeader title="Configurações do Assistente" navId="ai-management">
-        <Button onClick={() => handleOpenDialog()}>
-          <PlusCircle className="mr-2" />
-          Adicionar Assistente
-        </Button>
-      </PageHeader>
+      <PageHeader title="Inteligência Artificial" navId="" />
+      <p className="text-muted-foreground -mt-8 mb-6 max-w-2xl">
+        Gerencie provedores de IA, roteamento de funcionalidades e monitore custos.
+      </p>
       
-      <div className="space-y-8">
-        <AICuratorCard />
-        <AIOrchestratorCard />
-        
-        <Card>
-          <CardHeader>
-            <CardTitle>Assistentes de IA e Conexões</CardTitle>
-            <CardDescription>
-              Gerencie as conexões com as Inteligências Artificiais que auxiliam nas tarefas do dia a dia, como o Secretário de Reuniões ou o Analista de Projetos.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-              <AIIntegrationsTable 
-                  integrations={integrations}
-                  onEdit={handleOpenDialog}
-                  onStatusChange={handleStatusChange}
-                  onDelete={handleDeleteIntegration}
-              />
-          </CardContent>
-        </Card>
+      <div className="grid md:grid-cols-[240px_1fr] gap-8 items-start">
+        <aside>
+            <div className="flex flex-col gap-1">
+                <NavButton id="providers" label="Provedores" icon={Plug} />
+                <NavButton id="routing" label="Roteamento" icon={Waypoints} disabled />
+                <NavButton id="costs" label="Controle de Custos" icon={DollarSign} disabled />
+            </div>
+        </aside>
+
+        <main>
+           {activeTab === 'providers' && (
+            <Card>
+                <CardHeader>
+                    <CardTitle>Provedores de IA</CardTitle>
+                    <CardDescription>
+                        Configure as chaves de API para cada provedor de IA. Você pode adicionar provedores personalizados.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <AIIntegrationsTable 
+                        integrations={integrations}
+                        onUpdateConfig={handleUpdateConfig}
+                        onDelete={handleDeleteIntegration}
+                    />
+                    <Button variant="outline" onClick={handleOpenDialog} className="mt-6">
+                        <PlusCircle className="mr-2" />
+                        Adicionar Provedor
+                    </Button>
+                </CardContent>
+            </Card>
+           )}
+           {activeTab !== 'providers' && (
+               <Card>
+                <CardHeader>
+                    <CardTitle>{activeTab === 'routing' ? 'Roteamento' : 'Controle de Custos'}</CardTitle>
+                    <CardDescription>Esta funcionalidade está em desenvolvimento.</CardDescription>
+                </CardHeader>
+                <CardContent className="h-48 flex items-center justify-center text-muted-foreground border-2 border-dashed rounded-lg">
+                    Em breve.
+                </CardContent>
+               </Card>
+           )}
+        </main>
       </div>
 
       <EditAIIntegrationDialog
         open={isDialogOpen}
         onOpenChange={setIsDialogOpen}
-        integration={selectedIntegration}
+        integration={null} // Only for adding
         onSave={handleSaveIntegration}
       />
     </>
