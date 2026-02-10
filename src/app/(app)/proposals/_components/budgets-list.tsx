@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { FC } from 'react';
 import type { Budget, BudgetStatus } from '@/lib/types';
 import { Card, CardContent } from '@/components/ui/card';
 import { cn } from '@/lib/utils';

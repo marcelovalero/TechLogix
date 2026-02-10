@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { StatCard } from '@/components/stat-card';
 import { BarChart, Bar, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend, CartesianGrid } from 'recharts';
@@ -16,14 +16,14 @@ type MonthlyData = {
 }
 
 export function ProjectImpactDashboard() {
-    const [stats, setStats] = React.useState({
+    const [stats, setStats] = useState({
         totalMeetings: 0,
         totalAIGeneratedTasks: 0,
         totalCompletedAITasks: 0,
     });
-    const [chartData, setChartData] = React.useState<MonthlyData[]>([]);
+    const [chartData, setChartData] = useState<MonthlyData[]>([]);
 
-    React.useEffect(() => {
+    useEffect(() => {
         // In a real app, this would be a fetch call. Here we use localStorage.
         try {
             const storedAtas = storageService.get<Ata[]>('atasData');

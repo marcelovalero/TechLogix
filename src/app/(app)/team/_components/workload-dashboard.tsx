@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState, useEffect } from 'react';
 import { teamService } from '@/services/teamService';
 import { Progress } from "@/components/ui/progress";
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
@@ -20,10 +20,10 @@ const statusStyles: Record<WorkloadStatus, string> = {
 };
 
 export function WorkloadDashboard() {
-  const [report, setReport] = React.useState<ReturnType<typeof teamService.getWorkloadReport>>([]);
-  const [allMembers, setAllMembers] = React.useState<TeamMember[]>(initialTeamMembers);
+  const [report, setReport] = useState<ReturnType<typeof teamService.getWorkloadReport>>([]);
+  const [allMembers, setAllMembers] = useState<TeamMember[]>(initialTeamMembers);
 
-  React.useEffect(() => {
+  useEffect(() => {
     // On mount, get the data from our services.
     const workloadReport = teamService.getWorkloadReport();
     setReport(workloadReport);

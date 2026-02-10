@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState, useEffect } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -39,9 +39,9 @@ const defaultProposal: Partial<CommercialProposal> = {
 
 export function EditProposalDialog({ open, onOpenChange, proposal, onSave }: EditProposalDialogProps) {
   const { toast } = useToast();
-  const [formData, setFormData] = React.useState<Partial<CommercialProposal>>(defaultProposal);
+  const [formData, setFormData] = useState<Partial<CommercialProposal>>(defaultProposal);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (open) {
       setFormData(proposal ? { ...proposal } : { ...defaultProposal });
     }

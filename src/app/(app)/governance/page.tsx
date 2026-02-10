@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState, useEffect } from 'react';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -15,11 +15,11 @@ import { format } from 'date-fns';
 
 export default function GovernancePage() {
   const { toast } = useToast();
-  const [tasks, setTasks] = React.useState<Task[]>(initialTasks);
-  const [analysisResult, setAnalysisResult] = React.useState<GovernanceAnalysisResult | null>(null);
-  const [isLoading, setIsLoading] = React.useState(false);
+  const [tasks, setTasks] = useState<Task[]>(initialTasks);
+  const [analysisResult, setAnalysisResult] = useState<GovernanceAnalysisResult | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
 
-  React.useEffect(() => {
+  useEffect(() => {
     try {
       const storedTasks = localStorage.getItem('tasksData');
       if (storedTasks) {

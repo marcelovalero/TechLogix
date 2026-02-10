@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState, useEffect, FC } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -25,8 +25,8 @@ interface EditDisciplineDialogProps {
 
 export function EditDisciplineDialog({ open, onOpenChange, onSave }: EditDisciplineDialogProps) {
   const { toast } = useToast();
-  const [name, setName] = React.useState('');
-  const [id, setId] = React.useState('');
+  const [name, setName] = useState('');
+  const [id, setId] = useState('');
 
   const handleSave = () => {
     if (!name || !id) {
@@ -55,7 +55,7 @@ export function EditDisciplineDialog({ open, onOpenChange, onSave }: EditDiscipl
     setId('');
   };
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (!open) {
       setName('');
       setId('');

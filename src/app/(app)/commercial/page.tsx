@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState, useEffect } from 'react';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { FilePlus, Rocket, Building } from 'lucide-react';
@@ -26,20 +26,20 @@ import { EditPartnerDialog } from './_components/edit-partner-dialog';
 import { storageService } from '@/services/storageService';
 
 export default function CommercialPage() {
-  const [proposals, setProposals] = React.useState<CommercialProposal[]>([]);
-  const [partners, setPartners] = React.useState<Partner[]>([]);
+  const [proposals, setProposals] = useState<CommercialProposal[]>([]);
+  const [partners, setPartners] = useState<Partner[]>([]);
 
-  const [isGoNoGoOpen, setIsGoNoGoOpen] = React.useState(false);
-  const [isEditProposalOpen, setIsEditProposalOpen] = React.useState(false);
-  const [isEditPartnerOpen, setIsEditPartnerOpen] = React.useState(false);
+  const [isGoNoGoOpen, setIsGoNoGoOpen] = useState(false);
+  const [isEditProposalOpen, setIsEditProposalOpen] = useState(false);
+  const [isEditPartnerOpen, setIsEditPartnerOpen] = useState(false);
 
-  const [proposalToEdit, setProposalToEdit] = React.useState<CommercialProposal | null>(null);
-  const [proposalToDelete, setProposalToDelete] = React.useState<string | null>(null);
-  const [partnerToEdit, setPartnerToEdit] = React.useState<Partner | null>(null);
+  const [proposalToEdit, setProposalToEdit] = useState<CommercialProposal | null>(null);
+  const [proposalToDelete, setProposalToDelete] = useState<string | null>(null);
+  const [partnerToEdit, setPartnerToEdit] = useState<Partner | null>(null);
 
   const { toast } = useToast();
   
-  React.useEffect(() => {
+  useEffect(() => {
     const storedProposals = storageService.get<CommercialProposal[]>('commercialProposals');
     if (storedProposals) {
       setProposals(storedProposals);
@@ -55,12 +55,12 @@ export default function CommercialPage() {
     }
   }, []);
 
-  React.useEffect(() => {
+  useEffect(() => {
     storageService.save('commercialProposals', proposals);
     storageService.save('commercialPartners', partners);
   }, [proposals, partners]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     // Check for expired proposals
     const today = new Date().toISOString().split('T')[0];
     let updated = false;

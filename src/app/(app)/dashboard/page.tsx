@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { BarChart3, Radio, Bot } from "lucide-react";
 import { tasks as initialTasks } from '@/lib/data';
@@ -56,9 +56,9 @@ const lastSyncs: SyncStatus[] = [
 
 
 export default function GlobalDashboard() {
-  const [tasks, setTasks] = React.useState<Task[]>(initialTasks);
+  const [tasks, setTasks] = useState<Task[]>(initialTasks);
 
-  React.useEffect(() => {
+  useEffect(() => {
     const storedTasks = storageService.get<Task[]>('tasks') || initialTasks;
     setTasks(storedTasks);
   }, []);

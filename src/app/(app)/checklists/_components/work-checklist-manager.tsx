@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { FC } from 'react';
 
 export function WorkChecklistManager({ projectId }: { projectId: string }) {
   // Mock data for display

@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -34,14 +34,14 @@ const formatDate = (date: Date): string => {
 
 export function StrategySimulator({ scheduleTasks, project }: { scheduleTasks: ScheduleTask[], project: any }) {
     const { toast } = useToast();
-    const [isLoading, setIsLoading] = React.useState(true);
-    const [optimizations, setOptimizations] = React.useState<OptimizationSuggestion[]>([]);
-    const [selectedTask, setSelectedTask] = React.useState<ScheduleTask | null>(null);
-    const [simulatedTasks, setSimulatedTasks] = React.useState<ScheduleTask[]>(scheduleTasks);
-    const [simulationResult, setSimulationResult] = React.useState<{initialEndDate: string, newEndDate: string, daysDelayed: number} | null>(null);
-    const initialEndDate = React.useMemo(() => scheduleTasks.find(t => t.isSummary)?.end, [scheduleTasks]);
+    const [isLoading, setIsLoading] = useState(true);
+    const [optimizations, setOptimizations] = useState<OptimizationSuggestion[]>([]);
+    const [selectedTask, setSelectedTask] = useState<ScheduleTask | null>(null);
+    const [simulatedTasks, setSimulatedTasks] = useState<ScheduleTask[]>(scheduleTasks);
+    const [simulationResult, setSimulationResult] = useState<{initialEndDate: string, newEndDate: string, daysDelayed: number} | null>(null);
+    const initialEndDate = useMemo(() => scheduleTasks.find(t => t.isSummary)?.end, [scheduleTasks]);
 
-    React.useEffect(() => {
+    useEffect(() => {
         const fetchOptimizations = async () => {
             try {
                 const result = await getScheduleOptimizations({ schedule: scheduleTasks });

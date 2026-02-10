@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState, useEffect } from 'react';
 import {
   DndContext,
   closestCenter,
@@ -29,10 +29,10 @@ interface KanbanBoardProps {
 }
 
 export function KanbanBoard({ tasks, onTaskMove, onViewTask, onArchiveTask }: KanbanBoardProps) {
-  const [taskContainers, setTaskContainers] = React.useState<Map<string, TaskContainer>>(new Map());
-  const [activeTask, setActiveTask] = React.useState<Task | null>(null);
+  const [taskContainers, setTaskContainers] = useState<Map<string, TaskContainer>>(new Map());
+  const [activeTask, setActiveTask] = useState<Task | null>(null);
 
-  React.useEffect(() => {
+  useEffect(() => {
     const columns: TaskStatus[] = ['Aberto', 'Em Andamento', 'Concluído'];
     const newContainers = new Map<string, TaskContainer>();
     

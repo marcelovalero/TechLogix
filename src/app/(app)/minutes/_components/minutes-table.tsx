@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState } from 'react';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import {
@@ -93,7 +93,7 @@ interface MinutesTableProps {
 }
 
 export function MinutesTable({ data, onView, onEdit, onDelete }: MinutesTableProps) {
-  const [itemToDelete, setItemToDelete] = React.useState<Ata | null>(null);
+  const [itemToDelete, setItemToDelete] = useState<Ata | null>(null);
   const { toast } = useToast();
 
   const handleDownload = (ata: Ata) => {

@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState, useEffect } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -40,9 +40,9 @@ const defaultProject: Omit<PortfolioProject, 'id' | 'imageUrl' | 'imageHint'> = 
 
 export function EditProjectDialog({ open, onOpenChange, project, onSave }: EditProjectDialogProps) {
   const { toast } = useToast();
-  const [formData, setFormData] = React.useState(defaultProject);
+  const [formData, setFormData] = useState(defaultProject);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (open) {
       if (project) {
         setFormData(project);

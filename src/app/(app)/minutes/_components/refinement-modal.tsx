@@ -1,6 +1,5 @@
 'use client';
 
-import * as React from 'react';
 import { useState, useEffect } from 'react';
 import type { Task, TaskPriority } from '@/lib/types';
 import { intelligenceService } from '@/services/intelligenceService';

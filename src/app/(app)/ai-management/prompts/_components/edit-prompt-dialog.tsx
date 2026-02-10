@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState, useEffect } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -37,9 +37,9 @@ const defaultPrompt: Omit<Prompt, 'id'> = {
 
 export function EditPromptDialog({ open, onOpenChange, prompt, onSave }: EditPromptDialogProps) {
   const { toast } = useToast();
-  const [formData, setFormData] = React.useState(defaultPrompt);
+  const [formData, setFormData] = useState(defaultPrompt);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (open) {
       if (prompt) {
         setFormData(prompt);

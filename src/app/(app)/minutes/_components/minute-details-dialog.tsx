@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState } from 'react';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import {
@@ -28,7 +28,7 @@ interface MinuteDetailsDialogProps {
 
 export function MinuteDetailsDialog({ open, onOpenChange, minute }: MinuteDetailsDialogProps) {
   const { toast } = useToast();
-  const [isGeneratingPdf, setIsGeneratingPdf] = React.useState(false);
+  const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
 
   const handleDownloadPdf = async () => {
     if (!minute) return;

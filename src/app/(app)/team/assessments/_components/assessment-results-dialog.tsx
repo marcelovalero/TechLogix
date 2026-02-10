@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState, useEffect } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -30,9 +30,9 @@ interface AssessmentResultsDialogProps {
 }
 
 export function AssessmentResultsDialog({ open, onOpenChange, results, isManager, onUpdateResult }: AssessmentResultsDialogProps) {
-  const [viewedResultIndex, setViewedResultIndex] = React.useState(0);
+  const [viewedResultIndex, setViewedResultIndex] = useState(0);
 
-  React.useEffect(() => {
+  useEffect(() => {
     // Reset to the latest result when the dialog opens with new data
     if (open) {
       setViewedResultIndex(0);

@@ -1,5 +1,6 @@
 'use client';
 
+import { FC } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import type { CollaborationMetric, CulturalFit } from '@/lib/types';

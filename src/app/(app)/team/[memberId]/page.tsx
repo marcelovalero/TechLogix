@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { teamMembers } from '@/lib/data';
 import type { TeamMember } from '@/lib/types';
@@ -21,10 +21,10 @@ export default function MemberProfilePage() {
   const router = useRouter();
   const params = useParams();
   const { memberId } = params;
-  const [member, setMember] = React.useState<TeamMember | null>(null);
-  const [projectCount, setProjectCount] = React.useState(0);
+  const [member, setMember] = useState<TeamMember | null>(null);
+  const [projectCount, setProjectCount] = useState(0);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (memberId) {
       const foundMember = teamMembers.find(m => m.id === memberId);
       setMember(foundMember || null);

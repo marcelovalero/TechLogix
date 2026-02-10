@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState, useEffect } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -46,9 +46,9 @@ const defaultPartner: Omit<Partner, 'id'> = {
 
 export function EditPartnerDialog({ open, onOpenChange, partner, onSave }: EditPartnerDialogProps) {
   const { toast } = useToast();
-  const [formData, setFormData] = React.useState<Omit<Partner, 'id'>>(defaultPartner);
+  const [formData, setFormData] = useState<Omit<Partner, 'id'>>(defaultPartner);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (open) {
       setFormData(partner ? { ...partner } : { ...defaultPartner });
     }

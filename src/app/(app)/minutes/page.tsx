@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { tasks as initialTasks, atas as initialAtas, teamMembers as initialTeamMembers } from '@/lib/data';
@@ -47,37 +47,37 @@ export default function LogbookPage() {
   const { toast } = useToast();
   
   // State for Tasks
-  const [tasks, setTasks] = React.useState<Task[]>(initialTasks);
-  const [projectTasks, setProjectTasks] = React.useState<Task[]>([]);
-  const [taskToView, setTaskToView] = React.useState<Task | null>(null);
-  const [taskToEdit, setTaskToEdit] = React.useState<Task | null>(null);
-  const [isEditTaskOpen, setIsEditTaskOpen] = React.useState(false);
-  const [taskToDelete, setTaskToDelete] = React.useState<Task | null>(null);
-  const [hasTaskNotification, setHasTaskNotification] = React.useState(false);
+  const [tasks, setTasks] = useState<Task[]>(initialTasks);
+  const [projectTasks, setProjectTasks] = useState<Task[]>([]);
+  const [taskToView, setTaskToView] = useState<Task | null>(null);
+  const [taskToEdit, setTaskToEdit] = useState<Task | null>(null);
+  const [isEditTaskOpen, setIsEditTaskOpen] = useState(false);
+  const [taskToDelete, setTaskToDelete] = useState<Task | null>(null);
+  const [hasTaskNotification, setHasTaskNotification] = useState(false);
 
   // State for Atas
-  const [atas, setAtas] = React.useState<Ata[]>(initialAtas);
-  const [ataToView, setAtaToView] = React.useState<Ata | null>(null);
-  const [ataToEdit, setAtaToEdit] = React.useState<Ata | null>(null);
-  const [isEditAtaOpen, setIsEditAtaOpen] = React.useState(false);
+  const [atas, setAtas] = useState<Ata[]>(initialAtas);
+  const [ataToView, setAtaToView] = useState<Ata | null>(null);
+  const [ataToEdit, setAtaToEdit] = useState<Ata | null>(null);
+  const [isEditAtaOpen, setIsEditAtaOpen] = useState(false);
   
   // State for Team Members
-  const [allTeamMembers, setAllTeamMembers] = React.useState<TeamMember[]>(initialTeamMembers);
-  const [memberToEdit, setMemberToEdit] = React.useState<TeamMember | null>(null);
-  const [isEditMemberOpen, setIsEditMemberOpen] = React.useState(false);
+  const [allTeamMembers, setAllTeamMembers] = useState<TeamMember[]>(initialTeamMembers);
+  const [memberToEdit, setMemberToEdit] = useState<TeamMember | null>(null);
+  const [isEditMemberOpen, setIsEditMemberOpen] = useState(false);
 
   // State for IA Dialogs and Curation
-  const [isWeeklyMeetingOpen, setIsWeeklyMeetingOpen] = React.useState(false);
-  const [isProcessVideoOpen, setIsProcessVideoOpen] = React.useState(false);
-  const [ataToCure, setAtaToCure] = React.useState<Ata | null>(null);
-  const [resultToCure, setResultToCure] = React.useState<MeetingProcessingResult | null>(null);
-  const [liveMeetingId, setLiveMeetingId] = React.useState<string | null>(null);
+  const [isWeeklyMeetingOpen, setIsWeeklyMeetingOpen] = useState(false);
+  const [isProcessVideoOpen, setIsProcessVideoOpen] = useState(false);
+  const [ataToCure, setAtaToCure] = useState<Ata | null>(null);
+  const [resultToCure, setResultToCure] = useState<MeetingProcessingResult | null>(null);
+  const [liveMeetingId, setLiveMeetingId] = useState<string | null>(null);
 
   // New state for project view
-  const [selectedProject, setSelectedProject] = React.useState<{id: string, nome: string, client: string} | null>(null);
+  const [selectedProject, setSelectedProject] = useState<{id: string, nome: string, client: string} | null>(null);
   
   // State for the main tasks view filter
-  const [logbookFilter, setLogbookFilter] = React.useState<LogbookFilter>('pendentes');
+  const [logbookFilter, setLogbookFilter] = useState<LogbookFilter>('pendentes');
   
 
   const triggerNotification = () => {
@@ -87,7 +87,7 @@ export default function LogbookPage() {
   };
 
   // Load state from localStorage on initial render
-  React.useEffect(() => {
+  useEffect(() => {
     const storedTasks = storageService.get<Task[]>('tasks');
     if (storedTasks) setTasks(storedTasks);
     
@@ -99,7 +99,7 @@ export default function LogbookPage() {
   }, []);
   
     // Fetch project-specific tasks when a project is selected
-  React.useEffect(() => {
+  useEffect(() => {
     const loadProjectTasks = async () => {
       if (selectedProject) {
         const fetchedTasks = await taskService.getTasksByProject(selectedProject.id, currentUser.id, currentUser.role);
@@ -113,11 +113,11 @@ export default function LogbookPage() {
 
 
   // Save non-task state to localStorage whenever it changes
-  React.useEffect(() => {
+  useEffect(() => {
     storageService.save('atasData', atas);
   }, [atas]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     storageService.save('teamMembersData', allTeamMembers);
   }, [allTeamMembers]);
   
@@ -266,7 +266,7 @@ export default function LogbookPage() {
     setTaskToDelete(task);
   };
   
-  const projectSummaries = React.useMemo(() => {
+  const projectSummaries = useMemo(() => {
     const hoje = new Date();
     const allowedProjects = projectService.getProjectsByUser(currentUser.id, currentUser.role);
 
@@ -289,7 +289,7 @@ export default function LogbookPage() {
     });
   }, [tasks, currentUser.id, currentUser.role]);
 
-  const filteredLogbookTasks = React.useMemo(() => {
+  const filteredLogbookTasks = useMemo(() => {
     const hoje = new Date().setHours(0, 0, 0, 0);
     switch (logbookFilter) {
       case 'concluidas':

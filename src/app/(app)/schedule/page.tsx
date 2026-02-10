@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState, useMemo } from 'react';
 import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { ScheduleTable } from './_components/schedule-table';
@@ -46,14 +46,14 @@ const mockExecutionTasks: ExecutionTask[] = [
 ];
 
 export default function SchedulePage() {
-  const [parsedSchedule, setParsedSchedule] = React.useState<ParsedSchedule | null>(null);
-  const [designTasks, setDesignTasks] = React.useState<DesignTask[]>([]);
-  const [executionTasks, setExecutionTasks] = React.useState<ExecutionTask[]>(mockExecutionTasks);
-  const [taskForLink, setTaskForLink] = React.useState<ScheduleTask | null>(null);
-  const [isLoading, setIsLoading] = React.useState(false);
-  const [analysisResult, setAnalysisResult] = React.useState<ScheduleAuditResult | null>(null);
-  const [auditIssues, setAuditIssues] = React.useState<AuditIssue[] | null>(null);
-  const [scheduleType, setScheduleType] = React.useState<'DESIGN' | 'EXECUTION'>('DESIGN');
+  const [parsedSchedule, setParsedSchedule] = useState<ParsedSchedule | null>(null);
+  const [designTasks, setDesignTasks] = useState<DesignTask[]>([]);
+  const [executionTasks, setExecutionTasks] = useState<ExecutionTask[]>(mockExecutionTasks);
+  const [taskForLink, setTaskForLink] = useState<ScheduleTask | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [analysisResult, setAnalysisResult] = useState<ScheduleAuditResult | null>(null);
+  const [auditIssues, setAuditIssues] = useState<AuditIssue[] | null>(null);
+  const [scheduleType, setScheduleType] = useState<'DESIGN' | 'EXECUTION'>('DESIGN');
   const { toast } = useToast();
 
   const adaptParsedDataToDisplay = (data: ParsedSchedule): DesignTask[] => {

@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState } from 'react';
 import type { GovernanceAnalysisResult, GovernanceCriticalAction, GovernanceDeadlineRisk } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -13,7 +13,7 @@ import { teamMembers } from '@/lib/data';
 
 export function GovernanceInsightsCard({ result }: { result: GovernanceAnalysisResult }) {
   const { toast } = useToast();
-  const [copiedId, setCopiedId] = React.useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const handleCopyMessage = () => {
     navigator.clipboard.writeText(result.suggestedMessage);

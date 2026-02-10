@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState, useEffect, ChangeEvent } from 'react';
 import { PageHeader } from '@/components/page-header';
 import { ChecklistView } from './_components/checklist-view';
 import { checklists as initialChecklists, disciplines as initialDisciplines } from '@/lib/data';
@@ -19,14 +19,14 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function ChecklistsPage() {
   const { toast } = useToast();
-  const [checklists, setChecklists] = React.useState<Checklist[]>(initialChecklists);
-  const [disciplines, setDisciplines] = React.useState<DisciplineInfo[]>(initialDisciplines);
+  const [checklists, setChecklists] = useState<Checklist[]>(initialChecklists);
+  const [disciplines, setDisciplines] = useState<DisciplineInfo[]>(initialDisciplines);
 
-  const [isDisciplineDialogOpen, setIsDisciplineDialogOpen] = React.useState(false);
-  const [isChecklistDialogOpen, setIsChecklistDialogOpen] = React.useState(false);
+  const [isDisciplineDialogOpen, setIsDisciplineDialogOpen] = useState(false);
+  const [isChecklistDialogOpen, setIsChecklistDialogOpen] = useState(false);
 
   // Load state from localStorage on initial render
-  React.useEffect(() => {
+  useEffect(() => {
     const storedChecklists = storageService.get<Checklist[]>('checklistsData');
     if (storedChecklists) {
       setChecklists(storedChecklists);
@@ -38,11 +38,11 @@ export default function ChecklistsPage() {
   }, []);
 
   // Save state to localStorage whenever it changes
-  React.useEffect(() => {
+  useEffect(() => {
     storageService.save('checklistsData', checklists);
   }, [checklists]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     storageService.save('disciplinesData', disciplines);
   }, [disciplines]);
 
@@ -69,7 +69,7 @@ export default function ChecklistsPage() {
     );
   };
 
-  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileUpload = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file && (file.name.endsWith('.xls') || file.name.endsWith('.xlsx'))) {
         // Here you would typically handle the file upload, e.g., parse it

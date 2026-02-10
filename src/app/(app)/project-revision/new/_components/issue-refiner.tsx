@@ -1,5 +1,5 @@
 'use client';
-import * as React from 'react';
+import { useState, useRef, ChangeEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
@@ -12,13 +12,13 @@ import { Label } from '@/components/ui/label';
 
 export function IssueRefinerCard() {
   const { toast } = useToast();
-  const [input, setInput] = React.useState("");
-  const [image, setImage] = React.useState<string | null>(null);
-  const [refined, setRefined] = React.useState<RefineIssueOutput | null>(null);
-  const [isLoading, setIsLoading] = React.useState(false);
-  const fileInputRef = React.useRef<HTMLInputElement>(null);
+  const [input, setInput] = useState("");
+  const [image, setImage] = useState<string | null>(null);
+  const [refined, setRefined] = useState<RefineIssueOutput | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   
-  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
       const reader = new FileReader();

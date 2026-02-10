@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState, useEffect } from 'react';
 import {
   DndContext,
   useSensor,
@@ -68,10 +68,10 @@ interface ProposalPipelineProps {
 }
 
 export function ProposalPipeline({ proposals, onProposalMove, onEdit, onDelete }: ProposalPipelineProps) {
-  const [proposalContainers, setProposalContainers] = React.useState<Map<string, ProposalContainer>>(new Map());
-  const [activeProposal, setActiveProposal] = React.useState<CommercialProposal | null>(null);
+  const [proposalContainers, setProposalContainers] = useState<Map<string, ProposalContainer>>(new Map());
+  const [activeProposal, setActiveProposal] = useState<CommercialProposal | null>(null);
 
-  React.useEffect(() => {
+  useEffect(() => {
     const columns: ProposalStatus[] = ['Em Elaboração', 'Enviada', 'Em Negociação', 'Ganha', 'Perdida', 'Expirada'];
     const newContainers = new Map<string, ProposalContainer>();
     

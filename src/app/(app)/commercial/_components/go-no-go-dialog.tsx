@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState, useEffect } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -25,7 +25,7 @@ interface GoNoGoDialogProps {
 
 export function GoNoGoDialog({ open, onOpenChange }: GoNoGoDialogProps) {
   const { toast } = useToast();
-  const [checkedItems, setCheckedItems] = React.useState<Record<string, boolean>>({});
+  const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
 
   const totalQuestions = goNoGoQuestions.length;
   const checkedCount = Object.values(checkedItems).filter(Boolean).length;
@@ -48,7 +48,7 @@ export function GoNoGoDialog({ open, onOpenChange }: GoNoGoDialogProps) {
     return acc;
   }, {} as Record<GoNoGoCategory, string[]>);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (!open) {
       setCheckedItems({});
     }

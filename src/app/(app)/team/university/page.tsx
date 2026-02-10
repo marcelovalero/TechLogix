@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { PageHeader } from '@/components/page-header';
 import { Input } from '@/components/ui/input';
 import { courses as allCourses } from '@/lib/courses-data';
@@ -69,13 +69,13 @@ const getRecommendations = (results: AssessmentResult[], courses: Course[]): Cou
 
 export default function UniversityPage() {
   const { toast } = useToast();
-  const [searchTerm, setSearchTerm] = React.useState('');
-  const [userProgress, setUserProgress] = React.useState<Record<string, UserProgress>>({});
-  const [selectedCourse, setSelectedCourse] = React.useState<Course | null>(null);
-  const [assessmentResults, setAssessmentResults] = React.useState<AssessmentResult[]>([]);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [userProgress, setUserProgress] = useState<Record<string, UserProgress>>({});
+  const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
+  const [assessmentResults, setAssessmentResults] = useState<AssessmentResult[]>([]);
 
   // Load state from localStorage
-  React.useEffect(() => {
+  useEffect(() => {
     const storedProgress = storageService.get<Record<string, UserProgress>>(`userProgress_${currentUser.id}`);
     if (storedProgress) setUserProgress(storedProgress);
 
@@ -87,7 +87,7 @@ export default function UniversityPage() {
   }, []);
 
   // Save progress to localStorage
-  React.useEffect(() => {
+  useEffect(() => {
     storageService.save(`userProgress_${currentUser.id}`, userProgress);
   }, [userProgress]);
 
@@ -106,7 +106,7 @@ export default function UniversityPage() {
     course.tags.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()))
   );
 
-  const recommendedCourses = React.useMemo(() => getRecommendations(assessmentResults, allCourses), [assessmentResults]);
+  const recommendedCourses = useMemo(() => getRecommendations(assessmentResults, allCourses), [assessmentResults]);
 
   return (
     <>

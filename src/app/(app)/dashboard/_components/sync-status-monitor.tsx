@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import type { FC } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Wifi, Circle } from 'lucide-react';
 import type { SyncStatus } from '@/lib/types';

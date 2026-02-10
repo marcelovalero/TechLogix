@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState, useMemo, useEffect, FC, useRef } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import { format } from 'date-fns';
 import { toast as sonnerToast } from 'sonner';
@@ -74,23 +74,23 @@ const currentUser: TeamMember = teamMembers.find(m => m.id === 'TM02') ?? teamMe
 
 export function WeeklyMeetingAgenda({ open, onOpenChange, tasks, onSaveAta, onSaveTask }: WeeklyMeetingAgendaProps) {
   const { toast } = useToast();
-  const [drafts, setDrafts] = React.useState<MeetingDraft[]>([]);
-  const [currentDraftId, setCurrentDraftId] = React.useState<string | null>(null);
-  const [selectedAgendaItemId, setSelectedAgendaItemId] = React.useState<string | null>(null);
-  const [newPautaInput, setNewPautaInput] = React.useState('');
-  const [isImporting, setIsImporting] = React.useState(false);
-  const [draftToDelete, setDraftToDelete] = React.useState<MeetingDraft | null>(null);
-  const [isRenaming, setIsRenaming] = React.useState(false);
-  const [renameInput, setRenameInput] = React.useState('');
+  const [drafts, setDrafts] = useState<MeetingDraft[]>([]);
+  const [currentDraftId, setCurrentDraftId] = useState<string | null>(null);
+  const [selectedAgendaItemId, setSelectedAgendaItemId] = useState<string | null>(null);
+  const [newPautaInput, setNewPautaInput] = useState('');
+  const [isImporting, setIsImporting] = useState(false);
+  const [draftToDelete, setDraftToDelete] = useState<MeetingDraft | null>(null);
+  const [isRenaming, setIsRenaming] = useState(false);
+  const [renameInput, setRenameInput] = useState('');
 
   const activeTasks = tasks.filter(t => t.status !== 'Concluído' && t.status !== 'Arquivado');
 
-  const currentDraft = React.useMemo(() => drafts.find(d => d.id === currentDraftId), [drafts, currentDraftId]);
+  const currentDraft = useMemo(() => drafts.find(d => d.id === currentDraftId), [drafts, currentDraftId]);
   const agendaItems = currentDraft?.items ?? [];
-  const selectedAgendaItem = React.useMemo(() => agendaItems.find(item => item.id === selectedAgendaItemId), [selectedAgendaItemId, agendaItems]);
+  const selectedAgendaItem = useMemo(() => agendaItems.find(item => item.id === selectedAgendaItemId), [selectedAgendaItemId, agendaItems]);
 
   // Load drafts from localStorage on dialog open
-  React.useEffect(() => {
+  useEffect(() => {
     if (open) {
       try {
         const storedDrafts = localStorage.getItem('weeklyAgendaDrafts');
@@ -112,7 +112,7 @@ export function WeeklyMeetingAgenda({ open, onOpenChange, tasks, onSaveAta, onSa
   }, [open]);
 
   // Save drafts to localStorage whenever they change
-  React.useEffect(() => {
+  useEffect(() => {
     if (open && drafts.length > 0) {
       try {
         const sortedDrafts = [...drafts].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
@@ -126,7 +126,7 @@ export function WeeklyMeetingAgenda({ open, onOpenChange, tasks, onSaveAta, onSa
   }, [drafts, open]);
   
   // Auto-select first item in a draft
-  React.useEffect(() => {
+  useEffect(() => {
     if (currentDraft && currentDraft.items.length > 0 && !selectedAgendaItemId) {
       setSelectedAgendaItemId(currentDraft.items[0].id);
     } else if (currentDraft && !currentDraft.items.some(i => i.id === selectedAgendaItemId)) {
@@ -437,7 +437,7 @@ export function WeeklyMeetingAgenda({ open, onOpenChange, tasks, onSaveAta, onSa
 }
 
 function ImportTasksContent({tasks, onImport}: {tasks: Task[], onImport: (taskIds: string[]) => void}){
-    const [selectedIds, setSelectedIds] = React.useState<string[]>([]);
+    const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
     const handleToggle = (taskId: string) => {
         setSelectedIds(prev => prev.includes(taskId) ? prev.filter(id => id !== taskId) : [...prev, taskId]);

@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useMemo, useState } from 'react';
 import {
   Table,
   TableBody,
@@ -65,9 +65,9 @@ interface TasksTableProps {
 type ProcessedTask = Task & { displayStatus: DisplayStatus; isExternal: boolean; };
 
 export function TasksTable({ data, onUpdateTaskStatus, onDeleteTask, onViewTask, isArchivedView, isUrgencyView, onUnarchiveTask }: TasksTableProps) {
-  const [taskToDelete, setTaskToDelete] = React.useState<Task | null>(null);
+  const [taskToDelete, setTaskToDelete] = useState<Task | null>(null);
 
-  const processedAndSortedTasks = React.useMemo(() => {
+  const processedAndSortedTasks = useMemo(() => {
     const hoje = new Date();
     hoje.setHours(0, 0, 0, 0);
 

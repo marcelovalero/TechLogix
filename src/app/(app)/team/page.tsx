@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { PlusCircle, Users, Building } from 'lucide-react';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
@@ -14,14 +14,14 @@ import { storageService } from '@/services/storageService';
 import { WorkloadDashboard } from './_components/workload-dashboard';
 
 export default function TeamPage() {
-  const [teamMembers, setTeamMembers] = React.useState<TeamMember[]>(initialTeamMembers);
-  const [filter, setFilter] = React.useState<'all' | 'internal'>('all');
-  const [isDialogOpen, setIsDialogOpen] = React.useState(false);
-  const [memberToEdit, setMemberToEdit] = React.useState<TeamMember | null>(null);
+  const [teamMembers, setTeamMembers] = useState<TeamMember[]>(initialTeamMembers);
+  const [filter, setFilter] = useState<'all' | 'internal'>('all');
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [memberToEdit, setMemberToEdit] = useState<TeamMember | null>(null);
   const { toast } = useToast();
 
   // Load state from localStorage on initial render
-  React.useEffect(() => {
+  useEffect(() => {
     const storedMembers = storageService.get<TeamMember[]>('teamMembersData');
     if (storedMembers) {
       setTeamMembers(storedMembers);
@@ -29,12 +29,12 @@ export default function TeamPage() {
   }, []);
 
   // Save state to localStorage whenever it changes
-  React.useEffect(() => {
+  useEffect(() => {
     storageService.save('teamMembersData', teamMembers);
   }, [teamMembers]);
 
 
-  const filteredMembers = React.useMemo(() => {
+  const filteredMembers = useMemo(() => {
     if (filter === 'internal') {
       return teamMembers.filter(m => m.company === 'Berton Engenharia');
     }

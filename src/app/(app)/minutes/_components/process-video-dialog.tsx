@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState, useRef, ChangeEvent } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import {
   Dialog,
@@ -42,11 +42,11 @@ export function ProcessVideoDialog({
   onAnalysisStart,
 }: ProcessVideoDialogProps) {
   const app = useFirebaseApp();
-  const [loading, setLoading] = React.useState(false);
-  const [mediaFile, setMediaFile] = React.useState<File | null>(null);
-  const [transcript, setTranscript] = React.useState('');
-  const [isTranscriptOpen, setIsTranscriptOpen] = React.useState(false);
-  const [uploadProgress, setUploadProgress] = React.useState<number | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [mediaFile, setMediaFile] = useState<File | null>(null);
+  const [transcript, setTranscript] = useState('');
+  const [isTranscriptOpen, setIsTranscriptOpen] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
 
   const handleClose = (isOpen: boolean) => {
     if (!isOpen) {
@@ -60,7 +60,7 @@ export function ProcessVideoDialog({
   };
 
 
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
       if (!file.type.startsWith('audio/') && !file.type.startsWith('video/')) {
@@ -71,7 +71,7 @@ export function ProcessVideoDialog({
     }
   };
 
-  const handleTranscriptFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleTranscriptFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
 

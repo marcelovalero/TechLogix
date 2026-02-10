@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { FC } from 'react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import type { ChecklistFVSItem } from '@/lib/types';

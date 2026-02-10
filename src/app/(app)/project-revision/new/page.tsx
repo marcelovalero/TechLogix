@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState, useRef, ChangeEvent } from 'react';
 import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -15,12 +15,12 @@ import { IssueRefinerCard } from './_components/issue-refiner';
 
 export default function NewRevisionPage() {
   const { toast } = useToast();
-  const [file, setFile] = React.useState<File | null>(null);
-  const [response, setResponse] = React.useState<EngineeringExtractorOutput | null>(null);
-  const [isLoading, setIsLoading] = React.useState(false);
-  const fileInputRef = React.useRef<HTMLInputElement>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [response, setResponse] = useState<EngineeringExtractorOutput | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const selectedFile = event.target.files?.[0];
     if (selectedFile) {
       if (selectedFile.type !== 'application/pdf') {

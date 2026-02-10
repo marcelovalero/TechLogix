@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState, useEffect } from 'react';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -15,13 +15,13 @@ import { AICuratorCard } from './_components/ai-curator-card';
 import { storageService } from '@/services/storageService';
 
 export default function AImanagementPage() {
-  const [integrations, setIntegrations] = React.useState<AIIntegration[]>(initialIntegrations);
-  const [isDialogOpen, setIsDialogOpen] = React.useState(false);
-  const [selectedIntegration, setSelectedIntegration] = React.useState<AIIntegration | null>(null);
+  const [integrations, setIntegrations] = useState<AIIntegration[]>(initialIntegrations);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [selectedIntegration, setSelectedIntegration] = useState<AIIntegration | null>(null);
   const { toast } = useToast();
 
   // Load state from localStorage on initial render
-  React.useEffect(() => {
+  useEffect(() => {
     const storedIntegrations = storageService.get<AIIntegration[]>('aiIntegrationsData');
     if (storedIntegrations) {
       setIntegrations(storedIntegrations);
@@ -29,7 +29,7 @@ export default function AImanagementPage() {
   }, []);
 
   // Save state to localStorage whenever it changes
-  React.useEffect(() => {
+  useEffect(() => {
     storageService.save('aiIntegrationsData', integrations);
   }, [integrations]);
 

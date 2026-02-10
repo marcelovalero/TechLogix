@@ -1,7 +1,7 @@
 'use client';
 import { SvgLogo } from '@/components/app/logo';
 import { Award } from 'lucide-react';
-import React from 'react';
+import React, { forwardRef } from 'react';
 
 interface CertificateTemplateProps {
   userName: string;
@@ -11,7 +11,7 @@ interface CertificateTemplateProps {
   certificateId: string;
 }
 
-export const CertificateTemplate = React.forwardRef<HTMLDivElement, CertificateTemplateProps>(
+export const CertificateTemplate = forwardRef<HTMLDivElement, CertificateTemplateProps>(
   ({ userName, courseName, instructorName, completionDate, certificateId }, ref) => {
     return (
       <div

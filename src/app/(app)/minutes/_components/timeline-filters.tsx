@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { Check, Camera, List, Ruler, AlertCircle } from 'lucide-react';
@@ -10,7 +10,7 @@ interface TimelineFiltersProps {
 }
 
 export function TimelineFilters({ onFilterChange }: TimelineFiltersProps) {
-  const [activeFilters, setActiveFilters] = React.useState<string[]>(['all']);
+  const [activeFilters, setActiveFilters] = useState<string[]>(['all']);
 
   const toggleFilter = (filter: string) => {
     let newFilters = [...activeFilters];
@@ -63,5 +63,3 @@ export function TimelineFilters({ onFilterChange }: TimelineFiltersProps) {
     </div>
   );
 }
-
-    

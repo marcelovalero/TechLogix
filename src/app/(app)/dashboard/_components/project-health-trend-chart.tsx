@@ -5,12 +5,12 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { analyticsService } from '@/services/analyticsService';
 import { storageService } from '@/services/storageService';
 import type { Task } from '@/lib/types';
-import * as React from 'react';
+import { useState, useEffect } from 'react';
 
 export function ScheduleEvolutionChart() {
-  const [data, setData] = React.useState<any[]>([]);
+  const [data, setData] = useState<any[]>([]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     const tasks = storageService.get<Task[]>('tasks') || [];
     const sCurveData = analyticsService.getSCurveData(tasks);
     setData(sCurveData);

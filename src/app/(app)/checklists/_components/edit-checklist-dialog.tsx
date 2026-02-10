@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState, useEffect, useRef, FC, ChangeEvent } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import Image from 'next/image';
 import {
@@ -36,13 +36,13 @@ interface EditChecklistDialogProps {
 
 export function EditChecklistDialog({ open, onOpenChange, onSave, disciplines }: EditChecklistDialogProps) {
   const { toast } = useToast();
-  const [name, setName] = React.useState('');
-  const [disciplineId, setDisciplineId] = React.useState('');
-  const [description, setDescription] = React.useState('');
-  const [imagePreview, setImagePreview] = React.useState<string | null>(null);
-  const fileInputRef = React.useRef<HTMLInputElement>(null);
+  const [name, setName] = useState('');
+  const [disciplineId, setDisciplineId] = useState('');
+  const [description, setDescription] = useState('');
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
       if (!file.type.startsWith('image/')) {
@@ -84,7 +84,7 @@ export function EditChecklistDialog({ open, onOpenChange, onSave, disciplines }:
     onOpenChange(false);
   };
   
-  React.useEffect(() => {
+  useEffect(() => {
     if (!open) {
       setName('');
       setDisciplineId('');

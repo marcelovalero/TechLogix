@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState, useEffect } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -26,11 +26,11 @@ interface GenerateProposalEmailDialogProps {
 
 export function GenerateProposalEmailDialog({ open, onOpenChange, budget }: GenerateProposalEmailDialogProps) {
   const { toast } = useToast();
-  const [clientName, setClientName] = React.useState('');
-  const [clientEmail, setClientEmail] = React.useState('');
-  const [isLoading, setIsLoading] = React.useState(false);
+  const [clientName, setClientName] = useState('');
+  const [clientEmail, setClientEmail] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (budget) {
       setClientName(budget.clients[0] || '');
       // In a real app, you'd fetch the client's email from a CRM or have it in the budget data.

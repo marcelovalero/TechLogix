@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { FC } from 'react';
 import type { Budget, BudgetStatus } from '@/lib/types';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
@@ -10,20 +10,14 @@ interface BudgetDetailsProps {
   budget: Budget;
 }
 
-const statusClasses: Record<BudgetStatus, string> = {
-  'Em Estudo': 'bg-blue-500/20 text-blue-400 border-blue-500/30',
-  'Revisado': 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30',
-  'Fechado': 'bg-green-500/20 text-green-500 border-green-500/30',
-};
-
-const Stepper = ({ status }: { status: BudgetStatus }) => {
+const Stepper: FC<{ status: BudgetStatus }> = ({ status }) => {
   const steps: BudgetStatus[] = ['Em Estudo', 'Revisado', 'Fechado'];
   const currentIndex = steps.indexOf(status);
 
   return (
     <div className="flex items-center w-full">
       {steps.map((step, index) => (
-        <React.Fragment key={step}>
+        <>
           <div className="flex flex-col items-center">
             <div
               className={cn(
@@ -50,7 +44,7 @@ const Stepper = ({ status }: { status: BudgetStatus }) => {
               )}
             />
           )}
-        </React.Fragment>
+        </>
       ))}
     </div>
   );

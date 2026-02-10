@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState } from 'react';
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { User, Briefcase, MessageSquare, Check } from "lucide-react";
@@ -29,7 +29,7 @@ const gerarTextoCobranca = (memberName: string, totalAtrasadas: number, totalPen
 
 function MemberCard({ metric }: { metric: TeamMetric }) {
   const { toast } = useToast();
-  const [copied, setCopied] = React.useState(false);
+  const [copied, setCopied] = useState(false);
 
   const handleCobrar = (e: React.MouseEvent) => {
     e.stopPropagation(); // Prevent card click

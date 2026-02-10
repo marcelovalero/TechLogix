@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { PageHeader } from '@/components/page-header';
 import { StatCard } from '@/components/stat-card';
 import { Wallet, TrendingUp, Percent, Building } from 'lucide-react';
@@ -13,16 +13,16 @@ const formatCurrency = (value: number) =>
     new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
 
 export default function FinancialPage() {
-    const [period, setPeriod] = React.useState({ start: 'Jan', end: 'Jun' });
-    const [data, setData] = React.useState<ReturnType<typeof financeService.getFilteredSummary> | null>(null);
+    const [period, setPeriod] = useState({ start: 'Jan', end: 'Jun' });
+    const [data, setData] = useState<ReturnType<typeof financeService.getFilteredSummary> | null>(null);
 
     // Get all possible months for the filter dropdowns from the full dataset
-    const allMonths = React.useMemo(() => {
+    const allMonths = useMemo(() => {
         const fullData = financeService.getFilteredSummary();
         return fullData.cashFlow.map(d => d.month);
     }, []);
 
-    React.useEffect(() => {
+    useEffect(() => {
         const financialData = financeService.getFilteredSummary(period.start, period.end);
         setData(financialData);
     }, [period]);

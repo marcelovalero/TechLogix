@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState, useEffect } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -25,10 +25,10 @@ interface AddMeetingLinkDialogProps {
 }
 
 export function AddMeetingLinkDialog({ open, onOpenChange, task, onSave }: AddMeetingLinkDialogProps) {
-  const [link, setLink] = React.useState('');
+  const [link, setLink] = useState('');
   const { toast } = useToast();
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (task) {
       setLink(task.meetingLink || '');
     }

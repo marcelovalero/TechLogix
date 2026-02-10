@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState, useEffect } from 'react';
 import { PageHeader } from '@/components/page-header';
 import { AssessmentCard } from './_components/assessment-card';
 import { assessments, AssessmentInfo } from '@/lib/assessments-data';
@@ -16,10 +16,10 @@ const isManager = currentUser.role === 'Admin' || currentUser.role.includes('Ges
 
 export default function AssessmentsPage() {
   const { toast } = useToast();
-  const [results, setResults] = React.useState<AssessmentResult[]>([]);
-  const [selectedResults, setSelectedResults] = React.useState<AssessmentResult[] | null>(null);
+  const [results, setResults] = useState<AssessmentResult[]>([]);
+  const [selectedResults, setSelectedResults] = useState<AssessmentResult[] | null>(null);
 
-  React.useEffect(() => {
+  useEffect(() => {
     // Simulate fetching results for the current user
     const userResults = mockResults.filter(r => r.userId === currentUser.id);
     const storedResultsData = storageService.get<Record<string, AssessmentResult[]>>('assessmentResults') || {};
@@ -30,7 +30,7 @@ export default function AssessmentsPage() {
   }, []);
 
   // Save results to localStorage
-  React.useEffect(() => {
+  useEffect(() => {
     const allResults = storageService.get<Record<string, AssessmentResult[]>>('assessmentResults') || {};
     allResults[currentUser.id] = results;
     storageService.save('assessmentResults', allResults);

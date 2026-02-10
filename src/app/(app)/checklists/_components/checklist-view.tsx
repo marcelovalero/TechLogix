@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import type { FC } from 'react';
 import type { Checklist, ChecklistItemStatus, DisciplineInfo } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Check, X, Minus } from 'lucide-react';
@@ -16,7 +16,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { Progress } from '@/components/ui/progress';
 
 
-const ChecklistItem = ({ item, onStatusChange }: { item: Checklist, onStatusChange: (checklistId: string, newStatus: ChecklistItemStatus) => void }) => {
+const ChecklistItem: FC<{ item: Checklist, onStatusChange: (checklistId: string, newStatus: ChecklistItemStatus) => void }> = ({ item, onStatusChange }) => {
   const getStatusClass = (status: ChecklistItemStatus) => {
     switch (status) {
       case 'checked': return 'text-muted-foreground line-through';
@@ -73,6 +73,11 @@ const ChecklistItem = ({ item, onStatusChange }: { item: Checklist, onStatusChan
   );
 };
 
+interface ChecklistViewProps {
+  checklists: Checklist[];
+  disciplines: DisciplineInfo[];
+  onStatusChange: (checklistId: string, newStatus: ChecklistItemStatus) => void;
+}
 
 export function ChecklistView({ checklists, disciplines, onStatusChange }: ChecklistViewProps) {
   const groupedChecklists = checklists.reduce((acc, checklist) => {

@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useRef, useState } from 'react';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 import {
@@ -34,8 +34,8 @@ interface CourseDetailsDialogProps {
 
 export function CourseDetailsDialog({ open, onOpenChange, course, progress, onProgressChange }: CourseDetailsDialogProps) {
   const { toast } = useToast();
-  const certificateRef = React.useRef<HTMLDivElement>(null);
-  const [isGeneratingPdf, setIsGeneratingPdf] = React.useState(false);
+  const certificateRef = useRef<HTMLDivElement>(null);
+  const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   
   if (!course) return null;
 

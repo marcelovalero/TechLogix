@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState } from 'react';
 import Image from 'next/image';
 import {
   Dialog,
@@ -37,7 +37,7 @@ interface ProjectDetailsDialogProps {
 }
 
 export function ProjectDetailsDialog({ open, onOpenChange, project, onEdit, onDelete, canManage }: ProjectDetailsDialogProps) {
-  const [isDeleteAlertOpen, setIsDeleteAlertOpen] = React.useState(false);
+  const [isDeleteAlertOpen, setIsDeleteAlertOpen] = useState(false);
 
   if (!project) return null;
 

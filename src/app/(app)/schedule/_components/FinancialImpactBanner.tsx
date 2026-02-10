@@ -1,6 +1,5 @@
 'use client';
 
-import * as React from 'react';
 import { financialImpactService } from '@/services/financialImpactService';
 
 interface FinancialImpactBannerProps {

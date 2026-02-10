@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState, useEffect } from 'react';
 import { PageHeader } from '@/components/page-header';
 import { Card } from '@/components/ui/card';
 import { budgets as initialBudgets } from '@/lib/data';
@@ -16,12 +16,12 @@ import { GenerateProposalEmailDialog } from './_components/generate-proposal-ema
 import { storageService } from '@/services/storageService';
 
 export default function ProposalsPage() {
-  const [budgets, setBudgets] = React.useState<Budget[]>(initialBudgets);
-  const [selectedBudget, setSelectedBudget] = React.useState<Budget | null>(budgets[0] || null);
-  const [isEmailDialogOpen, setIsEmailDialogOpen] = React.useState(false);
+  const [budgets, setBudgets] = useState<Budget[]>(initialBudgets);
+  const [selectedBudget, setSelectedBudget] = useState<Budget | null>(budgets[0] || null);
+  const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false);
 
   // Load from localStorage
-  React.useEffect(() => {
+  useEffect(() => {
     const storedBudgets = storageService.get<Budget[]>('budgetsData');
     if (storedBudgets) {
       const parsedBudgets = storedBudgets;
@@ -33,7 +33,7 @@ export default function ProposalsPage() {
   }, []);
 
   // Save to localStorage
-  React.useEffect(() => {
+  useEffect(() => {
     storageService.save('budgetsData', budgets);
   }, [budgets]);
   

@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -37,7 +37,7 @@ interface PromptDetailsDialogProps {
 
 export function PromptDetailsDialog({ open, onOpenChange, prompt, currentUserRole, onEdit, onDelete }: PromptDetailsDialogProps) {
   const { toast } = useToast();
-  const [isDeleteAlertOpen, setIsDeleteAlertOpen] = React.useState(false);
+  const [isDeleteAlertOpen, setIsDeleteAlertOpen] = useState(false);
 
   const handleCopy = () => {
     if (!prompt) return;

@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState, useEffect } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -45,9 +45,9 @@ const defaultIntegration: Omit<AIIntegration, 'id'> = {
 
 export function EditAIIntegrationDialog({ open, onOpenChange, integration, onSave }: EditAIIntegrationDialogProps) {
   const { toast } = useToast();
-  const [formData, setFormData] = React.useState<Omit<AIIntegration, 'id'>>(defaultIntegration);
+  const [formData, setFormData] = useState<Omit<AIIntegration, 'id'>>(defaultIntegration);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (integration) {
       setFormData(integration);
     } else {

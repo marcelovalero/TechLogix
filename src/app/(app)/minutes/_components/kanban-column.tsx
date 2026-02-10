@@ -1,6 +1,5 @@
 'use client';
 
-import * as React from 'react';
 import { useDroppable } from '@dnd-kit/core';
 import type { Task, TaskStatus } from '@/lib/types';
 import { KanbanCard } from './kanban-card';

@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -36,11 +36,11 @@ const initialConfig: AIOrchestratorConfig = {
 
 export function AIOrchestratorCard() {
     const { toast } = useToast();
-    const [config, setConfig] = React.useState<AIOrchestratorConfig>(initialConfig);
-    const [isLoading, setIsLoading] = React.useState(false);
-    const [isAlertOpen, setIsAlertOpen] = React.useState(false);
+    const [config, setConfig] = useState<AIOrchestratorConfig>(initialConfig);
+    const [isLoading, setIsLoading] = useState(false);
+    const [isAlertOpen, setIsAlertOpen] = useState(false);
 
-    React.useEffect(() => {
+    useEffect(() => {
         const storedConfig = storageService.get<AIOrchestratorConfig>('aiOrchestratorConfig');
         if (storedConfig) {
             setConfig(storedConfig);

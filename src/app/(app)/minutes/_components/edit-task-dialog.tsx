@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import {
   Dialog,
@@ -59,11 +59,11 @@ const currentUser: TeamMember = teamMembers.find(m => m.id === 'TM02') ?? teamMe
 
 export function EditTaskDialog({ open, onOpenChange, task, onSave, allTasks }: EditTaskDialogProps) {
   const { toast } = useToast();
-  const [formData, setFormData] = React.useState<Partial<Omit<Task, 'id' | 'status' | 'comments'>>>(defaultTask);
-  const [isRefinementModalOpen, setIsRefinementModalOpen] = React.useState(false);
-  const [rawDataForRefinement, setRawDataForRefinement] = React.useState<{ text: string; project: string } | null>(null);
+  const [formData, setFormData] = useState<Partial<Omit<Task, 'id' | 'status' | 'comments'>>>(defaultTask);
+  const [isRefinementModalOpen, setIsRefinementModalOpen] = useState(false);
+  const [rawDataForRefinement, setRawDataForRefinement] = useState<{ text: string; project: string } | null>(null);
   
-  React.useEffect(() => {
+  useEffect(() => {
     if (open) {
       if (task) {
         setFormData(task);

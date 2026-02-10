@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState, useEffect } from 'react';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { PlusCircle } from 'lucide-react';
@@ -19,15 +19,15 @@ const currentUser: TeamMember = teamMembers.find(m => m.id === 'TM02') ?? teamMe
 
 export default function PortfolioPage() {
   const { toast } = useToast();
-  const [projects, setProjects] = React.useState<PortfolioProject[]>(initialProjects);
-  const [selectedProject, setSelectedProject] = React.useState<PortfolioProject | null>(null);
-  const [projectToEdit, setProjectToEdit] = React.useState<PortfolioProject | null>(null);
-  const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
+  const [projects, setProjects] = useState<PortfolioProject[]>(initialProjects);
+  const [selectedProject, setSelectedProject] = useState<PortfolioProject | null>(null);
+  const [projectToEdit, setProjectToEdit] = useState<PortfolioProject | null>(null);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
     
   const canManage = permissions[currentUser.role]?.includes('ai-management'); // Use a permission that only managers/admins have
 
   // Load state from localStorage on initial render
-  React.useEffect(() => {
+  useEffect(() => {
     const storedProjects = storageService.get<PortfolioProject[]>('portfolioProjectsData');
     if (storedProjects) {
       setProjects(storedProjects);
@@ -35,7 +35,7 @@ export default function PortfolioPage() {
   }, []);
 
   // Save state to localStorage whenever it changes
-  React.useEffect(() => {
+  useEffect(() => {
     storageService.save('portfolioProjectsData', projects);
   }, [projects]);
 

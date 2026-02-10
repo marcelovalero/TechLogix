@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState, useEffect } from 'react';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { PlusCircle } from 'lucide-react';
@@ -17,15 +17,15 @@ const currentUserRole: UserRole = 'Admin';
 
 export default function PromptsPage() {
   const { toast } = useToast();
-  const [prompts, setPrompts] = React.useState<Prompt[]>(initialPrompts);
-  const [selectedPrompt, setSelectedPrompt] = React.useState<Prompt | null>(null);
-  const [promptToEdit, setPromptToEdit] = React.useState<Prompt | null>(null);
-  const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
+  const [prompts, setPrompts] = useState<Prompt[]>(initialPrompts);
+  const [selectedPrompt, setSelectedPrompt] = useState<Prompt | null>(null);
+  const [promptToEdit, setPromptToEdit] = useState<Prompt | null>(null);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
     
   const canManage = currentUserRole === 'Admin' || currentUserRole === 'Gestor de Projetos' || currentUserRole === 'Gestor de Obra';
 
   // Load state from localStorage on initial render
-  React.useEffect(() => {
+  useEffect(() => {
     const storedPrompts = storageService.get<Prompt[]>('promptsData');
     if (storedPrompts) {
       setPrompts(storedPrompts);
@@ -33,7 +33,7 @@ export default function PromptsPage() {
   }, []);
 
   // Save state to localStorage whenever it changes
-  React.useEffect(() => {
+  useEffect(() => {
     storageService.save('promptsData', prompts);
   }, [prompts]);
 

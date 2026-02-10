@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useRef, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { reportService } from '@/services/reportService';
 import type { EntityId } from '@/lib/types';
@@ -75,8 +75,8 @@ ReportView.displayName = "ReportView";
 
 
 export function ExecutiveReportDialog({ open, onOpenChange, projectId }: ExecutiveReportDialogProps) {
-    const reportRef = React.useRef<HTMLDivElement>(null);
-    const [isLoading, setIsLoading] = React.useState(false);
+    const reportRef = useRef<HTMLDivElement>(null);
+    const [isLoading, setIsLoading] = useState(false);
     const { toast } = useToast();
 
     const handleDownload = async () => {

@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState, useEffect } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -45,9 +45,9 @@ const defaultMember: Omit<TeamMember, 'id' | 'avatarUrl' | 'avatarHint' | 'compe
 const userRoles: UserRole[] = ['Admin', 'Gestor de Projetos', 'Gestor de Obra', 'Projetos', 'Obra'];
 
 export function EditMemberDialog({ open, onOpenChange, member, onSave }: EditMemberDialogProps) {
-  const [formData, setFormData] = React.useState(defaultMember);
+  const [formData, setFormData] = useState(defaultMember);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (member) {
       setFormData({
         name: member.name,

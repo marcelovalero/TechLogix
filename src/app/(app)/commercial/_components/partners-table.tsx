@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import type { FC } from 'react';
 import {
   Table,
   TableBody,

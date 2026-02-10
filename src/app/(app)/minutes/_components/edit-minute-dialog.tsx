@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState, useEffect } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -49,10 +49,10 @@ const disciplineOptions = disciplines.map(d => d.name).sort((a,b) => a.localeCom
 
 export function EditMinuteDialog({ open, onOpenChange, minute, onSave }: EditMinuteDialogProps) {
   const { toast } = useToast();
-  const [formData, setFormData] = React.useState<Partial<Omit<Ata, 'subject'>>>({});
-  const [subjects, setSubjects] = React.useState<string[]>(['']);
+  const [formData, setFormData] = useState<Partial<Omit<Ata, 'subject'>>>({});
+  const [subjects, setSubjects] = useState<string[]>(['']);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (open) {
       if (minute) { // Editing mode
         setFormData(minute);

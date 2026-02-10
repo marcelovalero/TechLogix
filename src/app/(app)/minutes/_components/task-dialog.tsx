@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import {
   Dialog,
@@ -37,10 +37,10 @@ const currentUser: TeamMember = teamMembers[0];
 
 export function TaskDialog({ open, onOpenChange, task, onEdit, onDelete, onUpdateTask, onArchiveTask }: TaskDialogProps) {
   const { toast } = useToast();
-  const [comments, setComments] = React.useState<Comment[]>(task?.comments || []);
-  const [newComment, setNewComment] = React.useState('');
+  const [comments, setComments] = useState<Comment[]>(task?.comments || []);
+  const [newComment, setNewComment] = useState('');
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (task) {
       setComments(task.comments);
       setNewComment(''); // Reset comment input when a new task is opened

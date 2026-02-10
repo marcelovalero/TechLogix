@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState, ChangeEvent } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Upload, Loader2 } from 'lucide-react';
@@ -11,7 +11,7 @@ interface ProjectUploadZoneProps {
 }
 
 export function ProjectUploadZone({ onDataParsed }: ProjectUploadZoneProps) {
-  const [isProcessing, setIsProcessing] = React.useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
 
   const handleFileUpload = async (file: File) => {
     setIsProcessing(true);

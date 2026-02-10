@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { assessments, assessmentQuestions, AssessmentInfo } from '@/lib/assessments-data';
 import type { AssessmentQuestion, TeamMember, AssessmentResult } from '@/lib/types';
@@ -31,13 +31,13 @@ export default function TestRunnerPage() {
   const { testId } = params;
   const { toast } = useToast();
 
-  const [testInfo, setTestInfo] = React.useState<AssessmentInfo | null>(null);
-  const [questions, setQuestions] = React.useState<AssessmentQuestion[]>([]);
-  const [currentQuestionIndex, setCurrentQuestionIndex] = React.useState(0);
-  const [answers, setAnswers] = React.useState<Record<string, number>>({});
-  const [loading, setLoading] = React.useState(false);
+  const [testInfo, setTestInfo] = useState<AssessmentInfo | null>(null);
+  const [questions, setQuestions] = useState<AssessmentQuestion[]>([]);
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [loading, setLoading] = useState(false);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (typeof testId === 'string') {
       const info = assessments.find(a => a.id === testId);
       const testQs = (assessmentQuestions as any)[testId];

@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState, useEffect, useMemo, useRef, ChangeEvent } from 'react';
 import Image from 'next/image';
 import { v4 as uuidv4 } from 'uuid';
 import { format } from 'date-fns';
@@ -53,19 +53,19 @@ const BackButton = ({ label = "Voltar para a lista de atas", onBack }: {label?: 
 }
 
 export function CurationView({ result, ataToEdit, meetingId, onSaveAta, onSaveTask, onReset }: CurationViewProps) {
-  const fileInputRef = React.useRef<HTMLInputElement>(null);
-  const [activeTaskUploadId, setActiveTaskUploadId] = React.useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [activeTaskUploadId, setActiveTaskUploadId] = useState<string | null>(null);
 
-  const [originalText, setOriginalText] = React.useState('');
-  const [editedMarkdown, setEditedMarkdown] = React.useState('');
-  const [tasksToCure, setTasksToCure] = React.useState<CuratedTask[]>([]);
-  const [warnings, setWarnings] = React.useState<string[] | null>(null);
-  const [projectImpacts, setProjectImpacts] = React.useState<string[] | null>(null);
-  const [performanceClimate, setPerformanceClimate] = React.useState<PerformanceClimateAnalysis | null>(null);
-  const [isProcessing, setIsProcessing] = React.useState(!!meetingId);
+  const [originalText, setOriginalText] = useState('');
+  const [editedMarkdown, setEditedMarkdown] = useState('');
+  const [tasksToCure, setTasksToCure] = useState<CuratedTask[]>([]);
+  const [warnings, setWarnings] = useState<string[] | null>(null);
+  const [projectImpacts, setProjectImpacts] = useState<string[] | null>(null);
+  const [performanceClimate, setPerformanceClimate] = useState<PerformanceClimateAnalysis | null>(null);
+  const [isProcessing, setIsProcessing] = useState(!!meetingId);
   
   // Effect for non-live initial state
-  React.useEffect(() => {
+  useEffect(() => {
     if (!meetingId) {
       const markdown = ataToEdit?.summary || result?.ata_markdown || '';
       const tasks = ataToEdit?.suggestedTasks || result?.suggested_tasks || [];
@@ -90,7 +90,7 @@ export function CurationView({ result, ataToEdit, meetingId, onSaveAta, onSaveTa
   }, [meetingId, ataToEdit, result]);
 
   // Effect for live updates from localStorage
-  React.useEffect(() => {
+  useEffect(() => {
     if (!meetingId) return;
 
     const draftKey = `draft-ata-${meetingId}`;
@@ -150,7 +150,7 @@ export function CurationView({ result, ataToEdit, meetingId, onSaveAta, onSaveTa
     };
   }, [meetingId, isProcessing, originalText]);
   
-  const minutesData = React.useMemo(() => ({
+  const minutesData = useMemo(() => ({
       titulo: ataToEdit?.subject || (result?.ata_markdown ? result.ata_markdown.substring(0, 30) + '...' : 'Nova Ata'),
       data: ataToEdit?.date ? new Date(ataToEdit.date).toLocaleDateString('pt-BR') : new Date().toLocaleDateString('pt-BR'),
       projeto: ataToEdit?.project || "Projeto a definir",
@@ -189,7 +189,7 @@ export function CurationView({ result, ataToEdit, meetingId, onSaveAta, onSaveTa
     onReset();
   };
   
-  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file && activeTaskUploadId) {
       if (!file.type.startsWith('image/')) {

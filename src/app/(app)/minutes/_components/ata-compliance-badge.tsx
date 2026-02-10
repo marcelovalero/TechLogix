@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useMemo } from 'react';
 import { ataAuditorService } from '@/services/ataAuditorService';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Check, X, Info } from 'lucide-react';
@@ -12,7 +12,7 @@ interface AtaComplianceBadgeProps {
 }
 
 export function AtaComplianceBadge({ rawText }: AtaComplianceBadgeProps) {
-  const audit = React.useMemo(() => ataAuditorService.analyzeCompliance(rawText), [rawText]);
+  const audit = useMemo(() => ataAuditorService.analyzeCompliance(rawText), [rawText]);
 
   const getStatusInfo = (): { variant: 'destructive' | 'default' | 'secondary'; text: string; } => {
     if (audit.score >= 75) return { variant: 'secondary', text: 'Conforme' };
