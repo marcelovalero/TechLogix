@@ -166,13 +166,11 @@ export function BertaAssistant() {
       <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
         <PopoverTrigger asChild>
           <Button
-            className="fixed bottom-6 right-6 h-20 w-20 rounded-full shadow-2xl z-50 flex items-center justify-center p-0 bg-gradient-to-br from-[hsl(var(--logo-red))] to-[hsl(var(--neon-tasks))] text-foreground hover:opacity-95 transition-opacity"
+            className="fixed bottom-6 right-6 h-20 w-20 rounded-full shadow-2xl z-50 flex flex-col items-center justify-center p-0 bg-gradient-to-br from-[hsl(var(--logo-red))] to-[hsl(var(--neon-tasks))] text-foreground hover:opacity-95 transition-opacity"
             size="icon"
           >
-            <div aria-hidden="true" className="flex flex-col items-center justify-center">
-                <BertaIcon className="h-8 w-8" />
-                <span className="mt-1 text-xs font-bold tracking-widest uppercase">Berta</span>
-            </div>
+            <BertaIcon className="h-8 w-8" />
+            <span className="mt-1 text-xs font-bold tracking-widest uppercase">Berta</span>
             <span className="sr-only">Open Berta Assistant</span>
           </Button>
         </PopoverTrigger>
