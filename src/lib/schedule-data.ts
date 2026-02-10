@@ -3,6 +3,7 @@ import type { ScheduleTask } from './types';
 export const scheduleTasks: ScheduleTask[] = [
   {
     id: '1',
+    type: 'DESIGN',
     name: '7053-CYR-EP-CRONOGRAMA-R05',
     duration: '205 dias',
     start: 'Ter 08/07/25',
@@ -14,6 +15,7 @@ export const scheduleTasks: ScheduleTask[] = [
   },
   {
     id: '2',
+    type: 'DESIGN',
     name: 'REUNIÃO DE PASSAGEM DE EVA PARA EP',
     duration: '1 dia',
     start: 'Ter 08/07/25',
@@ -23,6 +25,7 @@ export const scheduleTasks: ScheduleTask[] = [
     children: [
       {
         id: '3',
+        type: 'DESIGN',
         name: 'Reunião de Passagem',
         resource: 'ARQ',
         duration: '1 dia',
@@ -34,6 +37,7 @@ export const scheduleTasks: ScheduleTask[] = [
   },
   {
     id: '4',
+    type: 'DESIGN',
     name: 'ESTUDO PRELIMINAR',
     duration: '203 dias',
     start: 'Sex 11/07/25',
@@ -43,6 +47,7 @@ export const scheduleTasks: ScheduleTask[] = [
   },
   {
     id: '5',
+    type: 'DESIGN',
     name: 'PROJETOS E CONSULTORIAS - TIPO PARA CIMA',
     duration: '203 dias',
     start: 'Sex 11/07/25',
@@ -52,6 +57,7 @@ export const scheduleTasks: ScheduleTask[] = [
   },
   {
     id: '6',
+    type: 'DESIGN',
     name: 'ARQUITETURA',
     duration: '203 dias',
     start: 'Sex 11/07/25',
@@ -61,6 +67,7 @@ export const scheduleTasks: ScheduleTask[] = [
     children: [
       {
         id: '7',
+        type: 'DESIGN',
         name: 'Cadastro do EVA Completo R02',
         resource: 'ARQ',
         duration: '1 dia',
@@ -70,6 +77,7 @@ export const scheduleTasks: ScheduleTask[] = [
       },
       {
         id: '8',
+        type: 'DESIGN',
         predecessors: '3;7',
         name: 'Plantas TIPO PARA CIMA + OPÇÕES - ARQ-EP-R00 - na malha, c/FITs de INS, c/EST, cortes AA e BB e CXO dos pavtos',
         resource: 'ARQ',
@@ -85,6 +93,7 @@ export const scheduleTasks: ScheduleTask[] = [
   },
   {
     id: '20',
+    type: 'DESIGN',
     name: 'ESTRUTURA',
     duration: '123 dias',
     start: 'Ter 29/07/25',
@@ -94,6 +103,7 @@ export const scheduleTasks: ScheduleTask[] = [
     children: [
         {
             id: '21',
+            type: 'DESIGN',
             predecessors: '8',
             name: 'Plantas dos Pavtos de TIPO PARA CIMA - EST-EP-R00',
             resource: 'EST',
@@ -107,6 +117,7 @@ export const scheduleTasks: ScheduleTask[] = [
         },
         {
             id: '22',
+            type: 'DESIGN',
             predecessors: '9',
             name: 'Plantas dos Pavtos de TIPO PARA CIMA - EST-EP-R01',
             resource: 'EST',

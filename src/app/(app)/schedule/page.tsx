@@ -4,7 +4,7 @@ import * as React from 'react';
 import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { ScheduleTable } from './_components/schedule-table';
-import type { ScheduleTask as DisplayTask, ScheduleAuditResult, EntityId } from '@/lib/types';
+import type { ScheduleTask, ScheduleAuditResult, EntityId, ExecutionTask, DesignTask } from '@/lib/types';
 import type { ParsedSchedule } from '@/services/scheduleParser';
 import { AddMeetingLinkDialog } from './_components/add-meeting-link-dialog';
 import { useToast } from '@/hooks/use-toast';
@@ -17,17 +17,46 @@ import { ProjectUploadZone } from './_components/project-upload-zone';
 import { differenceInDays, parse } from 'date-fns';
 import { scheduleAuditService, type AuditIssue } from '@/services/scheduleAuditService';
 import { AuditReport } from './_components/AuditReport';
+import { ScheduleTypeToggle } from './_components/schedule-type-toggle';
+
+const mockExecutionTasks: ExecutionTask[] = [
+    {
+        id: '100',
+        type: 'EXECUTION',
+        name: 'Execução Alvenaria - Pavimento 1',
+        start: '2026-08-16',
+        end: '2026-09-15',
+        progress: 20,
+        duration: '20 dias',
+        linkedFVS: 'FVS_ALV_01',
+        resource: 'Equipe Alvenaria A',
+    },
+    {
+        id: '101',
+        type: 'EXECUTION',
+        name: 'Execução Elétrica - Pavimento 1',
+        start: '2026-09-16',
+        end: '2026-10-10',
+        progress: 0,
+        duration: '15 dias',
+        linkedFVS: 'FVS_ELE_01',
+        predecessors: '100',
+        resource: 'Eletro Service',
+    },
+];
 
 export default function SchedulePage() {
   const [parsedSchedule, setParsedSchedule] = React.useState<ParsedSchedule | null>(null);
-  const [displayTasks, setDisplayTasks] = React.useState<DisplayTask[]>([]);
-  const [taskForLink, setTaskForLink] = React.useState<DisplayTask | null>(null);
+  const [designTasks, setDesignTasks] = React.useState<DesignTask[]>([]);
+  const [executionTasks, setExecutionTasks] = React.useState<ExecutionTask[]>(mockExecutionTasks);
+  const [taskForLink, setTaskForLink] = React.useState<ScheduleTask | null>(null);
   const [isLoading, setIsLoading] = React.useState(false);
   const [analysisResult, setAnalysisResult] = React.useState<ScheduleAuditResult | null>(null);
   const [auditIssues, setAuditIssues] = React.useState<AuditIssue[] | null>(null);
+  const [scheduleType, setScheduleType] = React.useState<'DESIGN' | 'EXECUTION'>('DESIGN');
   const { toast } = useToast();
 
-  const adaptParsedDataToDisplay = (data: ParsedSchedule): DisplayTask[] => {
+  const adaptParsedDataToDisplay = (data: ParsedSchedule): DesignTask[] => {
     return data.tasks.map(task => {
         let duration = 0;
         try {
@@ -40,12 +69,13 @@ export default function SchedulePage() {
 
         return {
             id: task.id,
+            type: 'DESIGN',
             name: task.name,
             start: task.start,
             end: task.end,
             predecessors: task.predecessors.join('; '),
             duration: `${duration} dias`,
-            progress: task.isCritical ? 100 : 50, // Mock progress based on critical path
+            progress: task.isCritical ? 100 : 50,
         }
     });
   }
@@ -64,7 +94,8 @@ export default function SchedulePage() {
     }
 
     const adaptedTasks = adaptParsedDataToDisplay(data);
-    setDisplayTasks(adaptedTasks);
+    setDesignTasks(adaptedTasks);
+    setScheduleType('DESIGN');
     toast({
       title: 'Cronograma Carregado!',
       description: `Projeto "${data.projectName}" foi extraído com sucesso.`,
@@ -73,18 +104,17 @@ export default function SchedulePage() {
   
   const handleReset = () => {
     setParsedSchedule(null);
-    setDisplayTasks([]);
+    setDesignTasks([]);
     setAnalysisResult(null);
     setAuditIssues(null);
     setIsLoading(false);
   }
 
-
   const updateTaskInTree = (
-    nodes: DisplayTask[],
+    nodes: ScheduleTask[],
     taskId: EntityId,
-    updates: Partial<DisplayTask>
-  ): DisplayTask[] => {
+    updates: Partial<ScheduleTask>
+  ): ScheduleTask[] => {
     return nodes.map((node) => {
       if (node.id === taskId) {
         return { ...node, ...updates };
@@ -100,9 +130,15 @@ export default function SchedulePage() {
   };
 
   const handleSaveLink = (taskId: EntityId, link: string) => {
-    setDisplayTasks((prevTasks) =>
-      updateTaskInTree(prevTasks, taskId, { meetingLink: link })
-    );
+    const updater = (prevTasks: ScheduleTask[]) => updateTaskInTree(prevTasks, taskId, { meetingLink: link });
+
+    if (designTasks.some(t => t.id === taskId)) {
+      setDesignTasks(updater as (prev: DesignTask[]) => DesignTask[]);
+    }
+    if (executionTasks.some(t => t.id === taskId)) {
+      setExecutionTasks(updater as (prev: ExecutionTask[]) => ExecutionTask[]);
+    }
+
      toast({
       title: 'Link Adicionado',
       description: 'O link da reunião foi salvo com sucesso na tarefa.',
@@ -110,12 +146,12 @@ export default function SchedulePage() {
   };
 
   const handleAnalyzeSchedule = async () => {
-    if (!displayTasks) return;
+    const tasksToAnalyze = scheduleType === 'DESIGN' ? designTasks : executionTasks;
+    if (!tasksToAnalyze.length) return;
     setIsLoading(true);
     setAnalysisResult(null);
     try {
-      // @ts-ignore
-      const result = await auditSchedule({ schedule: displayTasks });
+      const result = await auditSchedule({ schedule: tasksToAnalyze });
       setAnalysisResult(result);
       toast({
         title: 'Auditoria Concluída!',
@@ -133,12 +169,14 @@ export default function SchedulePage() {
     }
   };
   
-  const handleTranscribeRequest = (task: DisplayTask) => {
+  const handleTranscribeRequest = (task: ScheduleTask) => {
     toast({
         title: 'Funcionalidade Movida',
         description: 'A análise de reuniões agora está centralizada no Logbook > Atas de Reunião.'
     })
   }
+  
+  const displayTasks = scheduleType === 'DESIGN' ? designTasks : executionTasks;
 
   if (!parsedSchedule) {
      return (
@@ -157,7 +195,7 @@ export default function SchedulePage() {
                 <RotateCw className="mr-2"/>
                 Novo Cronograma
             </Button>
-            <Button onClick={handleAnalyzeSchedule} disabled={isLoading}>
+            <Button onClick={handleAnalyzeSchedule} disabled={isLoading || displayTasks.length === 0}>
             {isLoading ? (
                 <Loader2 className="mr-2 animate-spin" />
             ) : (
@@ -169,6 +207,8 @@ export default function SchedulePage() {
       </PageHeader>
       
       <div className="space-y-6">
+        <ScheduleTypeToggle current={scheduleType} onToggle={setScheduleType} />
+      
         {auditIssues && <AuditReport issues={auditIssues} />}
 
         {isLoading && (
@@ -193,9 +233,9 @@ export default function SchedulePage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Cronograma do Projeto</CardTitle>
+            <CardTitle>Cronograma de {scheduleType === 'DESIGN' ? 'Projetos' : 'Execução'}</CardTitle>
             <CardDescription>
-              Visão detalhada de todas as tarefas do projeto. Os dados de baseline e contagem de revisões são usados pela IA para análise de performance.
+              Visão detalhada de todas as tarefas da fase de {scheduleType === 'DESIGN' ? 'design e planejamento' : 'execução em campo'}.
             </CardDescription>
           </CardHeader>
           <CardContent>

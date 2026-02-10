@@ -114,7 +114,7 @@ export type Task = {
   };
 };
 
-export type ScheduleTask = {
+type BaseScheduleTask = {
   id: string;
   predecessors?: string;
   name: string;
@@ -122,15 +122,32 @@ export type ScheduleTask = {
   duration: string;
   start: string;
   end: string;
-  baselineStart?: string;
-  baselineEnd?: string;
-  revisionCount?: number;
   progress: number;
   isSummary?: boolean;
   isSubHeader?: boolean;
   meetingLink?: string;
   children?: ScheduleTask[];
+  baselineStart?: string;
+  baselineEnd?: string;
+  revisionCount?: number;
 };
+
+export type DesignTask = BaseScheduleTask & {
+  type: 'DESIGN';
+  discipline?: 'ARCH' | 'STRUC' | 'MEP';
+  revisionStatus?: 'R0' | 'R1' | 'FOR_CONSTRUCTION';
+  approver?: string;
+};
+
+export type ExecutionTask = BaseScheduleTask & {
+  type: 'EXECUTION';
+  linkedFVS?: string;
+  crew?: string;
+  unit?: 'm2' | 'm3' | 'un' | 'kg';
+};
+
+export type ScheduleTask = DesignTask | ExecutionTask;
+
 
 export type BudgetStatus = 'Em Estudo' | 'Fechado' | 'Revisado';
 
