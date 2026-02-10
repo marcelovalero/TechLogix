@@ -90,18 +90,7 @@ export default function ChecklistsPage() {
 
   return (
     <>
-      <PageHeader title="Checklists" navId="internal-procedures">
-        <div className="flex items-center gap-2">
-            <Button variant="outline" onClick={() => setIsDisciplineDialogOpen(true)}>
-                <ListChecks className="mr-2 h-4 w-4" />
-                Adicionar Disciplina
-            </Button>
-            <Button onClick={() => setIsChecklistDialogOpen(true)}>
-                <PlusCircle className="mr-2 h-4 w-4" />
-                Adicionar Item de Projeto
-            </Button>
-        </div>
-      </PageHeader>
+      <PageHeader title="Checklists" navId="internal-procedures" />
       
       <Tabs defaultValue="projects" className="w-full">
         <TabsList className="grid w-full grid-cols-2">
@@ -114,7 +103,17 @@ export default function ChecklistsPage() {
             Checklists de Obra (FVS)
           </TabsTrigger>
         </TabsList>
-        <TabsContent value="projects" className="mt-6">
+        <TabsContent value="projects" className="mt-6 space-y-4">
+          <div className="flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setIsDisciplineDialogOpen(true)}>
+                  <ListChecks className="mr-2 h-4 w-4" />
+                  Adicionar Disciplina
+              </Button>
+              <Button onClick={() => setIsChecklistDialogOpen(true)}>
+                  <PlusCircle className="mr-2 h-4 w-4" />
+                  Adicionar Item de Projeto
+              </Button>
+          </div>
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="lg:col-span-2">
                 <ChecklistView 

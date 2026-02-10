@@ -1,7 +1,6 @@
 'use client';
 
 import * as React from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import type { Checklist, ChecklistItemStatus, DisciplineInfo } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Check, X, Minus } from 'lucide-react';
@@ -13,6 +12,13 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+
+interface ChecklistViewProps {
+  checklists: Checklist[];
+  disciplines: DisciplineInfo[];
+  onStatusChange: (checklistId: string, newStatus: ChecklistItemStatus) => void;
+}
 
 const ChecklistItem = ({ item, onStatusChange }: { item: Checklist, onStatusChange: (checklistId: string, newStatus: ChecklistItemStatus) => void }) => {
   const getStatusClass = (status: ChecklistItemStatus) => {

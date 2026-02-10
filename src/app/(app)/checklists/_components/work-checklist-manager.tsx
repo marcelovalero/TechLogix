@@ -1,10 +1,6 @@
-
 'use client';
 
 import * as React from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 
 export function WorkChecklistManager({ projectId }: { projectId: string }) {
   // Mock data for display
@@ -27,7 +23,7 @@ export function WorkChecklistManager({ projectId }: { projectId: string }) {
 
   return (
     <div className="space-y-6">
-        <div className="bg-health-warning/5 border border-health-warning/20 p-4 rounded-xl">
+        <div className="bg-health-warning/10 border border-health-warning/20 p-4 rounded-xl">
             <h3 className="text-xs font-bold text-health-warning uppercase flex items-center gap-2">
                 <span>🏗️</span> Módulo de Checklists de Obra (FVS)
             </h3>
@@ -52,7 +48,7 @@ export function WorkChecklistManager({ projectId }: { projectId: string }) {
                         <p className="text-[9px] text-muted-foreground uppercase">Inspeção: {checklist.date} | Resp: {checklist.inspector}</p>
                     </div>
                     <span className={`px-2 py-1 text-[9px] font-black rounded ${
-                        checklist.status === 'APROVADO' ? 'bg-green-500/10 text-green-500' : 'bg-yellow-500/10 text-yellow-500'
+                        checklist.status === 'APROVADO' ? 'bg-health-good/10 text-health-good' : 'bg-health-warning/10 text-health-warning'
                     }`}>
                         {checklist.status.replace('_', ' ')}
                     </span>
