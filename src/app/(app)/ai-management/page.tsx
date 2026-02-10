@@ -13,6 +13,9 @@ import { useToast } from '@/hooks/use-toast';
 import { storageService } from '@/services/storageService';
 import { cn } from '@/lib/utils';
 import { AICostsDashboard } from './_components/ai-costs-dashboard';
+import { AIOrchestratorCard } from './_components/ai-orchestrator-card';
+import { AICuratorCard } from './_components/ai-curator-card';
+
 
 export default function AImanagementPage() {
   const [integrations, setIntegrations] = useState<AIIntegration[]>(initialIntegrations);
@@ -87,7 +90,7 @@ export default function AImanagementPage() {
             <div className="flex flex-col gap-1">
                 <NavButton id="providers" label="Provedores" icon={Plug} />
                 <NavButton id="costs" label="Controle de Custos" icon={DollarSign} />
-                <NavButton id="routing" label="Roteamento" icon={Waypoints} disabled />
+                <NavButton id="routing" label="Orquestração" icon={Waypoints} />
             </div>
         </aside>
 
@@ -117,15 +120,10 @@ export default function AImanagementPage() {
               <AICostsDashboard />
            )}
            {activeTab === 'routing' && (
-               <Card>
-                <CardHeader>
-                    <CardTitle>Roteamento</CardTitle>
-                    <CardDescription>Esta funcionalidade está em desenvolvimento.</CardDescription>
-                </CardHeader>
-                <CardContent className="h-48 flex items-center justify-center text-muted-foreground border-2 border-dashed rounded-lg">
-                    Em breve.
-                </CardContent>
-               </Card>
+               <div className="space-y-6">
+                <AIOrchestratorCard />
+                <AICuratorCard />
+               </div>
            )}
         </main>
       </div>
