@@ -1,6 +1,6 @@
 'use client';
-import { FirebaseProvider } from './provider';
+import { FirebaseProvider, db } from './provider';
 
 export function FirebaseClientProvider({ children }: { children: React.ReactNode }) {
-    return <FirebaseProvider>{children}</FirebaseProvider>;
+    return <FirebaseProvider db={db}>{children}</FirebaseProvider>;
 }

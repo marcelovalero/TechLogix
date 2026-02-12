@@ -1,13 +1,16 @@
+'use client';
+
 import { initializeApp, getApp, getApps, type FirebaseOptions } from 'firebase/app';
 
+// CONEXÃO DE PRODUÇÃO - NÂO ALTERAR
 const firebaseConfig: FirebaseOptions = {
-  apiKey: "SUA_API_KEY", // Placeholder até o Plano Blaze
-  authDomain: "berton-os.firebaseapp.com",
-  projectId: "berton-os",
-  storageBucket: "berton-os.appspot.com",
-  messagingSenderId: "123456789",
-  appId: "1:12345:web:abcde"
+  projectId: "studio-9193802733-5dfb8",
+  appId: "1:827058810021:web:25afa3283d51efeb90f14c",
+  apiKey: "AIzaSyDmoA1fJoaxE2YI3Fk57AIkzfSgfqEbR58",
+  authDomain: "studio-9193802733-5dfb8.firebaseapp.com",
+  messagingSenderId: "827058810021"
 };
+
 
 function createFirebaseApp(config: FirebaseOptions) {
   try {
@@ -18,3 +21,5 @@ function createFirebaseApp(config: FirebaseOptions) {
 }
 
 export const firebaseApp = createFirebaseApp(firebaseConfig);
+export const db = getFirestore(firebaseApp);
+export const storage = getStorage(firebaseApp);
