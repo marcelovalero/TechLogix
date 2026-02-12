@@ -10,6 +10,7 @@ import { ScheduleEvolutionChart } from './_components/project-health-trend-chart
 import { FlowlineChart } from './_components/flowline-chart';
 import { cn } from '@/lib/utils';
 import { SyncStatusMonitor } from './_components/sync-status-monitor';
+import { IntegrityAuditDashboard } from './_components/integrity-audit-dashboard';
 
 // Local component for metric display
 const MetricCard = ({ label, value, status }: { label: string; value: string; status: 'success' | 'warning' | 'danger' }) => {
@@ -75,6 +76,8 @@ export default function GlobalDashboard() {
           <span className="text-health-good font-black">EM CONFORMIDADE</span>
         </div>
       </header>
+
+      <IntegrityAuditDashboard />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
