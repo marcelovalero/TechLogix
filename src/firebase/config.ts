@@ -4,14 +4,15 @@ import { initializeApp, getApp, getApps, type FirebaseOptions } from 'firebase/a
 import { getFirestore } from 'firebase/firestore';
 import { getStorage } from 'firebase/storage';
 
-// CONEXÃO DE PRODUÇÃO - NÂO ALTERAR
+// CONEXÃO DE PRODUÇÃO - As variáveis de ambiente serão injetadas pela Vercel
 const firebaseConfig: FirebaseOptions = {
-  projectId: "studio-9193802733-5dfb8",
-  appId: "1:827058810021:web:25afa3283d51efeb90f14c",
-  apiKey: "AIzaSyDmoA1fJoaxE2YI3Fk57AIkzfSgfqEbR58",
-  authDomain: "studio-9193802733-5dfb8.firebaseapp.com",
-  messagingSenderId: "827058810021",
-  measurementId: ""
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
+  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
+  measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID,
 };
 
 
