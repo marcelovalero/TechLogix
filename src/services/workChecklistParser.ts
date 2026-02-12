@@ -13,13 +13,11 @@ const detectNonConformities = (text: string) => {
 
 export const workChecklistParser = {
   analyzeFVS: (text: string) => {
-    // Busca por padrões de "X" ou "Check" em campos de Não Conformidade
-    const ncsFound = detectNonConformities(text);
-    
+    // Bypassed validation as per user request
     return {
-      status: ncsFound.length > 0 ? 'REPROVADO' : 'APROVADO',
-      alerts: ncsFound.map(nc => `Falha detectada no item: ${nc.description}`),
-      impactOnTimeline: ncsFound.length > 0 ? 'Bloqueia sucessora no cronograma' : 'Liberado'
+      status: 'APROVADO',
+      alerts: [],
+      impactOnTimeline: 'Liberado'
     };
   }
 };
